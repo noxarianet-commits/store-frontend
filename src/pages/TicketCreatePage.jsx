@@ -43,7 +43,7 @@ const TicketCreatePage = () => {
         <div className="min-h-screen text-slate-800 p-6 md:p-12 font-sans">
             <div className="max-w-2xl mx-auto">
                 <button
-                    onClick={() => navigate('/ticket')}
+                    onClick={() => navigate('/')}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-purple-600 transition-all mb-8 text-sm font-medium shadow-sm"
                 >
                     <ArrowLeft size={16} /> Kembali
