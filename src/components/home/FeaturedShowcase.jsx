@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Crown, ChevronLeft, ChevronRight, Smartphone, Wallet } from 'lucide-react';
 import { iconMap, iconColorMap, isProductSoldOut } from '../../utils/iconConfig';
+import BrandVisualIcon, { resolveBrandVisual, isOkeconnectDefaultImage } from '../ui/BrandVisualIcon';
 
 /**
  * FeaturedProductItem — Slim, compact card with soft glass design.
@@ -34,6 +35,14 @@ function FeaturedProductItem({ product }) {
         productLink = `/product/${product.id}`;
     }
 
+    const isOkeconnect =
+        product.vendor === 'okeconnect' ||
+        product.provider === 'okeconnect' ||
+        product.servers?.some(s => s.vendor === 'okeconnect') ||
+        /okeconnect/i.test(product.name || '');
+    const brandVisual = resolveBrandVisual(product);
+    const shouldUseBrandVisual = Boolean(brandVisual) && (isOkeconnect || !isUrl || imageError || isOkeconnectDefaultImage(product));
+
     return (
         <Link
             to={productLink}
@@ -42,7 +51,9 @@ function FeaturedProductItem({ product }) {
         >
             {/* Main Icon Box — Slimmer, sleek rounded square */}
             <div className="relative w-full aspect-square rounded-xl sm:rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 group-hover:-translate-y-0.5 transition-all duration-150 border border-white/25 bg-white/10 flex items-center justify-center select-none backdrop-blur-sm">
-                {isUrl && !imageError ? (
+                {shouldUseBrandVisual ? (
+                    <BrandVisualIcon product={product} />
+                ) : isUrl && !imageError ? (
                     <img
                         src={imageUrl}
                         alt={product.name}
