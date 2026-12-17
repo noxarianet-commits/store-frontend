@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones } from 'lucide-react';
+import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink } from 'lucide-react';
 import api from '../api';
 import HeroSection from '../components/home/HeroSection';
 import FeaturedShowcase from '../components/home/FeaturedShowcase';
@@ -582,99 +582,136 @@ const WaSvg = () => (
 );
 
 /**
+ * Render announcement text with clickable URLs.
+ * @param {string} text
+ */
+function renderAnnouncementText(text) {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const parts = String(text).split(urlRegex);
+
+    return parts.map((part, idx) => {
+        if (/^https?:\/\//.test(part)) {
+            return (
+                <a
+                    key={idx}
+                    href={part}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-purple-600 hover:text-purple-700 underline decoration-purple-300 underline-offset-2 break-all transition-colors"
+                >
+                    <span>{part}</span>
+                    <ExternalLink size={11} className="shrink-0" />
+                </a>
+            );
+        }
+        return <span key={idx}>{part}</span>;
+    });
+}
+
+/**
  * InfoModal — Reusable info popup modal.
- * Text only mode.
  */
 const InfoModal = ({ show, settings, onClose, onDismiss24h, onJoinWA }) => {
     const waLink = getWaGroupLink(settings);
+    const announcementText =
+        settings?.info_modal_text ||
+        'Bergabunglah dengan grup WhatsApp kami untuk mendapatkan info promo, update produk, dan penawaran eksklusif terbaru!';
 
     return (
         <AnimatePresence>
             {show && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                    <motion.div 
-                        initial={{ opacity: 0 }} 
-                        animate={{ opacity: 1 }} 
-                        exit={{ opacity: 0 }} 
-                        className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" 
-                        onClick={onClose} 
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 bg-slate-950/60 backdrop-blur-md"
+                        onClick={onClose}
                     />
-                    
-                    <motion.div 
-                        initial={{ opacity: 0, scale: 0.92, y: 16 }} 
-                        animate={{ opacity: 1, scale: 1, y: 0 }} 
-                        exit={{ opacity: 0, scale: 0.92, y: 16 }} 
-                        transition={{ type: 'spring', stiffness: 360, damping: 28 }} 
-                        className="relative w-full max-w-[360px] bg-white rounded-[28px] p-6 shadow-2xl border border-purple-100/80 overflow-hidden"
+
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.94, y: 14 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.94, y: 14 }}
+                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                        className="relative w-full max-w-[380px] bg-white rounded-[26px] shadow-2xl border border-purple-100/90 overflow-hidden"
                     >
-                        {/* Ambient Glow Top */}
-                        <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-32 bg-gradient-to-b from-purple-500/15 to-transparent blur-2xl pointer-events-none rounded-full" />
+                        {/* Top Accent Header Band */}
+                        <div className="relative bg-gradient-to-b from-purple-50/95 via-indigo-50/40 to-white px-6 pt-6 pb-4 text-center border-b border-slate-100/80">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="absolute top-3.5 right-3.5 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-white/90 rounded-full transition-all cursor-pointer"
+                                aria-label="Tutup"
+                            >
+                                <X size={17} />
+                            </button>
 
-                        {/* Close Button Top Right */}
-                        <button 
-                            onClick={onClose} 
-                            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100/80 rounded-full transition-all"
-                            aria-label="Tutup"
-                        >
-                            <X size={18} />
-                        </button>
-
-                        {/* Modal Header */}
-                        <div className="flex flex-col items-center text-center mt-1 mb-4">
-                            {/* Icon with Double Ring */}
-                            <div className="relative mb-3">
-                                <div className="w-14 h-14 bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-700 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/25 ring-4 ring-purple-50">
-                                    <Megaphone className="text-white" size={24} />
+                            <div className="relative inline-flex items-center justify-center mb-3">
+                                <div className="w-14 h-14 bg-white rounded-2xl p-2 shadow-md shadow-purple-500/10 border border-purple-100 flex items-center justify-center">
+                                    <img
+                                        src="/logo.png"
+                                        alt="Noxarianet"
+                                        className="w-full h-full object-contain"
+                                    />
                                 </div>
+                                <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-purple-600 text-white border-2 border-white flex items-center justify-center shadow-sm">
+                                    <Megaphone size={12} />
+                                </span>
                             </div>
 
-                            {/* Badge Chip */}
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-100 text-purple-700 text-[11px] font-bold tracking-wide uppercase mb-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                                Pemberitahuan Resmi
-                            </span>
-
-                            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                                Info Penting! 📢
-                            </h2>
-
-                            {/* Info Box */}
-                            <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-3.5 mt-3 text-xs text-slate-600 leading-relaxed text-center">
-                                {settings?.info_modal_text || 'Bergabunglah dengan grup WhatsApp kami untuk mendapatkan info promo, update produk, dan penawaran eksklusif terbaru!'}
+                            <div>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-purple-100 text-purple-700 text-[10px] font-bold tracking-wider uppercase shadow-2xs mb-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
+                                    Pemberitahuan Resmi
+                                </span>
+                                <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
+                                    Info Penting
+                                </h2>
                             </div>
                         </div>
 
-                        {/* Action Buttons */}
-                        <div className="flex flex-col gap-2.5 items-center w-full">
-                            <a 
-                                href={waLink} 
-                                target="_blank" 
-                                rel="noreferrer" 
-                                onClick={onJoinWA} 
-                                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all"
-                            >
-                                <WaSvg /> Gabung Grup WhatsApp
-                            </a>
+                        {/* Body & Actions */}
+                        <div className="px-5 pt-4 pb-5">
+                            {/* Info Box — Readable Left-Aligned with Clickable Links */}
+                            <div className="w-full bg-slate-50/90 border border-slate-200/70 rounded-2xl p-3.5 text-xs text-slate-600 leading-relaxed text-left whitespace-pre-line break-words max-h-[42vh] overflow-y-auto mb-4">
+                                {renderAnnouncementText(announcementText)}
+                            </div>
 
-                            <button 
-                                onClick={onClose} 
-                                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all text-xs"
-                            >
-                                Tutup
-                            </button>
-
-                            {/* Opsi 24 Jam yang Diperjelas */}
-                            <div className="w-full pt-1.5 border-t border-slate-100">
-                                <button 
-                                    onClick={onDismiss24h} 
-                                    className="w-full py-2.5 px-3 rounded-xl bg-purple-50/70 hover:bg-purple-100/80 border border-purple-200/70 hover:border-purple-300 text-purple-700 font-semibold text-xs transition-all flex items-center justify-center gap-2 group shadow-sm active:scale-[0.98]"
+                            {/* Primary CTA */}
+                            <div className="space-y-2">
+                                <a
+                                    href={waLink}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={onJoinWA}
+                                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all"
                                 >
-                                    <Clock size={14} className="text-purple-500 group-hover:rotate-45 transition-transform" />
-                                    <span>Jangan Tampilkan Lagi (24 Jam)</span>
-                                </button>
-                                <p className="text-[10px] text-slate-400 text-center mt-1">
-                                    Pemberitahuan tidak akan muncul kembali hingga 24 jam ke depan
-                                </p>
+                                    <WaSvg />
+                                    <span>Gabung Grup WhatsApp</span>
+                                </a>
+
+                                {/* Secondary Actions Side-by-Side */}
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={onDismiss24h}
+                                        className="py-2.5 px-2.5 rounded-xl bg-purple-50/80 hover:bg-purple-100/80 border border-purple-200/70 text-purple-700 font-semibold text-[11px] transition-all flex items-center justify-center gap-1.5 group active:scale-[0.98] cursor-pointer"
+                                        title="Jangan tampilkan lagi selama 24 jam"
+                                    >
+                                        <Clock size={13} className="text-purple-500 shrink-0" />
+                                        <span className="truncate">Sembunyikan 24j</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={onClose}
+                                        className="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 font-semibold text-[11px] active:scale-[0.98] transition-all cursor-pointer"
+                                    >
+                                        Tutup
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </motion.div>

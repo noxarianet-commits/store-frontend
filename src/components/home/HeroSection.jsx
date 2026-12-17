@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, Zap } from 'lucide-react';
 
 /**
  * HeroSection — Hero banner with status badge, heading, and typewriter search bar.
@@ -76,34 +76,36 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                     : true;
 
     return (
-        <section className="text-center pt-10 sm:pt-14 pb-3 sm:pb-4">
+        <section className="text-center pt-5 sm:pt-10 pb-2 sm:pb-3">
             {/* Badge Status */}
-            <div className="inline-flex items-center gap-2.5 bg-white/80 hover:bg-white backdrop-blur-md border border-purple-100/80 hover:border-purple-200 rounded-full pl-3 pr-3.5 py-1.5 mb-6 shadow-[0_2px_12px_rgba(124,58,237,0.06)] hover:shadow-[0_4px_16px_rgba(124,58,237,0.1)] transition-all duration-300 group cursor-default">
-                <span className="relative flex h-2.5 w-2.5">
+            <div className="inline-flex items-center gap-2 bg-white/90 hover:bg-white backdrop-blur-md border border-purple-200/70 hover:border-purple-300/80 rounded-full pl-3 pr-1.5 py-1 mb-3.5 sm:mb-5 shadow-[0_4px_20px_-4px_rgba(124,58,237,0.14)] hover:shadow-[0_6px_24px_-4px_rgba(124,58,237,0.2)] transition-all duration-300 group cursor-default">
+                <span className="relative flex h-2 w-2 shrink-0">
                     {isShopOpen ? (
                         <>
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"></span>
                         </>
                     ) : (
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.5)]"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.6)]"></span>
                     )}
                 </span>
-                <span className="text-xs font-semibold text-slate-800 tracking-tight">
-                    {isShopOpen ? 'Layanan Online' : 'Toko Sedang Tutup'}
+                <span className={`text-[11px] sm:text-xs font-bold tracking-tight ${isShopOpen ? 'text-slate-800' : 'text-rose-600 pr-2'}`}>
+                    {isShopOpen ? 'Siap Melayani' : 'Toko Sedang Tutup'}
                 </span>
                 {isShopOpen && (
                     <>
-                        <span className="w-1 h-1 rounded-full bg-slate-300"></span>
-                        <span className="text-[11px] font-bold text-purple-600 bg-purple-50/80 border border-purple-100 px-2 py-0.5 rounded-full tracking-wide">
-                            Ready Order 24/7
+                        <span className="h-3.5 w-px bg-slate-200/90" />
+                        <span className="relative overflow-hidden inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-white bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 px-2.5 py-0.5 rounded-full tracking-wide shadow-xs">
+                            <span className="shimmer-silver-sweep opacity-40" />
+                            <Zap size={10} className="fill-amber-300 text-amber-300 relative z-10 shrink-0" />
+                            <span className="relative z-10">Order Kilat 24/7</span>
                         </span>
                     </>
                 )}
             </div>
 
             {/* Heading */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-black tracking-[-0.035em] text-slate-950 mb-5 leading-[1.12]">
+            <h1 className="text-[28px] sm:text-5xl md:text-6xl lg:text-[60px] font-black tracking-[-0.035em] text-slate-950 mb-2.5 sm:mb-4 leading-[1.12]">
                 {siteContent.heroTitle}
                 <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-violet-500 to-pink-500 drop-shadow-[0_10px_20px_rgba(147,51,234,0.15)] inline-block">
@@ -112,16 +114,16 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
             </h1>
 
             {/* Subtitle */}
-            <p className="text-sm sm:text-base md:text-lg text-slate-500 max-w-xl mx-auto leading-relaxed mb-10 font-normal">
+            <p className="text-xs sm:text-base md:text-lg text-slate-500 max-w-xl mx-auto leading-relaxed mb-5 sm:mb-7 font-normal">
                 {siteContent.heroDesc}
             </p>
 
             {/* Search Bar */}
-            <div className="max-w-xl mx-auto mb-2">
+            <div className="max-w-xl mx-auto mb-0.5">
                 <div className="relative">
                     <Search 
-                        size={19} 
-                        className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${
+                        size={17} 
+                        className={`absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 transition-colors ${
                             isFocused ? 'text-purple-600' : 'text-slate-600'
                         }`} 
                     />
@@ -132,7 +134,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                         onChange={(e) => onSearchChange(e.target.value)}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setIsFocused(false)}
-                        className="w-full bg-white border-2 border-slate-300 hover:border-slate-400 focus:border-purple-600 rounded-2xl py-4 pl-12 pr-11 text-sm font-medium text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-purple-600/15 shadow-md shadow-slate-200/60 transition-all duration-200"
+                        className="w-full bg-white border-2 border-slate-300 hover:border-slate-400 focus:border-purple-600 rounded-2xl py-2.5 sm:py-3.5 pl-10 sm:pl-12 pr-10 sm:pr-11 text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-purple-600/15 shadow-md shadow-slate-200/60 transition-all duration-200"
                     />
                     {searchQuery && (
                         <button
