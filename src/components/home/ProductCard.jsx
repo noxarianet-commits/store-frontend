@@ -20,7 +20,7 @@ const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) =>
         /okeconnect/i.test(product.name || '');
 
     const brandVisual = resolveBrandVisual(product);
-    const shouldUseBrandVisual = Boolean(brandVisual) && (isOkeconnect || !isUrl || imageError || isOkeconnectDefaultImage(product));
+    const shouldUseBrandVisual = Boolean(brandVisual) && (brandVisual.forceOverride || isOkeconnect || !isUrl || imageError || isOkeconnectDefaultImage(product));
 
     if (shouldUseBrandVisual) {
         return (
