@@ -102,9 +102,10 @@
           }
         });
 
-        // Watchdog: jika setelah 6 detik boot shell masih belum digantikan React, coba pulihkan sekali
-        window.addEventListener('DOMContentLoaded', function () {
+        // Watchdog: jika setelah 2.5 detik halaman terlihat boot shell masih belum digantikan React, coba pulihkan sekali
+        function scheduleWatchdog() {
           setTimeout(function () {
+            if (document.visibilityState && document.visibilityState !== 'visible') return;
             var rootEl = document.getElementById('root');
             if (rootEl && rootEl.querySelector('.nox-boot-shell')) {
               if (!tryRecoverReload()) {
@@ -116,7 +117,12 @@
             } else {
               try { sessionStorage.removeItem(RELOAD_KEY); } catch (e) {}
             }
-          }, 6000);
+          }, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', scheduleWatchdog);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') scheduleWatchdog();
         });
       })();
     </script>
