@@ -606,31 +606,31 @@ const SettingsTab = ({
                             updateSetting('payment_gateway', 'fincloud');
                         }}
                         className={`cursor-pointer p-4 rounded-xl border transition-all flex items-start gap-3.5 ${
-                            (settings.payment_gateway || 'fincloud') === 'fincloud'
+                            settings.payment_gateway === 'fincloud'
                                 ? 'bg-purple-50 border-purple-300 shadow-xs'
                                 : 'bg-slate-50 border-slate-200 hover:border-purple-200'
                         }`}
                     >
                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                            (settings.payment_gateway || 'fincloud') === 'fincloud'
+                            settings.payment_gateway === 'fincloud'
                                 ? 'border-purple-600 bg-purple-600'
                                 : 'border-slate-400 bg-white'
                         }`}>
-                            {(settings.payment_gateway || 'fincloud') === 'fincloud' && (
+                            {settings.payment_gateway === 'fincloud' && (
                                 <div className="w-2 h-2 rounded-full bg-white" />
                             )}
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
                                 <h4 className="text-sm font-bold text-slate-900">FinCloud (QRIS)</h4>
-                                {(settings.payment_gateway || 'fincloud') === 'fincloud' && (
+                                {settings.payment_gateway === 'fincloud' && (
                                     <span className="px-2 py-0.5 text-[10px] font-bold bg-purple-100 text-purple-700 rounded-full border border-purple-200">
                                         Aktif
                                     </span>
                                 )}
                             </div>
                             <p className="text-xs text-slate-500 mt-1">
-                                Gateway bawaan FinCloud API. Invoice dinamis dengan fee otomatis.
+                                Deposit Dynamic QRIS FinCloud. Konfirmasi via cek status berkala, fee otomatis.
                             </p>
                         </div>
                     </div>
@@ -770,14 +770,14 @@ const SettingsTab = ({
                 )}
 
                 {/* FinCloud Info Card */}
-                {(settings.payment_gateway || 'fincloud') === 'fincloud' && (
+                {settings.payment_gateway === 'fincloud' && (
                     <div className="mt-6 pt-6 border-t border-slate-100">
                         <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-3 text-xs text-blue-900">
                             <span className="text-base leading-none">ℹ️</span>
                             <div>
                                 <p className="font-bold text-blue-900 mb-0.5">Konfigurasi FinCloud Gateway</p>
                                 <p className="text-slate-600">
-                                    Kredensial FinCloud dikelola secara aman melalui environment variables server (<code className="text-blue-700 font-bold">.env</code>).
+                                    Kredensial FinCloud (<code className="text-blue-700 font-bold">FINCLOUD_API_KEY</code>) dikelola secara aman melalui environment variables server (<code className="text-blue-700 font-bold">.env</code>). Status pembayaran dicek berkala via API deposit FinCloud (tanpa webhook).
                                 </p>
                             </div>
                         </div>
