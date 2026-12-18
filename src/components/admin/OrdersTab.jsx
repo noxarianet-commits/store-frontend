@@ -271,6 +271,24 @@ const OrdersTab = ({ openOrderModal, deleteOrder, refreshTrigger }) => {
                                         <h3 className="text-base sm:text-lg font-bold text-slate-900">{order.product}</h3>
                                         <p className="text-sm font-semibold text-slate-600">{order.variant} • <span className="text-purple-700 font-bold">Rp {order.price?.toLocaleString('id-ID')}</span></p>
                                     </div>
+                                    {order.vendor_invoice && (
+                                        <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl p-2.5 max-w-md">
+                                            <div className="min-w-0">
+                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vendor Invoice / SN</p>
+                                                <p className="text-xs sm:text-sm font-mono font-semibold text-slate-800 truncate select-all">{order.vendor_invoice}</p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    navigator.clipboard.writeText(String(order.vendor_invoice));
+                                                    notifySuccess('Vendor invoice berhasil disalin!');
+                                                }}
+                                                className="text-purple-600 hover:text-purple-800 text-[10px] uppercase font-bold shrink-0 bg-purple-50 px-2 py-0.5 rounded border border-purple-200"
+                                            >
+                                                Copy
+                                            </button>
+                                        </div>
+                                    )}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                         <div className="flex items-center gap-2.5 text-sm text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-2.5">
                                             <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white rounded-lg flex items-center justify-center text-slate-600 border border-slate-200 shadow-xs"><User size={14} /></div>
