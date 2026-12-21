@@ -23,7 +23,6 @@ function resolveBrandVisual(product) {
     if (/doku/i.test(name)) {
         return {
             type: 'ewallet',
-            forceOverride: true,
             bg: 'bg-gradient-to-br from-[#E11D48] via-[#DC2626] to-[#9F1239]',
             badge: 'DOKU',
             badgeBg: 'bg-white/95 text-[#BE123C]',
@@ -39,7 +38,6 @@ function resolveBrandVisual(product) {
     if (/in\s*driver|indrive/i.test(name)) {
         return {
             type: 'ewallet',
-            forceOverride: true,
             bg: 'bg-gradient-to-br from-[#16A34A] via-[#22C55E] to-[#15803D]',
             badge: 'inDrive',
             badgeBg: 'bg-[#BEF264] text-slate-950',
@@ -56,7 +54,6 @@ function resolveBrandVisual(product) {
     if (/i[\s.]*saku|indomaret/i.test(name)) {
         return {
             type: 'ewallet',
-            forceOverride: true,
             bg: 'bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#1E40AF]',
             badge: 'i.saku',
             badgeBg: 'bg-[#FACC15] text-slate-950',
@@ -73,7 +70,6 @@ function resolveBrandVisual(product) {
     if (/kaspro/i.test(name)) {
         return {
             type: 'ewallet',
-            forceOverride: true,
             bg: 'bg-gradient-to-br from-[#7C3AED] via-[#5B21B6] to-[#3730A3]',
             badge: 'KASPRO',
             badgeBg: 'bg-cyan-300 text-slate-950',
@@ -219,17 +215,8 @@ function resolveBrandVisual(product) {
 }
 
 /**
- * Check whether an existing image URL comes from OkeConnect's generic/default CDN
- * so we can upgrade it with our cleaner vector visual.
- */
-export function isOkeconnectDefaultImage(product) {
-    const img = product?.image || product?.icon || '';
-    if (!img) return true;
-    return /okeconnect/i.test(img);
-}
-
-/**
- * BrandVisualIcon — Renders a crisp, themed emblem for Game & E-Wallet products.
+ * BrandVisualIcon — Renders a crisp, themed emblem for Game & E-Wallet products
+ * when no product image is available (fallback only).
  */
 const BrandVisualIcon = ({ product, className = '' }) => {
     const visual = resolveBrandVisual(product);

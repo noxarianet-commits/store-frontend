@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Crown, ChevronLeft, ChevronRight, Smartphone, Wallet } from 'lucide-react';
 import { iconMap, iconColorMap, isProductSoldOut } from '../../utils/iconConfig';
-import BrandVisualIcon, { resolveBrandVisual, isOkeconnectDefaultImage } from '../ui/BrandVisualIcon';
+import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
 
 /**
  * FeaturedProductItem — Slim, compact card with soft glass design.
@@ -11,7 +11,7 @@ import BrandVisualIcon, { resolveBrandVisual, isOkeconnectDefaultImage } from '.
 function FeaturedProductItem({ product }) {
     const [imageError, setImageError] = useState(false);
     const isSoldOut = isProductSoldOut(product);
-    const imageUrl = product.image || product.icon;
+    const imageUrl = (product.image || product.icon || '').trim();
     const isUrl = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('/'));
 
     const isEwallet = product.category === 'E-Wallet' || product.category?.toLowerCase().includes('wallet') || /dana|gopay|ovo|shopee|linkaja|maxim/i.test(product.name || '');
@@ -35,13 +35,7 @@ function FeaturedProductItem({ product }) {
         productLink = `/product/${product.id}`;
     }
 
-    const isOkeconnect =
-        product.vendor === 'okeconnect' ||
-        product.provider === 'okeconnect' ||
-        product.servers?.some(s => s.vendor === 'okeconnect') ||
-        /okeconnect/i.test(product.name || '');
     const brandVisual = resolveBrandVisual(product);
-    const shouldUseBrandVisual = Boolean(brandVisual) && (brandVisual.forceOverride || isOkeconnect || !isUrl || imageError || isOkeconnectDefaultImage(product));
 
     return (
         <Link
@@ -51,9 +45,7 @@ function FeaturedProductItem({ product }) {
         >
             {/* Main Icon Box — Slimmer, sleek rounded square */}
             <div className="relative w-full aspect-square rounded-xl sm:rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 group-hover:-translate-y-0.5 transition-all duration-150 border border-white/25 bg-white/10 flex items-center justify-center select-none backdrop-blur-sm">
-                {shouldUseBrandVisual ? (
-                    <BrandVisualIcon product={product} />
-                ) : isUrl && !imageError ? (
+                {isUrl && !imageError ? (
                     <img
                         src={imageUrl}
                         alt={product.name}
@@ -63,6 +55,8 @@ function FeaturedProductItem({ product }) {
                         referrerPolicy="no-referrer"
                         onError={() => setImageError(true)}
                     />
+                ) : brandVisual ? (
+                    <BrandVisualIcon product={product} />
                 ) : (
                     <div className={`w-full h-full flex items-center justify-center ${iconColor}`}>
                         <FallbackIcon size={28} className="text-white drop-shadow-sm" />

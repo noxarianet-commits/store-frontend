@@ -2,33 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Smartphone } from 'lucide-react';
 import { iconMap, iconColorMap, badgeColorMap, isProductSoldOut } from '../../utils/iconConfig';
-import BrandVisualIcon, { resolveBrandVisual, isOkeconnectDefaultImage } from '../ui/BrandVisualIcon';
+import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
 
 /**
- * ProductIcon — Renders product image, branded Game/E-Wallet emblem, or fallback Lucide icon.
+ * ProductIcon — Renders product image from DB first, then branded Game/E-Wallet emblem, or fallback Lucide icon.
  */
 const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) => {
     const [imageError, setImageError] = useState(false);
-    const imageUrl = product.image || product.icon;
+    const imageUrl = (product.image || product.icon || '').trim();
     const iconColor = iconColorMap[product.icon] || 'bg-purple-50 text-purple-600 border border-purple-100';
 
     const isUrl = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('/'));
-    const isOkeconnect =
-        product.vendor === 'okeconnect' ||
-        product.provider === 'okeconnect' ||
-        product.servers?.some(s => s.vendor === 'okeconnect') ||
-        /okeconnect/i.test(product.name || '');
-
     const brandVisual = resolveBrandVisual(product);
-    const shouldUseBrandVisual = Boolean(brandVisual) && (brandVisual.forceOverride || isOkeconnect || !isUrl || imageError || isOkeconnectDefaultImage(product));
-
-    if (shouldUseBrandVisual) {
-        return (
-            <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden transition-all duration-300 mb-3 sm:mb-4 mt-1 group-hover:scale-105 border border-white/40 shadow-sm flex items-center justify-center flex-shrink-0 ${className}`}>
-                <BrandVisualIcon product={product} />
-            </div>
-        );
-    }
 
     if (isUrl && !imageError) {
         return (
@@ -40,6 +25,14 @@ const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) =>
                     referrerPolicy="no-referrer"
                     onError={() => setImageError(true)}
                 />
+            </div>
+        );
+    }
+
+    if (brandVisual) {
+        return (
+            <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden transition-all duration-300 mb-3 sm:mb-4 mt-1 group-hover:scale-105 border border-white/40 shadow-sm flex items-center justify-center flex-shrink-0 ${className}`}>
+                <BrandVisualIcon product={product} />
             </div>
         );
     }
