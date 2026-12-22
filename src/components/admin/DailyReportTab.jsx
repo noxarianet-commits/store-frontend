@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
     CalendarDays,
     RefreshCw,
@@ -17,11 +17,7 @@ import { formatRp } from '../../utils/currencyUtils';
 import { notifyError, notifySuccess } from '../../utils/notify';
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const todayWib = () => new Date(Date.now() + WIB_OFFSET_MS).toISOString().slice(0, 10);
-// Laporan harian adalah laporan hari yang sudah selesai. Saat tab dibuka
-// lewat tengah malam WIB, default-nya laporan kemarin yang baru difinalkan.
-const yesterdayWib = () => new Date(Date.now() + WIB_OFFSET_MS - DAY_MS).toISOString().slice(0, 10);
 
 const formatDateLabel = (dateStr) => {
     if (!dateStr) return '-';
@@ -67,7 +63,8 @@ const REPORT_STATUS = {
 };
 
 export default function DailyReportTab() {
-    const [selectedDate, setSelectedDate] = useState(yesterdayWib());
+    const [selectedDate, setSelectedDate] = useState(() => todayWib());
+    const lastAutoDateRef = useRef(todayWib());
     const [report, setReport] = useState(null);
     const [history, setHistory] = useState([]);
     const [loadingReport, setLoadingReport] = useState(true);
@@ -111,7 +108,7 @@ export default function DailyReportTab() {
 
         const loadInitial = async () => {
             try {
-                const res = await api.getDailyReport(yesterdayWib());
+                const res = await api.getDailyReport(todayWib());
                 if (!cancelled) {
                     setReport(res.data?.data || null);
                     setErrorMsg('');
@@ -143,6 +140,33 @@ export default function DailyReportTab() {
 
         return () => { cancelled = true; };
     }, []);
+
+    // Auto-pindah ke tanggal hari ini (WIB) jika pergantian hari terjadi saat halaman terbuka
+    useEffect(() => {
+        const syncIfDayChanged = () => {
+            const currentToday = todayWib();
+            if (currentToday !== lastAutoDateRef.current) {
+                const wasFollowingAutoDate = selectedDate === lastAutoDateRef.current;
+                lastAutoDateRef.current = currentToday;
+                if (wasFollowingAutoDate) {
+                    setSelectedDate(currentToday);
+                    fetchReport(currentToday, { silent: true });
+                    fetchHistory();
+                }
+            }
+        };
+
+        const intervalId = setInterval(syncIfDayChanged, 60 * 1000);
+        const handleVisibility = () => {
+            if (!document.hidden) syncIfDayChanged();
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
+
+        return () => {
+            clearInterval(intervalId);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [selectedDate, fetchReport, fetchHistory]);
 
     const handleGenerate = async () => {
         if (!selectedDate) return;

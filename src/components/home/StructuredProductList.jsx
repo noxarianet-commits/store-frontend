@@ -146,7 +146,7 @@ const StructuredProductList = ({ products = [], activeTab = 'all', searchQuery =
 
     // Render helper for product grid with responsive gaps
     const renderGrid = (items) => (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 mb-4">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3.5 mb-4">
             {items.map((product, index) => (
                 <motion.div
                     key={product.id || index}

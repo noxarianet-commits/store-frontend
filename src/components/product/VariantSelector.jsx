@@ -1,109 +1,150 @@
-import { Check, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, FileText, Zap, Clock, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatRp } from '../../utils/currencyUtils';
 
 function isVariantOutOfStock(variant) {
     return variant.stock === 0 || variant.stock === null || variant.stock === undefined;
 }
 
+const INITIAL_VISIBLE_COUNT = 6;
+
 const VariantSelector = ({ variants, selectedVariant, setSelectedVariant, showAllVariants, setShowAllVariants }) => {
     if (!variants || variants.length === 0) return null;
 
-    const variantsToDisplay = showAllVariants ? variants : variants.slice(0, 10);
-    const shouldTruncate = variants.length > 10 && !showAllVariants;
+    const allOutOfStock = variants.every(isVariantOutOfStock);
+    const hasMore = variants.length > INITIAL_VISIBLE_COUNT;
+    const variantsToDisplay = showAllVariants ? variants : variants.slice(0, INITIAL_VISIBLE_COUNT);
+
+    // Grid adaptif agar tidak bolong saat jumlah varian sedikit (1, 2, atau 4 paket)
+    const gridColsClass =
+        variantsToDisplay.length === 1
+            ? 'grid-cols-1'
+            : variantsToDisplay.length === 2 || variantsToDisplay.length === 4
+                ? 'grid-cols-2'
+                : 'grid-cols-2 sm:grid-cols-3';
 
     return (
-        <div className="mb-4">
-            <div className="relative">
-                <div className={`grid grid-cols-2 sm:grid-cols-3 gap-2 p-0.5 ${shouldTruncate ? 'max-h-[340px] overflow-y-auto no-scrollbar' : ''}`}>
-                    {variantsToDisplay.map((variant) => {
-                        const isSelected = selectedVariant?.id === variant.id;
-                        const outOfStock = isVariantOutOfStock(variant);
-                        const isManual = variant.order_process?.toLowerCase() === 'manual';
-                        const price = variant.sell_price || variant.price;
+        <div className="mb-4 space-y-3">
+            {/* Banner Informasi Jika Semua Paket Habis */}
+            {allOutOfStock && (
+                <div className="flex items-start gap-2.5 bg-rose-50/80 border border-rose-200/80 rounded-xl p-3 text-left">
+                    <AlertCircle size={16} className="text-rose-500 shrink-0 mt-0.5" />
+                    <div className="text-xs leading-relaxed text-slate-700">
+                        <p className="font-bold text-rose-700">Semua paket di server ini sedang habis</p>
+                        <p className="text-slate-600 mt-0.5">
+                            Silakan coba pilih server lain di atas jika tersedia, atau{' '}
+                            <Link to="/cs" className="font-bold text-purple-600 hover:underline">
+                                hubungi CS
+                            </Link>{' '}
+                            untuk info restok.
+                        </p>
+                    </div>
+                </div>
+            )}
 
-                        return (
-                            <button
-                                key={variant.id}
-                                type="button"
-                                onClick={() => {
-                                    if (!outOfStock) setSelectedVariant(variant);
-                                }}
-                                disabled={outOfStock}
-                                className={`p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-150 text-left relative cursor-pointer flex flex-col justify-between min-h-[64px] sm:min-h-[68px] ${
+            {/* Grid Pilihan Paket Utuh (Tanpa Terpotong Gradient) */}
+            <div className={`grid ${gridColsClass} gap-2.5`}>
+                {variantsToDisplay.map((variant) => {
+                    const isSelected = selectedVariant?.id === variant.id;
+                    const outOfStock = isVariantOutOfStock(variant);
+                    const isManual = variant.order_process?.toLowerCase() === 'manual';
+                    const price = variant.sell_price || variant.price;
+
+                    return (
+                        <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() => {
+                                if (!outOfStock) setSelectedVariant(variant);
+                            }}
+                            disabled={outOfStock}
+                            className={`group p-3 rounded-xl border transition-colors duration-150 text-left relative flex flex-col justify-between min-h-[76px] ${
+                                outOfStock
+                                    ? 'border-slate-200/80 bg-slate-50/80 cursor-not-allowed'
+                                    : isSelected
+                                        ? 'border-purple-600 bg-purple-50/60 ring-1 ring-purple-600/40 shadow-[0_4px_14px_-4px_rgba(124,58,237,0.2)] cursor-pointer'
+                                        : 'border-slate-200/90 bg-white hover:border-purple-300 hover:bg-purple-50/20 cursor-pointer active:scale-[0.99]'
+                            }`}
+                        >
+                            {/* Baris 1: Nama Paket & Indikator Radio/Check */}
+                            <div className="flex items-start justify-between gap-2 w-full">
+                                <span className={`text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 ${
                                     outOfStock
-                                        ? 'border-slate-100 bg-slate-50/60 opacity-50 cursor-not-allowed'
+                                        ? 'text-slate-400'
                                         : isSelected
-                                            ? 'border-purple-600 bg-purple-50/70 shadow-xs ring-1 ring-purple-600/30'
-                                            : 'border-slate-200/90 bg-white hover:border-purple-300 hover:bg-slate-50/40'
-                                }`}
-                            >
-                                {/* Baris 1: Nama Paket & Centang saat terpilih */}
-                                <div className="flex items-start justify-between gap-1.5 w-full">
-                                    <span className={`text-xs sm:text-[13px] font-bold leading-tight line-clamp-2 ${
-                                        outOfStock
-                                            ? 'text-slate-400 line-through'
-                                            : isSelected
-                                                ? 'text-purple-950 font-extrabold'
-                                                : 'text-slate-800'
-                                    }`}>
-                                        {variant.name}
-                                    </span>
+                                            ? 'text-purple-950 font-extrabold'
+                                            : 'text-slate-800 group-hover:text-purple-900'
+                                }`}>
+                                    {variant.name}
+                                </span>
 
-                                    {/* Centang hanya muncul jika kartu terpilih */}
-                                    {isSelected && (
-                                        <div className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                                {!outOfStock && (
+                                    isSelected ? (
+                                        <span className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                                             <Check size={10} strokeWidth={3} />
-                                        </div>
+                                        </span>
+                                    ) : (
+                                        <span className="w-4 h-4 rounded-full border border-slate-300 group-hover:border-purple-400 shrink-0 mt-0.5 transition-colors" />
+                                    )
+                                )}
+                            </div>
+
+                            {/* Baris 2: Harga & Status Proses */}
+                            <div className="mt-2.5 pt-2 border-t border-slate-100/90 flex flex-wrap items-center justify-between gap-1.5 w-full">
+                                <span className={`text-xs sm:text-sm font-extrabold font-mono tracking-tight tabular-nums ${
+                                    outOfStock
+                                        ? 'text-slate-400 line-through'
+                                        : isSelected
+                                            ? 'text-purple-700'
+                                            : 'text-slate-900'
+                                }`}>
+                                    {price > 0 ? formatRp(price) : 'Hubungi Admin'}
+                                </span>
+
+                                <div className="flex items-center gap-1">
+                                    {outOfStock ? (
+                                        <span className="text-[9px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md border border-rose-200/80 leading-none">
+                                            Habis
+                                        </span>
+                                    ) : isManual ? (
+                                        <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200/80 leading-none">
+                                            <Clock size={8.5} />
+                                            Manual
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200/80 leading-none">
+                                            <Zap size={8.5} className="fill-emerald-500 text-emerald-600" />
+                                            Instan
+                                        </span>
+                                    )}
+
+                                    {variant.note && !outOfStock && (
+                                        <span
+                                            className="text-[9px] font-semibold text-purple-700 bg-purple-100/70 px-1.5 py-0.5 rounded-md border border-purple-200/60 inline-flex items-center gap-0.5 leading-none"
+                                            title="Ada catatan paket"
+                                        >
+                                            <FileText size={8.5} className="text-purple-600" />
+                                        </span>
                                     )}
                                 </div>
-
-                                {/* Baris 2: Harga & Badge Status (Kompak & Simpel) */}
-                                <div className="mt-1.5 flex items-baseline justify-between gap-1 w-full">
-                                    <span className={`text-xs sm:text-sm font-extrabold font-mono tracking-tight ${
-                                        outOfStock
-                                            ? 'text-slate-400 line-through'
-                                            : isSelected
-                                                ? 'text-purple-700'
-                                                : 'text-slate-900'
-                                    }`}>
-                                        {price > 0 ? formatRp(price) : 'Hubungi Admin'}
-                                    </span>
-
-                                    <div className="flex items-center gap-1">
-                                        {outOfStock && (
-                                            <span className="text-[9px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 leading-none">
-                                                Habis
-                                            </span>
-                                        )}
-                                        {isManual && !outOfStock && (
-                                            <span className="text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 leading-none">
-                                                Manual
-                                            </span>
-                                        )}
-                                        {variant.note && !outOfStock && (
-                                            <span className="text-[8.5px] font-semibold text-purple-700 bg-purple-100/70 px-1 py-0.5 rounded border border-purple-200/60 inline-flex items-center gap-0.5 leading-none" title="Ada catatan paket">
-                                                <FileText size={8.5} className="text-purple-600" />
-                                                <span>Catatan</span>
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            </button>
-                        );
-                    })}
-                </div>
-                {shouldTruncate && (
-                    <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none z-10" />
-                )}
+                            </div>
+                        </button>
+                    );
+                })}
             </div>
 
-            {variants.length > 10 && (
+            {hasMore && (
                 <button
                     type="button"
                     onClick={() => setShowAllVariants(!showAllVariants)}
-                    className="w-full py-2.5 mt-2 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded-xl transition-colors border border-purple-200/80 cursor-pointer"
+                    className="w-full py-2.5 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-purple-700 hover:text-purple-800 bg-purple-50/70 hover:bg-purple-100/70 rounded-xl transition-colors border border-purple-200/80 cursor-pointer"
                 >
-                    {showAllVariants ? 'Sembunyikan Sebagian' : `Lihat Semua Pilihan Paket (${variants.length})`}
+                    <span>
+                        {showAllVariants
+                            ? 'Sembunyikan Sebagian'
+                            : `Lihat Semua Pilihan Paket (${variants.length})`}
+                    </span>
+                    {showAllVariants ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
             )}
         </div>

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -36,16 +35,19 @@ function isHttpUrl(value) {
 
 const INSTALL_STEPS = [
     {
-        title: 'Unduh file APK',
-        desc: 'Tekan tombol Download APK. File akan diunduh langsung ke perangkat Android kamu.',
+        step: 'Langkah 01',
+        title: 'Unduh file APK resmi',
+        desc: 'Tekan tombol Unduh APK Resmi di atas, lalu tunggu hingga file .apk selesai terunduh ke penyimpanan HP Android kamu.',
     },
     {
-        title: 'Izinkan instalasi',
-        desc: 'Saat diminta, izinkan browser atau pengelola file memasang aplikasi dari sumber ini.',
+        step: 'Langkah 02',
+        title: 'Izinkan pemasangan aplikasi',
+        desc: 'Buka file .apk yang sudah diunduh. Jika diminta izin keamanan, aktifkan "Izinkan dari sumber ini" pada browser atau pengelola file.',
     },
     {
-        title: 'Buka & masuk',
-        desc: 'Instal aplikasi, lalu masuk dengan akun Noxarianet yang sama seperti di website.',
+        step: 'Langkah 03',
+        title: 'Pasang & masuk ke akun',
+        desc: 'Ketuk Instal sampai selesai, lalu buka aplikasi dan login memakai email serta password akun Noxarianet kamu.',
     },
 ];
 
@@ -91,173 +93,216 @@ const DownloadPage = () => {
     }, []);
 
     const latestVersion = config?.latest_version || (loading ? '…' : '—');
-    const minVersion = config?.min_version || (loading ? '…' : '—');
+    const minVersion = config?.min_version || '';
     const downloadUrl = isHttpUrl(config?.download_url) ? config.download_url.trim() : '';
     const releaseNotes = typeof config?.release_notes === 'string' ? config.release_notes.trim() : '';
 
     return (
-        <div className="relative min-h-screen w-full font-sans text-slate-800 bg-grid-pattern overflow-x-hidden">
-            {/* Ambient Background Gradient Glows for Glassmorphism */}
-            <div className="fixed top-12 left-1/4 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl pointer-events-none -z-10" />
-            <div className="fixed top-1/3 right-10 w-[30rem] h-[30rem] bg-indigo-400/15 rounded-full blur-3xl pointer-events-none -z-10" />
-            <div className="fixed bottom-10 left-10 w-80 h-80 bg-pink-400/15 rounded-full blur-3xl pointer-events-none -z-10" />
-
-            <nav className="sticky top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-white/60 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-                    <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
-                        <img src="/logo.png" alt="Noxarianet" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain shrink-0 shadow-xs group-hover:scale-105 transition-transform" />
+        <div className="min-h-screen w-full font-sans text-slate-800 bg-grid-pattern overflow-x-hidden">
+            {/* Navbar Ringan & Responsif */}
+            <nav className="relative z-40 bg-white border-b border-purple-100/80 shadow-2xs">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+                    <Link to="/" className="flex items-center gap-2 min-w-0">
+                        <img src="/logo.png" alt="Noxarianet" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain shrink-0" />
                         <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900 truncate">
                             Noxaria<span className="text-purple-600">net</span>
                         </span>
                     </Link>
                     <Link
                         to="/"
-                        className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-purple-600 bg-white/80 hover:bg-white backdrop-blur-md border border-slate-200/80 hover:border-purple-200 px-3.5 py-2 rounded-xl shadow-xs transition-all shrink-0 hover:-translate-x-0.5"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-purple-700 bg-white border border-slate-200 hover:border-purple-200 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-2xs transition-colors shrink-0"
                     >
-                        <ArrowLeft size={14} /> <span className="hidden xs:inline">Kembali ke</span> Toko
+                        <ArrowLeft size={14} />
+                        <span>
+                            <span className="hidden sm:inline">Kembali ke </span>Toko
+                        </span>
                     </Link>
                 </div>
             </nav>
 
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-14">
-                <section className="grid grid-cols-1 lg:grid-cols-[1.15fr_360px] xl:grid-cols-[1.2fr_380px] gap-8 lg:gap-12 items-center">
-                    {/* Left Column: Glass Card Hero Content */}
-                    <div className="relative bg-white/65 backdrop-blur-xl border border-white/80 p-6 sm:p-9 md:p-10 rounded-3xl sm:rounded-[2.5rem] shadow-[0_20px_50px_rgba(124,58,237,0.06)] ring-1 ring-purple-100/50">
-                        {/* Android Badge */}
-                        <div className="inline-flex items-center gap-2 bg-purple-500/10 backdrop-blur-md border border-purple-300/40 rounded-full px-3.5 py-1.5 mb-5 shadow-xs">
-                            <Smartphone size={13} className="text-purple-600" />
-                            <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-purple-700">
-                                Aplikasi Android Resmi
-                            </span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 lg:py-12">
+                {/* ═══ HERO SECTION (RESPONSIF MOBILE, TABLET & DESKTOP) ═══ */}
+                <section className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center">
+                    {/* Kolom Kiri: Info & Download Terpadu */}
+                    <div className="md:col-span-7 bg-white border border-purple-100/90 p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl shadow-[0_12px_36px_-12px_rgba(124,58,237,0.1)]">
+                        {/* Label Platform */}
+                        <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-purple-700 bg-purple-50 border border-purple-200/80 rounded-lg px-2.5 py-1 mb-4">
+                            <Smartphone size={13} className="text-purple-600 shrink-0" />
+                            <span>Aplikasi Android Resmi</span>
                         </div>
 
                         {/* Heading */}
-                        <h1 className="text-3xl xs:text-4xl sm:text-5xl lg:text-5xl xl:text-6xl font-black tracking-[-0.04em] text-slate-950 leading-[1.1] mb-4 sm:mb-5">
-                            Noxarianet Store
-                            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-violet-600 to-pink-500">
-                                di genggamanmu.
+                        <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-black tracking-tight text-slate-950 leading-[1.12] mb-3.5">
+                            Satu aplikasi untuk{' '}
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-violet-600 to-indigo-600">
+                                top up, PPOB, &amp; akun premium.
                             </span>
                         </h1>
 
                         {/* Description */}
-                        <p className="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed max-w-xl mb-6 sm:mb-8 font-normal">
-                            Top up game, beli pulsa & paket data, bayar tagihan PPOB, cek pesanan, dan hubungi CS
-                            lebih cepat lewat aplikasi resmi Noxarianet.
+                        <p className="text-xs sm:text-sm lg:text-[15px] text-slate-600 leading-relaxed max-w-xl mb-6">
+                            Checkout lebih ringkas langsung dari HP Android, lengkap dengan layanan bayar tagihan
+                            pascabayar, pantau saldo akun, dan notifikasi status pesanan secara realtime.
                         </p>
 
-                        {/* Action Buttons */}
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            {downloadUrl ? (
-                                <a
-                                    href={downloadUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all"
-                                >
-                                    <Download size={18} />
-                                    <span>Download APK</span>
-                                    <span className="text-xs bg-white/20 px-2 py-0.5 rounded-lg font-mono">v{latestVersion}</span>
-                                </a>
-                            ) : (
+                        {/* Error / Loading / Download Box Terpadu */}
+                        {error ? (
+                            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 mb-5">
+                                <p className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                                    <AlertTriangle size={14} className="shrink-0" /> {error}
+                                </p>
                                 <button
                                     type="button"
-                                    disabled
-                                    className="inline-flex items-center justify-center gap-2 bg-slate-200/80 backdrop-blur-md text-slate-500 px-6 py-3.5 rounded-2xl text-sm font-bold cursor-not-allowed border border-slate-200"
+                                    onClick={loadConfig}
+                                    disabled={loading}
+                                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300/70 px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
                                 >
-                                    <Download size={18} /> {loading ? 'Memuat link…' : 'Link belum tersedia'}
+                                    <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Muat Ulang
                                 </button>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 mb-4">
+                                {downloadUrl ? (
+                                    <a
+                                        href={downloadUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-6 py-3.5 rounded-2xl text-sm font-bold shadow-md shadow-purple-500/20 active:scale-[0.99] transition-all"
+                                    >
+                                        <Download size={17} />
+                                        <span>Unduh APK Resmi</span>
+                                        <span className="text-[11px] bg-white/20 px-2 py-0.5 rounded-lg font-mono">
+                                            v{latestVersion}
+                                        </span>
+                                    </a>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        disabled
+                                        className="inline-flex items-center justify-center gap-2 bg-slate-100 text-slate-500 px-6 py-3.5 rounded-2xl text-sm font-bold cursor-not-allowed border border-slate-200"
+                                    >
+                                        <Download size={17} />
+                                        <span>{loading ? 'Memuat tautan…' : 'Tautan belum tersedia'}</span>
+                                    </button>
+                                )}
+
+                                <Link
+                                    to="/cs"
+                                    className="inline-flex items-center justify-center gap-2 bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-200 text-slate-700 hover:text-purple-700 px-5 py-3.5 rounded-2xl text-sm font-bold transition-colors"
+                                >
+                                    Bantuan CS
+                                </Link>
+                            </div>
+                        )}
+
+                        {/* Meta Info Singkat di Bawah Tombol */}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 font-medium mb-5">
+                            <span className="inline-flex items-center gap-1.5">
+                                <ShieldCheck size={13} className="text-emerald-600" /> File APK Resmi &amp; Aman
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <CheckCircle2 size={13} className="text-purple-600" /> Gratis tanpa iklan
+                            </span>
+                            {minVersion && (
+                                <span className="font-mono text-slate-400">Min. v{minVersion}</span>
                             )}
-                            <Link
-                                to="/cs"
-                                className="inline-flex items-center justify-center gap-2 bg-white/80 hover:bg-white backdrop-blur-md border border-purple-100 hover:border-purple-300 text-slate-700 hover:text-purple-700 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold shadow-xs hover:-translate-y-0.5 active:translate-y-0 transition-all"
-                            >
-                                Hubungi CS
-                            </Link>
                         </div>
 
-                        {/* Trust Badges */}
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-6 sm:mt-7">
-                            <span className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-purple-100/80 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-slate-700 shadow-sm">
-                                <ShieldCheck size={14} className="text-emerald-500" /> APK Resmi
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-purple-100/80 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-slate-700 shadow-sm">
-                                <CheckCircle2 size={14} className="text-emerald-500" /> 100% Gratis
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-purple-100/80 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-slate-700 shadow-sm">
-                                <Smartphone size={14} className="text-purple-500" /> Khusus Android
-                            </span>
+                        {/* Release Notes Ringkas jika ada */}
+                        {releaseNotes && (
+                            <div className="mb-5 rounded-xl bg-purple-50/60 border border-purple-100 p-3.5">
+                                <p className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 mb-1">
+                                    Catatan Rilis v{latestVersion}
+                                </p>
+                                <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                                    {releaseNotes}
+                                </p>
+                            </div>
+                        )}
+
+                        {/* 3 Highlight Keunggulan Nyata Aplikasi */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-slate-100">
+                            <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
+                                <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5 mb-0.5">
+                                    <Receipt size={13} className="text-purple-600 shrink-0" />
+                                    <span>Bayar Tagihan PPOB</span>
+                                </p>
+                                <p className="text-[11px] text-slate-500 leading-snug">
+                                    Cek &amp; bayar tagihan pascabayar langsung dari aplikasi.
+                                </p>
+                            </div>
+                            <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
+                                <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5 mb-0.5">
+                                    <Bell size={13} className="text-amber-500 shrink-0" />
+                                    <span>Notifikasi Pesanan</span>
+                                </p>
+                                <p className="text-[11px] text-slate-500 leading-snug">
+                                    Info status transaksi &amp; top up masuk otomatis.
+                                </p>
+                            </div>
+                            <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
+                                <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5 mb-0.5">
+                                    <User size={13} className="text-emerald-600 shrink-0" />
+                                    <span>Sinkron Akun Web</span>
+                                </p>
+                                <p className="text-[11px] text-slate-500 leading-snug">
+                                    Saldo &amp; riwayat transaksi sama persis dengan website.
+                                </p>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Right Column: Animated Smartphone Mockup */}
-                    <div className="relative flex flex-col items-center w-full max-w-full">
-                        {/* Glow ambient background */}
-                        <div className="absolute -inset-4 bg-gradient-to-br from-purple-300/40 via-violet-200/30 to-pink-200/40 rounded-[2.5rem] blur-3xl pointer-events-none" aria-hidden="true" />
+                    {/* Kolom Kanan: Mockup Android Sleek & Proporsional (9:19) */}
+                    <div className="md:col-span-5 relative flex flex-col items-center">
+                        {/* Soft Glow di Belakang HP */}
+                        <div className="hidden sm:block absolute -inset-3 bg-gradient-to-br from-purple-200/50 via-violet-100/40 to-indigo-200/40 rounded-[2.5rem] blur-2xl pointer-events-none" aria-hidden="true" />
 
-                        {/* Floating Interactive Glass Badge */}
-                        <motion.div
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: [0, -6, 0] }}
-                            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                            className="hidden sm:flex absolute -top-4 -left-3 z-20 items-center gap-2 bg-white/85 backdrop-blur-xl border border-white/80 px-3.5 py-1.5 rounded-full shadow-lg shadow-purple-500/10 text-[11px] font-bold text-purple-900"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                        {/* Badge Versi Mengambang */}
+                        <div className="hidden sm:inline-flex items-center gap-2 bg-white border border-purple-100 px-3.5 py-1.5 rounded-full shadow-md shadow-purple-500/10 text-[11px] font-bold text-purple-900 mb-3 relative z-20 self-center md:self-start md:ml-4">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
                             <span>v{latestVersion} • Terverifikasi Aman</span>
-                        </motion.div>
+                        </div>
 
-                        {/* IPHONE MOCKUP FRAME (SEAMLESS SLIM BEZEL + TRUE DYNAMIC ISLAND) */}
-                        <motion.div
-                            animate={{ y: [0, -8, 0] }}
-                            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                            className="relative w-full max-w-[275px] xs:max-w-[290px] sm:max-w-[310px] mx-auto rounded-[2.8rem] sm:rounded-[3rem] p-[5px] bg-slate-950 shadow-[0_25px_60px_-15px_rgba(79,40,150,0.38)] ring-1 ring-slate-800/80 z-10 shrink-0 select-none"
-                        >
-                            {/* iPhone Physical Side Buttons */}
-                            <div className="absolute -left-[6px] top-20 w-[2.5px] h-5 bg-slate-700 rounded-l-[1px]" title="Action Button" />
-                            <div className="absolute -left-[6px] top-28 w-[2.5px] h-9 bg-slate-700 rounded-l-[1px]" title="Volume Up" />
-                            <div className="absolute -left-[6px] top-40 w-[2.5px] h-9 bg-slate-700 rounded-l-[1px]" title="Volume Down" />
-                            <div className="absolute -right-[6px] top-28 w-[2.5px] h-12 bg-slate-700 rounded-r-[1px]" title="Power Button" />
+                        <div className="relative w-full max-w-[275px] sm:max-w-[295px] lg:max-w-[305px] mx-auto rounded-[2.6rem] p-[5px] bg-slate-950 shadow-[0_24px_55px_-15px_rgba(79,40,150,0.35)] ring-1 ring-slate-800 z-10 select-none">
+                            {/* Android Physical Side Buttons */}
+                            <div className="absolute -right-[4px] top-24 w-[2.5px] h-10 bg-slate-700 rounded-r-sm" />
+                            <div className="absolute -right-[4px] top-36 w-[2.5px] h-7 bg-slate-700 rounded-r-sm" />
 
-                            {/* Phone Screen Display (Seamless Edge-to-Edge) */}
-                            <div className="relative rounded-[2.5rem] sm:rounded-[2.7rem] overflow-hidden bg-white text-slate-800 shadow-inner flex flex-col text-left">
-                                {/* App Header with Integrated Dynamic Island */}
-                                <div className="bg-gradient-to-b from-[#230441] via-[#2d0955] to-[#431282] px-3 pt-2 pb-3 text-white relative">
-                                    {/* True iPhone Dynamic Island (Fixed Pill Width, No Stretch) */}
-                                    <div className="w-[90px] h-[22px] bg-black rounded-full mx-auto flex items-center justify-between px-2.5 shadow-sm ring-1 ring-white/10 mb-2.5 shrink-0">
-                                        {/* Sensor */}
-                                        <div className="w-1.5 h-1.5 rounded-full bg-[#0a0a14]" />
-                                        {/* Camera Lens with Specular Reflection */}
-                                        <div className="w-2.5 h-2.5 rounded-full bg-[#0c0c1b] border border-blue-950/70 flex items-center justify-center">
-                                            <div className="w-0.5 h-0.5 rounded-full bg-cyan-400/80" />
-                                        </div>
+                            {/* Phone Screen */}
+                            <div className="relative rounded-[2.3rem] overflow-hidden bg-white text-slate-800 flex flex-col text-left">
+                                {/* App Header with Android Punch-Hole Camera */}
+                                <div className="bg-gradient-to-b from-[#230441] via-[#2d0955] to-[#431282] px-3.5 pt-2.5 pb-3.5 text-white">
+                                    {/* Android Punch-Hole */}
+                                    <div className="w-3 h-3 bg-slate-950 rounded-full mx-auto mb-2.5 ring-1 ring-white/15 flex items-center justify-center">
+                                        <div className="w-1 h-1 rounded-full bg-cyan-400/75" />
                                     </div>
 
                                     <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-1.5 sm:gap-2">
+                                        <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center p-0.5 shadow-sm shrink-0">
                                                 <img src="/logo.png" alt="Noxarianet" className="w-4 h-4 object-contain" />
                                             </div>
-                                            <span className="text-[10.5px] sm:text-[11px] font-black tracking-wider text-white">NOXARIANET</span>
+                                            <span className="text-[11px] font-black tracking-wider text-white">NOXARIANET</span>
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <div className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center">
-                                                <MessageSquare size={12} className="text-white" />
+                                                <MessageSquare size={11} className="text-white" />
                                             </div>
                                             <div className="w-6 h-6 rounded-full bg-white/15 relative flex items-center justify-center">
-                                                <Bell size={12} className="text-white" />
+                                                <Bell size={11} className="text-white" />
                                                 <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-pink-500 rounded-full ring-1 ring-purple-900" />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <p className="text-[11px] font-bold mt-2 mb-1.5 text-white">Halo, Andika</p>
+                                    <p className="text-[11px] font-bold mt-2.5 mb-1.5 text-white">Halo, Pelanggan</p>
 
                                     {/* Saldo Card */}
-                                    <div className="bg-[#240748]/90 border border-purple-300/20 rounded-xl p-2.5 shadow-md">
+                                    <div className="bg-[#240748]/95 border border-purple-300/20 rounded-xl p-2.5 shadow-md">
                                         <div className="flex items-center justify-between">
                                             <span className="text-[9.5px] font-medium text-purple-200">Saldo Noxarianet</span>
                                             <div className="bg-white/10 px-2 py-0.5 rounded-full flex items-center gap-1">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                                                 <span className="text-[7.5px] font-extrabold tracking-wider text-emerald-300">SALDO AKTIF</span>
                                             </div>
                                         </div>
@@ -269,7 +314,7 @@ const DownloadPage = () => {
                                                 type="button"
                                                 onClick={() => setShowBalance(!showBalance)}
                                                 className="text-purple-300 hover:text-white transition-colors cursor-pointer"
-                                                title="Sembunyikan/Tampilkan Saldo"
+                                                aria-label="Sembunyikan atau tampilkan saldo"
                                             >
                                                 {showBalance ? <Eye size={12} /> : <EyeOff size={12} />}
                                             </button>
@@ -286,20 +331,19 @@ const DownloadPage = () => {
                                     </div>
                                 </div>
 
-                                {/* Body Sections */}
-                                <div className="bg-[#fafafa] p-2.5 space-y-2.5">
+                                {/* Body Sections (Proporsional & Lengkap) */}
+                                <div className="bg-[#fafafa] p-3 space-y-3">
                                     {/* Kategori Section */}
                                     <div>
                                         <p className="text-[7px] font-extrabold tracking-widest text-slate-400 uppercase">JELAJAHI</p>
                                         <div className="flex items-center justify-between mb-1.5">
-                                            <span className="text-[10px] font-black text-slate-800">Kategori</span>
+                                            <span className="text-[10.5px] font-black text-slate-800">Kategori</span>
                                             <span className="text-[8.5px] font-bold text-purple-700">Semua</span>
                                         </div>
                                         <div className="grid grid-cols-4 gap-1 text-center">
-                                            {/* Aplikasi Premium */}
                                             <div className="flex flex-col items-center">
-                                                <div className="w-9 h-9 rounded-full bg-[#eef4ff] border border-blue-100 flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
-                                                    <svg viewBox="0 0 32 32" className="w-4.5 h-4.5" fill="none">
+                                                <div className="w-9 h-9 rounded-full bg-[#eef4ff] border border-blue-100 flex items-center justify-center shadow-2xs">
+                                                    <svg viewBox="0 0 32 32" className="w-4 h-4" fill="none">
                                                         <path d="M7 6C7 4.89543 7.89543 4 9 4H19L25 10V26C25 27.1046 24.1046 28 23 28H9C7.89543 28 7 27.1046 7 26V6Z" fill="#3B82F6" />
                                                         <path d="M19 4V10H25L19 4Z" fill="#93C5FD" />
                                                         <rect x="5" y="14" width="22" height="9" rx="3" fill="#FBBF24" stroke="#F59E0B" strokeWidth="0.5" />
@@ -308,11 +352,9 @@ const DownloadPage = () => {
                                                 </div>
                                                 <span className="text-[7.5px] font-bold text-slate-700 leading-tight mt-1">Aplikasi<br />Premium</span>
                                             </div>
-
-                                            {/* E-Wallet */}
                                             <div className="flex flex-col items-center">
-                                                <div className="w-9 h-9 rounded-full bg-[#f6f0ff] border border-purple-100 flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
-                                                    <svg viewBox="0 0 32 32" className="w-4.5 h-4.5" fill="none">
+                                                <div className="w-9 h-9 rounded-full bg-[#f6f0ff] border border-purple-100 flex items-center justify-center shadow-2xs">
+                                                    <svg viewBox="0 0 32 32" className="w-4 h-4" fill="none">
                                                         <rect x="5" y="8" width="22" height="16" rx="4" fill="#8B5CF6" />
                                                         <path d="M5 12H27" stroke="#C4B5FD" strokeWidth="1.5" />
                                                         <rect x="18" y="15" width="6" height="5" rx="1.5" fill="#DDD6FE" />
@@ -321,18 +363,14 @@ const DownloadPage = () => {
                                                 </div>
                                                 <span className="text-[7.5px] font-bold text-slate-700 leading-tight mt-1">E-Wallet</span>
                                             </div>
-
-                                            {/* Game */}
                                             <div className="flex flex-col items-center">
-                                                <div className="w-9 h-9 rounded-full bg-[#eef4ff] border border-blue-100 flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                                                <div className="w-9 h-9 rounded-full bg-[#eef4ff] border border-blue-100 flex items-center justify-center shadow-2xs">
                                                     <Gamepad2 size={16} className="text-blue-500" />
                                                 </div>
                                                 <span className="text-[7.5px] font-bold text-slate-700 leading-tight mt-1">Game</span>
                                             </div>
-
-                                            {/* Token PLN */}
                                             <div className="flex flex-col items-center">
-                                                <div className="w-9 h-9 rounded-full bg-[#fff8ed] border border-amber-100 flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                                                <div className="w-9 h-9 rounded-full bg-[#fff8ed] border border-amber-100 flex items-center justify-center shadow-2xs">
                                                     <Zap size={16} className="text-amber-500 fill-amber-500" />
                                                 </div>
                                                 <span className="text-[7.5px] font-bold text-slate-700 leading-tight mt-1">Token PLN</span>
@@ -344,14 +382,14 @@ const DownloadPage = () => {
                                     <div>
                                         <p className="text-[7px] font-extrabold tracking-widest text-slate-400 uppercase">BAYAR TAGIHAN</p>
                                         <div className="flex items-center justify-between mb-1">
-                                            <span className="text-[10px] font-black text-slate-800">Kategori tagihan</span>
+                                            <span className="text-[10.5px] font-black text-slate-800">Kategori tagihan</span>
                                             <span className="text-[8.5px] font-bold text-purple-700">Semua</span>
                                         </div>
                                         <div className="flex items-center gap-1.5 overflow-hidden">
                                             <div className="inline-flex items-center gap-1 bg-[#e8f7f5] border border-[#a7f3d0] text-[#0d766e] px-2 py-0.5 rounded-full text-[8px] font-extrabold shrink-0">
-                                                <Receipt size={10} /> Tagihan & PPOB
+                                                <Receipt size={10} /> Tagihan &amp; PPOB
                                             </div>
-                                            <div className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[8px] font-bold shrink-0 opacity-70">
+                                            <div className="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[8px] font-bold shrink-0">
                                                 <Receipt size={10} /> Pascabayar
                                             </div>
                                         </div>
@@ -360,12 +398,12 @@ const DownloadPage = () => {
                                     {/* Pilihan Cepat Section */}
                                     <div>
                                         <p className="text-[7px] font-extrabold tracking-widest text-slate-400 uppercase">PALING DICARI</p>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <span className="text-[10px] font-black text-slate-800">Pilihan cepat</span>
+                                        <div className="flex items-center justify-between mb-1.5">
+                                            <span className="text-[10.5px] font-black text-slate-800">Pilihan cepat</span>
                                             <span className="text-[8.5px] font-bold text-purple-700">Lihat semua</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-1.5">
-                                            <div className="p-1.5 rounded-lg border border-slate-100 bg-white shadow-sm flex items-center gap-1.5">
+                                            <div className="p-1.5 rounded-lg border border-slate-100 bg-white shadow-2xs flex items-center gap-1.5">
                                                 <div className="w-6 h-6 rounded-md bg-slate-900 flex items-center justify-center shrink-0">
                                                     <svg viewBox="0 0 32 32" className="w-4 h-4">
                                                         <path d="M8 22C12 22 14 16 16 11C18 6 20 8 24 16" stroke="#00E5FF" strokeWidth="2.5" strokeLinecap="round" fill="none" />
@@ -378,7 +416,7 @@ const DownloadPage = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="p-1.5 rounded-lg border border-slate-100 bg-white shadow-sm flex items-center gap-1.5">
+                                            <div className="p-1.5 rounded-lg border border-slate-100 bg-white shadow-2xs flex items-center gap-1.5">
                                                 <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-[#00c4cc] to-[#7d2ae8] flex items-center justify-center shrink-0">
                                                     <span className="text-white font-serif italic text-[8px] font-bold">Canva</span>
                                                 </div>
@@ -394,145 +432,117 @@ const DownloadPage = () => {
                                 {/* Bottom Navigation Bar */}
                                 <div className="bg-white border-t border-slate-100 px-3 pt-1.5 pb-1 flex items-center justify-around">
                                     <div className="flex flex-col items-center text-purple-700">
-                                        <Home size={14} />
+                                        <Home size={13} />
                                         <span className="text-[7px] font-extrabold mt-0.5">Beranda</span>
                                     </div>
                                     <div className="flex flex-col items-center text-slate-400">
-                                        <ShoppingBag size={14} />
+                                        <ShoppingBag size={13} />
                                         <span className="text-[7px] font-medium mt-0.5">Katalog</span>
                                     </div>
                                     <div className="flex flex-col items-center text-slate-400">
-                                        <Receipt size={14} />
+                                        <Receipt size={13} />
                                         <span className="text-[7px] font-medium mt-0.5">Pesanan</span>
                                     </div>
                                     <div className="flex flex-col items-center text-slate-400">
-                                        <User size={14} />
+                                        <User size={13} />
                                         <span className="text-[7px] font-medium mt-0.5">Akun</span>
                                     </div>
                                 </div>
 
-                                {/* iPhone Home Indicator Bar */}
+                                {/* Android Gesture Navigation Pill */}
                                 <div className="bg-white pb-1.5 pt-0.5 flex justify-center">
-                                    <div className="w-24 sm:w-28 h-1 bg-slate-300 rounded-full" />
+                                    <div className="w-24 h-1 bg-slate-300 rounded-full" />
                                 </div>
                             </div>
-                        </motion.div>
-
-                        {/* COMPACT FROSTED GLASS DOWNLOAD CARD */}
-                        <div className="w-full max-w-[280px] xs:max-w-[295px] sm:max-w-[310px] mt-3.5 bg-white/70 backdrop-blur-xl border border-white/80 rounded-2xl p-3.5 sm:p-4 shadow-[0_15px_35px_-10px_rgba(124,58,237,0.15)] ring-1 ring-purple-100/50 z-10">
-                            {loading ? (
-                                <div className="py-1 space-y-2.5 animate-pulse">
-                                    <div className="h-3.5 w-24 bg-slate-100 rounded" />
-                                    <div className="h-9 bg-slate-100 rounded-xl" />
-                                </div>
-                            ) : error ? (
-                                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-center">
-                                    <p className="text-xs font-bold text-amber-800 flex items-center justify-center gap-1.5">
-                                        <AlertTriangle size={13} /> {error}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={loadConfig}
-                                        disabled={loading}
-                                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-200 px-3 py-1 rounded-lg transition-colors cursor-pointer"
-                                    >
-                                        <RefreshCw size={11} className={loading ? 'animate-spin' : ''} /> Coba lagi
-                                    </button>
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-purple-100/60 text-xs">
-                                        <span className="font-semibold text-slate-600">Versi terbaru:</span>
-                                        <span className="font-mono font-bold text-purple-700 bg-purple-500/10 border border-purple-200/80 rounded-lg px-2 py-0.5">
-                                            v{latestVersion}
-                                        </span>
-                                    </div>
-
-                                    {downloadUrl ? (
-                                        <a
-                                            href={downloadUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md shadow-purple-500/25 active:scale-[0.98]"
-                                        >
-                                            <Download size={15} /> Download APK {latestVersion}
-                                        </a>
-                                    ) : (
-                                        <div className="rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-[10.5px] text-amber-800 text-center font-medium">
-                                            Link unduhan belum diatur admin.
-                                        </div>
-                                    )}
-
-                                    {releaseNotes ? (
-                                        <div className="mt-2.5 pt-2.5 border-t border-purple-100/60">
-                                            <p className="text-[8.5px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">
-                                                Catatan rilis
-                                            </p>
-                                            <p className="text-[10px] text-slate-600 leading-relaxed whitespace-pre-line">
-                                                {releaseNotes}
-                                            </p>
-                                        </div>
-                                    ) : null}
-                                </>
-                            )}
                         </div>
                     </div>
                 </section>
 
-                {/* SECTION: CARA MEMASANG (FROSTED GLASS CARDS) */}
-                <section className="mt-14 sm:mt-16">
-                    <div className="flex items-center gap-3 mb-6 sm:mb-8">
-                        <div className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-200/60 text-purple-600">
-                            <Smartphone size={16} />
+                {/* SECTION: CARA MEMASANG */}
+                <section className="mt-10 sm:mt-14">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
+                        <div>
+                            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-purple-600 mb-1">
+                                Panduan Instalasi Android
+                            </p>
+                            <h2 className="text-lg sm:text-2xl font-black tracking-tight text-slate-900">
+                                Cara memasang aplikasi
+                            </h2>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">Cara memasang aplikasi</h2>
-                        <span className="h-px flex-1 bg-gradient-to-r from-purple-200/60 to-transparent" />
+                        <span className="text-[11px] font-semibold text-slate-500 bg-white border border-purple-100 px-3 py-1 rounded-full">
+                            Estimasi &lt; 1 menit
+                        </span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                        {INSTALL_STEPS.map((step, index) => (
+
+                    <div className="bg-white border border-purple-100/90 rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                        {INSTALL_STEPS.map((item, index) => (
                             <div
-                                key={step.title}
-                                className="relative bg-white/65 backdrop-blur-xl border border-white/80 hover:border-purple-300/80 rounded-3xl p-6 sm:p-7 shadow-[0_10px_30px_rgba(124,58,237,0.04)] hover:shadow-[0_20px_40px_rgba(124,58,237,0.1)] hover:-translate-y-1 transition-all duration-300 ring-1 ring-purple-100/40 group"
+                                key={item.title}
+                                className="p-5 sm:p-6 hover:bg-purple-50/25 transition-colors duration-150 flex flex-col justify-between"
                             >
-                                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-sm font-black mb-4 shadow-md shadow-purple-500/30 group-hover:scale-110 transition-transform">
-                                    {index + 1}
+                                <div>
+                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-200/70 px-2.5 py-0.5 rounded-md">
+                                            {item.step}
+                                        </span>
+                                        <span className="text-xs font-mono font-black text-slate-300">
+                                            0{index + 1}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">
+                                        {item.title}
+                                    </h3>
+                                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                                        {item.desc}
+                                    </p>
                                 </div>
-                                <h3 className="text-base font-extrabold text-slate-900 mb-2">{step.title}</h3>
-                                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                             </div>
                         ))}
                     </div>
                 </section>
 
-                {/* SECTION: BANTUAN & UPDATE (FROSTED GLASS CARDS) */}
-                <section className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                    <div className="bg-white/65 backdrop-blur-xl border border-white/80 hover:border-purple-200/80 rounded-3xl p-6 sm:p-7 shadow-[0_10px_30px_rgba(124,58,237,0.04)] ring-1 ring-purple-100/40 transition-all">
-                        <h3 className="text-base font-extrabold text-slate-900 mb-2 flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-purple-500" /> Sudah punya aplikasi?
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            Unduh APK terbaru lalu pasang di atas aplikasi lama. Data akun dan riwayat transaksi
-                            kamu tetap tersimpan dengan aman tanpa perlu uninstall terlebih dahulu.
-                        </p>
-                    </div>
-                    <div className="bg-white/65 backdrop-blur-xl border border-white/80 hover:border-purple-200/80 rounded-3xl p-6 sm:p-7 shadow-[0_10px_30px_rgba(124,58,237,0.04)] ring-1 ring-purple-100/40 transition-all flex flex-col justify-between">
+                {/* SECTION: BANTUAN & UPDATE */}
+                <section className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                    <div className="bg-white border border-purple-100/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-2xs flex items-start gap-3.5">
+                        <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200/70 text-purple-600 flex items-center justify-center shrink-0">
+                            <RefreshCw size={18} />
+                        </div>
                         <div>
-                            <h3 className="text-base font-extrabold text-slate-900 mb-2 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500" /> Butuh bantuan?
+                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 mb-1">
+                                Sudah pasang versi sebelumnya?
                             </h3>
-                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                                Jika instalasi gagal atau file tidak dapat dibuka di perangkat kamu, CS kami siap membantu langkah pemasangan sampai berhasil.
+                            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                                Cukup unduh APK terbaru lalu instal langsung menimpa aplikasi lama—tidak perlu
+                                uninstall. Saldo, data akun, dan riwayat transaksi tetap aman.
                             </p>
                         </div>
-                        <Link to="/cs" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 group">
-                            <span>Hubungi Bantuan CS</span>
-                            <span className="group-hover:translate-x-1 transition-transform">→</span>
-                        </Link>
+                    </div>
+
+                    <div className="bg-white border border-purple-100/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-2xs flex items-start gap-3.5">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center shrink-0">
+                            <MessageSquare size={18} />
+                        </div>
+                        <div className="flex-1">
+                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 mb-1">
+                                Mengalami kendala instalasi?
+                            </h3>
+                            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-3">
+                                Jika file gagal dipasang atau muncul error di perangkat kamu, tim CS siap memandu
+                                sampai aplikasi bisa dipakai.
+                            </p>
+                            <Link
+                                to="/cs"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-800 bg-purple-50 hover:bg-purple-100/80 border border-purple-200/80 px-3.5 py-2 rounded-xl transition-colors"
+                            >
+                                <span>Hubungi Bantuan CS</span>
+                                <span>→</span>
+                            </Link>
+                        </div>
                     </div>
                 </section>
             </main>
 
-            <footer className="border-t border-purple-100/60 bg-white/60 backdrop-blur-xl mt-12 sm:mt-16">
+            <footer className="border-t border-purple-100/80 bg-white mt-10 sm:mt-14">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
                     <span>© {new Date().getFullYear()} Noxarianet Store. Hak Cipta Dilindungi.</span>
                     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">

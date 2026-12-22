@@ -9,140 +9,103 @@ import AnimatedBackground from '../components/AnimatedBackground';
 
 function LoginIllustration() {
     return (
-        <svg viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-56 h-auto mx-auto mb-4">
+        <svg viewBox="0 0 300 220" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-64 h-auto mx-auto mb-4">
             {/* Soft Background Shape */}
-            <path
-                d="M42 128C28 90 54 44 98 34C142 24 198 32 226 68C254 104 242 162 198 176C154 190 56 166 42 128Z"
-                fill="#EDE9FE"
-            />
-            {/* Ground Line */}
-            <path d="M44 176H236" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
+            <ellipse cx="155" cy="122" rx="108" ry="82" fill="#EAE6FD" />
+            <ellipse cx="145" cy="196" rx="92" ry="7" fill="#DDD6FE" />
 
-            {/* Portal Screen / Card */}
-            <rect x="112" y="48" width="110" height="128" rx="12" fill="#FFFFFF" stroke="#1E293B" strokeWidth="1.8" />
-            <circle cx="167" cy="80" r="14" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.6" />
-            <circle cx="167" cy="76" r="4.5" fill="#7C3AED" />
-            <path d="M158.5 87.5C158.5 84 162.3 82 167 82C171.7 82 175.5 84 175.5 87.5" stroke="#7C3AED" strokeWidth="1.8" strokeLinecap="round" />
-            <rect x="130" y="106" width="74" height="12" rx="4" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1.2" />
-            <rect x="130" y="124" width="74" height="12" rx="4" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1.2" />
-            <rect x="130" y="144" width="74" height="16" rx="5" fill="#7C3AED" />
-            <path d="M161 152H173" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+            {/* Floating UI Card (Right) */}
+            <g>
+                <rect x="148" y="42" width="106" height="136" rx="16" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+                <circle cx="201" cy="82" r="18" fill="#F3E8FF" />
+                <circle cx="201" cy="77" r="6" fill="#7C3AED" />
+                <path d="M189 92C189 87 194 84 201 84C208 84 213 87 213 92" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" />
+                <rect x="170" y="110" width="62" height="10" rx="5" fill="#F1F5F9" />
+                <rect x="170" y="126" width="62" height="10" rx="5" fill="#F1F5F9" />
+                <rect x="170" y="146" width="62" height="16" rx="8" fill="#7C3AED" />
+                <circle cx="248" cy="48" r="13" fill="#6366F1" stroke="#FFFFFF" strokeWidth="2.5" />
+                <path d="M242.5 48L246.5 52L254 44.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
 
-            {/* Person Standing & Unlocking / Accessing Portal */}
-            {/* Back Leg */}
-            <path d="M84 128L76 171" stroke="#0F172A" strokeWidth="7" strokeLinecap="round" />
-            <path d="M72 173H82" stroke="#0F172A" strokeWidth="5" strokeLinecap="round" />
-            {/* Front Leg */}
-            <path d="M95 128L102 171" stroke="#1E293B" strokeWidth="7" strokeLinecap="round" />
-            <path d="M99 173H110" stroke="#0F172A" strokeWidth="5" strokeLinecap="round" />
-
-            {/* Torso / Jacket */}
-            <path
-                d="M77 86C77 80 82 76 89 76C96 76 101 80 101 86L103 128H76L77 86Z"
-                fill="#FFFFFF"
-                stroke="#1E293B"
-                strokeWidth="1.8"
-            />
-            {/* Inner Shirt Accent */}
-            <path d="M86 77L89 96L92 77" fill="#7C3AED" />
-            {/* Collar */}
-            <path d="M82 76C84 80 94 80 96 76" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" />
-
-            {/* Arm Reaching Toward Screen */}
-            <path d="M98 85L122 104" stroke="#1E293B" strokeWidth="6" strokeLinecap="round" />
-            <path d="M98 85L122 104" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="123" cy="105" r="3.5" fill="#FDBA74" stroke="#1E293B" strokeWidth="1.4" />
-
+            {/* Character: Full-Proportioned Person with Jacket & Hair */}
+            {/* Shoes */}
+            <ellipse cx="86" cy="192" rx="11" ry="5" fill="#FFFFFF" stroke="#334155" strokeWidth="1.6" />
+            <ellipse cx="116" cy="192" rx="11" ry="5" fill="#FFFFFF" stroke="#334155" strokeWidth="1.6" />
+            {/* Jeans / Legs */}
+            <path d="M84 134L81 189H93L98 144L106 189H118L114 134H84Z" fill="#1E293B" />
+            {/* White Inner T-Shirt */}
+            <rect x="88" y="84" width="22" height="52" rx="6" fill="#FFFFFF" />
+            {/* Purple Varsity Jacket */}
+            <path d="M77 88C77 81 83 77 91 77H107C115 77 121 81 121 88L124 136H106V88H92V136H75L77 88Z" fill="#7C3AED" />
+            {/* Jacket Collar */}
+            <path d="M89 77C93 82 105 82 109 77" stroke="#5B21B6" strokeWidth="2.5" strokeLinecap="round" />
             {/* Left Arm */}
-            <path d="M78 86L68 112" stroke="#1E293B" strokeWidth="6" strokeLinecap="round" />
-            <path d="M78 86L68 112" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="67" cy="114" r="3.5" fill="#FDBA74" stroke="#1E293B" strokeWidth="1.4" />
-
-            {/* Head & Hair */}
-            <circle cx="89" cy="61" r="11" fill="#FDBA74" stroke="#1E293B" strokeWidth="1.8" />
-            <path
-                d="M78 59C78 52 83 48 90 48C96 48 100 52 100 57C96 55 86 55 78 59Z"
-                fill="#0F172A"
-            />
-
-            {/* Floating Key / Verified Badge */}
-            <circle cx="128" cy="64" r="11" fill="#7C3AED" />
-            <path d="M123.5 64L126.5 67L132.5 61" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M79 86C72 95 70 112 73 125" stroke="#DDD6FE" strokeWidth="11" strokeLinecap="round" />
+            <circle cx="74" cy="129" r="5" fill="#FDBA74" />
+            {/* Right Arm Gesturing to UI Card */}
+            <path d="M119 88C129 98 138 106 146 108" stroke="#DDD6FE" strokeWidth="11" strokeLinecap="round" />
+            <circle cx="149" cy="109" r="5" fill="#FDBA74" />
+            {/* Neck & Head */}
+            <rect x="94" y="67" width="10" height="12" rx="4" fill="#FDBA74" />
+            <circle cx="99" cy="56" r="15" fill="#FDBA74" />
+            {/* Ears */}
+            <circle cx="84" cy="57" r="3.2" fill="#F59E0B" fillOpacity="0.45" />
+            <circle cx="114" cy="57" r="3.2" fill="#F59E0B" fillOpacity="0.45" />
+            {/* Layered Wavy Dark Hair */}
+            <path d="M83 54C82 42 90 35 101 35C111 35 117 42 115 53C112 48 106 46 98 47C91 48 86 50 83 54Z" fill="#1E293B" />
+            <path d="M90 39C95 33 108 33 113 40" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+            {/* Eyes, Eyebrows & Smile */}
+            <circle cx="94" cy="56" r="1.7" fill="#0F172A" />
+            <circle cx="105" cy="56" r="1.7" fill="#0F172A" />
+            <path d="M91 52.5H96.5M102.5 52.5H108" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M95 62C97.5 64.5 102 64.5 104 62" stroke="#9A3412" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
     );
 }
 
 function RegisterIllustration() {
     return (
-        <svg viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-56 h-auto mx-auto mb-4">
-            {/* Soft Background Blob */}
-            <path
-                d="M52 142C30 108 46 52 94 34C142 16 204 28 232 68C260 108 242 164 192 176C142 188 74 176 52 142Z"
-                fill="#EDE9FE"
-            />
-            {/* Ground Line */}
-            <path d="M40 176H240" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
+        <svg viewBox="0 0 300 220" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-64 h-auto mx-auto mb-4">
+            {/* Soft Background Shape */}
+            <ellipse cx="150" cy="122" rx="108" ry="82" fill="#EAE6FD" />
+            <ellipse cx="145" cy="196" rx="92" ry="7" fill="#DDD6FE" />
 
-            {/* Decorative Sparkles & Accents */}
-            <path d="M62 66V74M58 70H66" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="222" cy="58" r="3" fill="#A78BFA" />
-            <circle cx="52" cy="108" r="2.5" fill="#C4B5FD" />
+            {/* Floating Welcome Card (Left-Back) */}
+            <rect x="46" y="46" width="96" height="68" rx="14" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+            <rect x="60" y="62" width="24" height="24" rx="8" fill="#F3E8FF" />
+            <rect x="92" y="64" width="38" height="7" rx="3.5" fill="#CBD5E1" />
+            <rect x="92" y="76" width="28" height="6" rx="3" fill="#E2E8F0" />
+            <rect x="60" y="96" width="68" height="8" rx="4" fill="#7C3AED" fillOpacity="0.2" />
+            <circle cx="140" cy="48" r="12" fill="#10B981" stroke="#FFFFFF" strokeWidth="2.5" />
+            <path d="M140 43V53M135 48H145" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
 
-            {/* Floating Welcome / New Member Card (Right) */}
-            <rect x="148" y="42" width="84" height="58" rx="10" fill="#FFFFFF" stroke="#1E293B" strokeWidth="1.7" />
-            <circle cx="170" cy="64" r="10" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.5" />
-            <circle cx="170" cy="61" r="3.2" fill="#7C3AED" />
-            <path d="M164 69.5C164 67 166.7 65.5 170 65.5C173.3 65.5 176 67 176 69.5" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" />
-            <rect x="186" y="57" width="34" height="5" rx="2.5" fill="#1E293B" fillOpacity="0.75" />
-            <rect x="186" y="66" width="24" height="4" rx="2" fill="#CBD5E1" />
-            <rect x="160" y="82" width="60" height="8" rx="4" fill="#EDE9FE" />
-            <rect x="160" y="82" width="36" height="8" rx="4" fill="#7C3AED" />
-
-            {/* Verified Green Plus Badge */}
-            <circle cx="230" cy="44" r="11" fill="#10B981" stroke="#FFFFFF" strokeWidth="2" />
-            <path d="M230 39.5V48.5M225.5 44H234.5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-
-            {/* Character Stepping Forward & Holding Laptop / Tablet */}
-            {/* Back Leg (Stepping) */}
-            <path d="M104 130L86 171" stroke="#0F172A" strokeWidth="7" strokeLinecap="round" />
-            <path d="M79 173H89" stroke="#0F172A" strokeWidth="5" strokeLinecap="round" />
-            {/* Front Leg */}
-            <path d="M116 130L132 171" stroke="#1E293B" strokeWidth="7" strokeLinecap="round" />
-            <path d="M129 173H140" stroke="#0F172A" strokeWidth="5" strokeLinecap="round" />
-
-            {/* Torso / Jacket */}
-            <path
-                d="M96 86C96 80 101 76 109 76C117 76 122 80 122 86L123 130H96L96 86Z"
-                fill="#7C3AED"
-                stroke="#1E293B"
-                strokeWidth="1.8"
-            />
-            {/* White Shirt Collar */}
-            <path d="M103 76L109 88L115 76" fill="#FFFFFF" />
-
-            {/* Left Arm (Waving / Greeting Upward) */}
-            <path d="M97 86L76 68" stroke="#1E293B" strokeWidth="6" strokeLinecap="round" />
-            <path d="M97 86L76 68" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="74" cy="66" r="3.8" fill="#FDBA74" stroke="#1E293B" strokeWidth="1.4" />
-
-            {/* Right Arm (Holding Tablet) */}
-            <path d="M121 88L140 108" stroke="#1E293B" strokeWidth="6" strokeLinecap="round" />
-            <path d="M121 88L140 108" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" />
-
-            {/* Tablet Held in Hand */}
-            <rect x="134" y="96" width="32" height="24" rx="4" transform="rotate(-12 134 96)" fill="#FFFFFF" stroke="#1E293B" strokeWidth="1.6" />
-            <rect x="140" y="102" width="16" height="4" rx="2" transform="rotate(-12 140 102)" fill="#7C3AED" />
-            <rect x="141" y="109" width="12" height="3" rx="1.5" transform="rotate(-12 141 109)" fill="#CBD5E1" />
-            <circle cx="138" cy="109" r="3.3" fill="#FDBA74" stroke="#1E293B" strokeWidth="1.3" />
-
-            {/* Head & Stylish Hair */}
-            <circle cx="109" cy="60" r="11" fill="#FDBA74" stroke="#1E293B" strokeWidth="1.8" />
-            <path
-                d="M97 58C97 49 103 45 111 45C118 45 122 50 121 56C116 53 105 53 97 58Z"
-                fill="#0F172A"
-            />
-            {/* Friendly Smile */}
-            <path d="M107 64C108.5 65.5 111.5 65.5 113 64" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
+            {/* Character: Full-Proportioned Person in Purple Hoodie Waving & Holding Tablet */}
+            {/* Shoes */}
+            <ellipse cx="148" cy="192" rx="11" ry="5" fill="#FFFFFF" stroke="#334155" strokeWidth="1.6" />
+            <ellipse cx="182" cy="192" rx="11" ry="5" fill="#FFFFFF" stroke="#334155" strokeWidth="1.6" />
+            {/* Jeans */}
+            <path d="M148 134L142 189H155L164 146L174 189H187L180 134H148Z" fill="#312E81" />
+            {/* Purple Hoodie Torso */}
+            <path d="M140 86C140 78 148 74 164 74C180 74 188 78 188 86L190 136H138L140 86Z" fill="#7C3AED" />
+            {/* Hoodie Pocket & Strings */}
+            <path d="M150 116H178L176 130H152L150 116Z" fill="#6D28D9" />
+            <path d="M158 76V90M170 76V90" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+            {/* Left Arm Holding Tablet */}
+            <path d="M142 88C134 98 135 110 144 114" stroke="#6D28D9" strokeWidth="11" strokeLinecap="round" />
+            <rect x="142" y="100" width="32" height="24" rx="5" transform="rotate(-10 142 100)" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
+            <circle cx="144" cy="114" r="4.8" fill="#FDBA74" />
+            {/* Right Arm Waving */}
+            <path d="M186 88C198 84 206 72 210 60" stroke="#7C3AED" strokeWidth="11" strokeLinecap="round" />
+            <circle cx="212" cy="56" r="5.2" fill="#FDBA74" />
+            {/* Neck & Head */}
+            <rect x="159" y="64" width="10" height="12" rx="4" fill="#FDBA74" />
+            <circle cx="164" cy="53" r="15" fill="#FDBA74" />
+            {/* Hair */}
+            <path d="M148 51C147 39 155 32 166 32C176 32 182 39 180 50C177 45 171 43 163 44C156 45 151 47 148 51Z" fill="#1E293B" />
+            {/* Eyes & Smile */}
+            <circle cx="159" cy="53" r="1.7" fill="#0F172A" />
+            <circle cx="170" cy="53" r="1.7" fill="#0F172A" />
+            <path d="M160 59C162.5 61.5 167 61.5 169 59" stroke="#9A3412" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
     );
 }
@@ -159,6 +122,8 @@ export default function AuthPage() {
             navigate(from, { replace: true });
         }
     }, [user, isLoading, navigate, location]);
+
+    const [imgError, setImgError] = useState({ login: false, register: false });
 
     if (isLoading) {
         return (
@@ -182,7 +147,29 @@ export default function AuthPage() {
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.18 }}
                         >
-                            {activeTab === 'login' ? <LoginIllustration /> : <RegisterIllustration />}
+                            {activeTab === 'login' ? (
+                                !imgError.login ? (
+                                    <img
+                                        src="/auth-login.jpg"
+                                        alt="Ilustrasi Masuk Noxarianet"
+                                        onError={() => setImgError((prev) => ({ ...prev, login: true }))}
+                                        className="w-64 xl:w-72 h-auto mx-auto mb-4 rounded-3xl mix-blend-multiply select-none"
+                                    />
+                                ) : (
+                                    <LoginIllustration />
+                                )
+                            ) : (
+                                !imgError.register ? (
+                                    <img
+                                        src="/auth-register.jpg"
+                                        alt="Ilustrasi Daftar Noxarianet"
+                                        onError={() => setImgError((prev) => ({ ...prev, register: true }))}
+                                        className="w-64 xl:w-72 h-auto mx-auto mb-4 rounded-3xl mix-blend-multiply select-none"
+                                    />
+                                ) : (
+                                    <RegisterIllustration />
+                                )
+                            )}
 
                             <h2 className="text-lg font-bold text-slate-900 tracking-tight mb-1">
                                 {activeTab === 'login'

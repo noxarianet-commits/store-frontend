@@ -17,6 +17,7 @@ import OrdersTab from '../components/admin/OrdersTab';
 import OrderModal from '../components/admin/OrderModal';
 import SettingsTab from '../components/admin/SettingsTab';
 import FeaturedTab from '../components/admin/FeaturedTab';
+import FlashSaleTab from '../components/admin/FlashSaleTab';
 import OkeconnectTab from '../components/admin/OkeconnectTab';
 import UsersTab from '../components/admin/UsersTab';
 import TransactionsTab from '../components/admin/TransactionsTab';
@@ -683,6 +684,7 @@ const AdminDashboard = () => {
                             onToggleFeatured={handleToggleFeatured}
                         />
                     )}
+                    {activeTab === 'flashsale' && <FlashSaleTab />}
                     {activeTab === 'products' && (
                         <ProductsTab
                             products={services} openProductModal={openProductModal} deleteProduct={deleteProduct}

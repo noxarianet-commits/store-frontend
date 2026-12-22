@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink } from 'lucide-react';
 import api from '../api';
 import HeroSection from '../components/home/HeroSection';
+import FlashSaleShowcase from '../components/home/FlashSaleShowcase';
 import FeaturedShowcase from '../components/home/FeaturedShowcase';
 import CategoryTabs from '../components/home/CategoryTabs';
 import StructuredProductList from '../components/home/StructuredProductList';
@@ -87,12 +88,18 @@ const LandingPage = () => {
     };
 
     const handleCloseInfoModal = () => {
+        try {
+            sessionStorage.setItem('info_modal_session_dismissed', '1');
+        } catch { /* ignore storage errors */ }
         setShowInfoModal(false);
     };
 
     const handleDismiss24h = () => {
         const expiryTime = Date.now() + 24 * 60 * 60 * 1000;
-        localStorage.setItem('info_modal_dismissed_until', expiryTime.toString());
+        try {
+            localStorage.setItem('info_modal_dismissed_until', expiryTime.toString());
+            sessionStorage.setItem('info_modal_session_dismissed', '1');
+        } catch { /* ignore storage errors */ }
         setShowInfoModal(false);
     };
 
@@ -159,13 +166,6 @@ const LandingPage = () => {
                     : [];
 
                 setTestimonials(mergeTestimonialLists(freshTesti, homeTesti));
-
-                // Cek apakah user memilih untuk dismiss selama 24 jam
-                const dismissedUntil = localStorage.getItem('info_modal_dismissed_until');
-                const now = Date.now();
-                if (!dismissedUntil || now > parseInt(dismissedUntil, 10)) {
-                    setShowInfoModal(true);
-                }
             } catch (err) {
                 console.error('Failed to fetch home data', err);
             } finally {
@@ -197,6 +197,25 @@ const LandingPage = () => {
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, []);
+
+    // Opsi 2: Tunda kemunculan InfoModal (8 detik) & jangan munculkan lagi jika sudah ditutup di sesi ini
+    useEffect(() => {
+        if (loading || settings.info_modal_active === false) return undefined;
+
+        try {
+            if (sessionStorage.getItem('info_modal_session_dismissed') === '1') return undefined;
+            const dismissedUntil = localStorage.getItem('info_modal_dismissed_until');
+            if (dismissedUntil && Date.now() <= parseInt(dismissedUntil, 10)) return undefined;
+        } catch {
+            // ignore storage errors
+        }
+
+        const timer = setTimeout(() => {
+            setShowInfoModal(true);
+        }, 8000);
+
+        return () => clearTimeout(timer);
+    }, [loading, settings.info_modal_active]);
 
     // All products from home data
     const allProducts = homeData?.all_products || [];
@@ -254,30 +273,19 @@ const LandingPage = () => {
                         </span>
                     </Link>
                     
-                    <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-                        {/* Mobile: Tombol Rapi, Responsif & Tidak Tabrakan */}
+                    <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+                        {/* Tombol Download Aplikasi Resmi (Responsif Mobile & Desktop) */}
                         <Link
                             to="/download"
                             aria-label="Download Aplikasi Resmi Noxarianet"
-                            className="sm:hidden inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/80 px-2 py-1.5 rounded-xl transition-colors shadow-xs shrink-0"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 text-[10.5px] sm:text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100/80 border border-purple-200/80 hover:border-purple-300 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-2xs transition-colors min-w-0"
                             title="Download Aplikasi Resmi Noxarianet"
                         >
-                            <Smartphone size={13} className="text-purple-600 shrink-0" />
-                            <span className="hidden xs:inline">App</span>
-                            <span className="text-[8px] font-extrabold uppercase bg-purple-600 text-white px-1 py-0.5 rounded leading-none">
-                                APK
+                            <Smartphone size={13} className="text-purple-600 shrink-0 sm:w-3.5 sm:h-3.5" />
+                            <span className="truncate">
+                                Download Aplikasi<span className="hidden sm:inline"> Resmi</span>
                             </span>
-                        </Link>
-
-                        {/* Desktop: Tombol Jelas Download Aplikasi Resmi */}
-                        <Link
-                            to="/download"
-                            className="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100/80 border border-purple-200/80 hover:border-purple-300 px-3.5 py-2 rounded-xl shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0"
-                            title="Download Aplikasi Resmi Noxarianet"
-                        >
-                            <Smartphone size={14} className="text-purple-600" />
-                            <span>Download Aplikasi Resmi</span>
-                            <span className="text-[9px] font-extrabold uppercase tracking-wider bg-purple-600 text-white px-1.5 py-0.5 rounded-md">
+                            <span className="hidden sm:inline-block text-[9px] font-extrabold uppercase tracking-wider bg-purple-600 text-white px-1.5 py-0.5 rounded-md shrink-0">
                                 APK
                             </span>
                         </Link>
@@ -304,6 +312,11 @@ const LandingPage = () => {
                         onSearchChange={setSearchQuery}
                     />
                 </div>
+
+                {/* ═══ FLASH SALE (PREVIEW UI) ═══ */}
+                {!searchQuery && (
+                    <FlashSaleShowcase allProducts={allProducts} />
+                )}
 
                 {/* ═══ PRODUK UNGGULAN (FULL SCREEN WIDTH STRIP) ═══ */}
                 {!searchQuery && displayFeatured.length > 0 && (
@@ -347,84 +360,97 @@ const LandingPage = () => {
                     )}
                 </section>
 
-                {/* ═══ TRUST & PILLARS SECTION ═══ */}
-                <section className="mb-14 sm:mb-16 text-center">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-400/20 mb-2">
-                        <ShieldCheck size={13} className="text-purple-600" />
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-600">
-                            Keamanan &amp; Kepercayaan
-                        </span>
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        Mengapa Memilih Noxarianet?
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 mb-6">
-                        Komitmen kami menghadirkan layanan digital resmi, aman, dan instan dengan garansi penuh.
-                    </p>
-
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-                        {/* 1. Proses Kilat */}
-                        <div className="group relative bg-white/70 hover:bg-white backdrop-blur-md border border-purple-100/80 hover:border-purple-300 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center transition-all duration-200 shadow-[0_2px_10px_rgba(124,58,237,0.03)] hover:shadow-[0_10px_24px_rgba(124,58,237,0.08)] hover:-translate-y-0.5">
-                            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mb-2 shadow-xs group-hover:scale-110 transition-transform">
-                                <Zap size={16} className="fill-amber-500/20" />
+                {/* ═══ TRUST & PILLARS SECTION (EDITORIAL BENTO) ═══ */}
+                <section className="mb-14 sm:mb-16">
+                    <div className="bg-white border border-purple-100/90 rounded-2xl sm:rounded-3xl shadow-[0_6px_28px_-10px_rgba(124,58,237,0.08)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                        {/* Left Editorial Summary */}
+                        <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-purple-50/70 via-white to-indigo-50/40 border-b lg:border-b-0 lg:border-r border-purple-100/80 text-left">
+                            <div>
+                                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-purple-600 mb-2">
+                                    Standar Layanan Noxarianet
+                                </p>
+                                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+                                    Cepat, resmi, dan <span className="text-purple-600">tergaransi</span> dari awal sampai aktif.
+                                </h3>
+                                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mt-2.5">
+                                    Semua pesanan diproses oleh sistem otomatis dengan dukungan CS langsung jika terjadi kendala.
+                                </p>
                             </div>
-                            <span className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight mb-0.5">
-                                Hitungan Detik
-                            </span>
-                            <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-600 mb-1">
-                                Proses Otomatis
-                            </span>
-                            <p className="text-[10px] sm:text-[10.5px] text-slate-500 leading-relaxed font-normal">
-                                Transaksi kilat diproses otomatis 24 jam non-stop langsung aktif.
-                            </p>
+
+                            {/* Typographic Proof Strip */}
+                            <div className="grid grid-cols-3 gap-3 pt-6 mt-6 border-t border-purple-100/80">
+                                <div>
+                                    <p className="text-base sm:text-lg font-black text-slate-900 tracking-tight">24/7</p>
+                                    <p className="text-[10.5px] font-medium text-slate-500">Proses Otomatis</p>
+                                </div>
+                                <div className="border-l border-purple-200/70 pl-3">
+                                    <p className="text-base sm:text-lg font-black text-purple-700 tracking-tight">4.9/5</p>
+                                    <p className="text-[10.5px] font-medium text-slate-500">10rb+ Pelanggan</p>
+                                </div>
+                                <div className="border-l border-purple-200/70 pl-3">
+                                    <p className="text-base sm:text-lg font-black text-slate-900 tracking-tight">100%</p>
+                                    <p className="text-[10.5px] font-medium text-slate-500">Garansi Aktif</p>
+                                </div>
+                            </div>
                         </div>
 
-                        {/* 2. 100% Bergaransi */}
-                        <div className="group relative bg-white/70 hover:bg-white backdrop-blur-md border border-purple-100/80 hover:border-purple-300 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center transition-all duration-200 shadow-[0_2px_10px_rgba(124,58,237,0.03)] hover:shadow-[0_10px_24px_rgba(124,58,237,0.08)] hover:-translate-y-0.5">
-                            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg sm:rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 mb-2 shadow-xs group-hover:scale-110 transition-transform">
-                                <ShieldCheck size={16} className="fill-emerald-500/20" />
+                        {/* Right 2x2 Divided Bento Quadrants */}
+                        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 bg-white text-left">
+                            {/* 1. Proses Kilat */}
+                            <div className="p-5 sm:p-6 border-b border-slate-100 sm:border-r hover:bg-purple-50/35 transition-colors duration-150">
+                                <div className="flex items-center justify-between mb-2.5">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                                        <Zap size={15} className="text-amber-500 shrink-0" />
+                                        Masuk Hitungan Detik
+                                    </span>
+                                    <span className="text-[10px] font-mono font-bold text-slate-300">01</span>
+                                </div>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                    Sistem H2H aktif 24 jam nonstop—begitu pembayaran terverifikasi, pesanan langsung diproses tanpa antre.
+                                </p>
                             </div>
-                            <span className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight mb-0.5">
-                                100% Garansi
-                            </span>
-                            <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 mb-1">
-                                Proteksi Penuh
-                            </span>
-                            <p className="text-[10px] sm:text-[10.5px] text-slate-500 leading-relaxed font-normal">
-                                Jaminan ganti baru atau dana kembali jika ada kendala layanan.
-                            </p>
-                        </div>
 
-                        {/* 3. Rating Kepuasan */}
-                        <div className="group relative bg-white/70 hover:bg-white backdrop-blur-md border border-purple-100/80 hover:border-purple-300 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center transition-all duration-200 shadow-[0_2px_10px_rgba(124,58,237,0.03)] hover:shadow-[0_10px_24px_rgba(124,58,237,0.08)] hover:-translate-y-0.5">
-                            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg sm:rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 mb-2 shadow-xs group-hover:scale-110 transition-transform">
-                                <Star size={16} className="fill-purple-500/20" />
+                            {/* 2. Garansi Jelas */}
+                            <div className="p-5 sm:p-6 border-b border-slate-100 hover:bg-purple-50/35 transition-colors duration-150">
+                                <div className="flex items-center justify-between mb-2.5">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                                        <ShieldCheck size={15} className="text-emerald-600 shrink-0" />
+                                        Garansi Ganti atau Refund
+                                    </span>
+                                    <span className="text-[10px] font-mono font-bold text-slate-300">02</span>
+                                </div>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                    Transaksi gagal otomatis dikembalikan ke saldo akun, dan produk bermasalah ditangani sesuai ketentuan garansi.
+                                </p>
                             </div>
-                            <span className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight mb-0.5">
-                                4.9 / 5.0
-                            </span>
-                            <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-purple-600 mb-1">
-                                10.000+ Pelanggan
-                            </span>
-                            <p className="text-[10px] sm:text-[10.5px] text-slate-500 leading-relaxed font-normal">
-                                Dipercaya ribuan pengguna aktif dengan testimoni nyata.
-                            </p>
-                        </div>
 
-                        {/* 4. CS Siap Bantu */}
-                        <div className="group relative bg-white/70 hover:bg-white backdrop-blur-md border border-purple-100/80 hover:border-purple-300 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center transition-all duration-200 shadow-[0_2px_10px_rgba(124,58,237,0.03)] hover:shadow-[0_10px_24px_rgba(124,58,237,0.08)] hover:-translate-y-0.5">
-                            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg sm:rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 mb-2 shadow-xs group-hover:scale-110 transition-transform">
-                                <Headphones size={16} className="fill-indigo-500/20" />
+                            {/* 3. Teruji Ribuan Transaksi */}
+                            <div className="p-5 sm:p-6 border-b sm:border-b-0 sm:border-r border-slate-100 hover:bg-purple-50/35 transition-colors duration-150">
+                                <div className="flex items-center justify-between mb-2.5">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                                        <Star size={15} className="text-purple-600 shrink-0" />
+                                        Harga Transparan &amp; Hemat
+                                    </span>
+                                    <span className="text-[10px] font-mono font-bold text-slate-300">03</span>
+                                </div>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                    Nominal yang tampil saat checkout adalah harga final tanpa biaya tersembunyi, dipercaya ribuan pengguna.
+                                </p>
                             </div>
-                            <span className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight mb-0.5">
-                                24/7 Siap Bantu
-                            </span>
-                            <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 mb-1">
-                                CS Responsif
-                            </span>
-                            <p className="text-[10px] sm:text-[10.5px] text-slate-500 leading-relaxed font-normal">
-                                Layanan panduan &amp; solusi ramah via WhatsApp resmi Noxarianet.
-                            </p>
+
+                            {/* 4. CS Manusia Asli */}
+                            <div className="p-5 sm:p-6 hover:bg-purple-50/35 transition-colors duration-150">
+                                <div className="flex items-center justify-between mb-2.5">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                                        <Headphones size={15} className="text-indigo-600 shrink-0" />
+                                        Bantuan CS &amp; Tiket Live
+                                    </span>
+                                    <span className="text-[10px] font-mono font-bold text-slate-300">04</span>
+                                </div>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                    Butuh bantuan? Bisa langsung buat tiket bantuan real-time di web atau hubungi CS resmi via WhatsApp.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -453,6 +479,66 @@ const LandingPage = () => {
                             <p className="text-xs text-slate-500 leading-relaxed">
                                 Noxarianet Store menyediakan layanan top up e-wallet, aplikasi premium, dan kebutuhan digital lainnya yang diproses secara otomatis, cepat, dan aman dalam satu platform.
                             </p>
+
+                            {/* Sosial Media Resmi */}
+                            <div className="mt-4 flex items-center gap-2.5">
+                                {/* WhatsApp */}
+                                <a
+                                    href="https://wa.me/6285199605580"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label="WhatsApp Noxarianet"
+                                    title="WhatsApp Noxarianet"
+                                    className="w-9 h-9 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white flex items-center justify-center shadow-sm hover:-translate-y-0.5 transition-all"
+                                >
+                                    <svg viewBox="0 0 24 24" className="w-4.5 h-4.5 fill-current" aria-hidden="true">
+                                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.82 14.12c-.25.7-1.45 1.34-2.01 1.42-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5.01-4.37-5.16-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .41.01.59.01.19 0 .45-.07.7.53.25.61.85 2.08.93 2.23.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.39-.45.53-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.13.08.73-.17 1.43z" />
+                                    </svg>
+                                </a>
+
+                                {/* Instagram */}
+                                <a
+                                    href="https://www.instagram.com/noxarianetstore?jplx=MXBicG54ejB3ZjJ0dA=="
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label="Instagram Noxarianet"
+                                    title="Instagram Noxarianet"
+                                    className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white flex items-center justify-center shadow-sm hover:-translate-y-0.5 hover:opacity-95 transition-all"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" className="w-4.5 h-4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                                    </svg>
+                                </a>
+
+                                {/* TikTok */}
+                                <a
+                                    href="https://www.tiktok.com/@noxarianet8?_r=1&_t=ZS-9CRVCqYFdFi"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label="TikTok Noxarianet"
+                                    title="TikTok Noxarianet"
+                                    className="w-9 h-9 rounded-xl bg-[#0F0F0F] hover:bg-black text-white flex items-center justify-center shadow-sm hover:-translate-y-0.5 transition-all"
+                                >
+                                    <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none" aria-hidden="true">
+                                        <path
+                                            d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"
+                                            fill="#25F4EE"
+                                            transform="translate(-0.6, -0.4)"
+                                        />
+                                        <path
+                                            d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"
+                                            fill="#FE2C55"
+                                            transform="translate(0.6, 0.4)"
+                                        />
+                                        <path
+                                            d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"
+                                            fill="#FFFFFF"
+                                        />
+                                    </svg>
+                                </a>
+                            </div>
                         </div>
                         <div>
                             <h4 className="text-slate-900 font-bold text-sm mb-4">Layanan</h4>

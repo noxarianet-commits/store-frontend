@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { X, Loader2, QrCode, CheckCircle2, RefreshCw, Clock, Info, AlertCircle } from 'lucide-react';
+import { X, Loader2, QrCode, CheckCircle2, RefreshCw, Clock, Info, AlertCircle, Wallet, Check } from 'lucide-react';
 import api from '../../api';
 import { formatRp } from '../../utils/currencyUtils';
 import notify from '../../utils/notify';
 import { createPoller } from '../../utils/poller';
 
-const PRESET_AMOUNTS = [10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+const PRESET_AMOUNTS = [10000, 25000, 50000, 100000, 250000, 500000];
+const EWALLET_LIST = ['DANA', 'GoPay', 'OVO', 'ShopeePay', 'LinkAja', 'M-Banking'];
 
 export default function TopUpModal({ isOpen, onClose, balanceLimit, currentBalance, onSuccess, initialTopup = null }) {
     const [amount, setAmount] = useState('');
@@ -179,7 +180,7 @@ export default function TopUpModal({ isOpen, onClose, balanceLimit, currentBalan
 
     const handleSubmit = async () => {
         const numAmount = parseInt(amount, 10);
-        if (!numAmount || numAmount < 1000) {
+        if (!numAmount || numAmount < 10000) {
             setError('Minimal top up adalah Rp 10.000');
             return;
         }
@@ -219,23 +220,23 @@ export default function TopUpModal({ isOpen, onClose, balanceLimit, currentBalan
                 className="bg-white rounded-3xl w-full max-w-md relative z-10 overflow-hidden shadow-2xl my-auto max-h-[92vh] flex flex-col"
             >
                 {/* Header */}
-                <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                             <QrCode className="w-4 h-4" />
                         </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-slate-800">Top Up Saldo</h3>
+                        <h3 className="text-base sm:text-lg font-bold text-slate-800">Top Up Saldo</h3>
                     </div>
                     <button 
                         type="button"
                         onClick={handleClose} 
-                        className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-4 sm:p-6 overflow-y-auto flex-1">
+                <div className="p-4 sm:p-5 overflow-y-auto flex-1">
                     {isSuccess ? (
                         <div className="text-center py-6 sm:py-8">
                             <motion.div
@@ -275,9 +276,11 @@ export default function TopUpModal({ isOpen, onClose, balanceLimit, currentBalan
                                 </div>
                             )}
 
-                            <div className="bg-purple-50 text-purple-700 p-3 rounded-xl text-xs flex items-center gap-2 justify-center font-medium border border-purple-100">
-                                <Loader2 className="w-4 h-4 animate-spin text-purple-600 shrink-0" />
-                                <span>Menunggu pembayaran... Saldo akan otomatis bertambah setelah dibayar.</span>
+                            <div className="bg-purple-50 text-purple-800 p-3 rounded-xl text-xs flex items-start gap-2.5 text-left font-medium border border-purple-100">
+                                <Loader2 className="w-4 h-4 animate-spin text-purple-600 shrink-0 mt-0.5" />
+                                <span>
+                                    Scan QRIS di atas pakai <strong>DANA, GoPay, OVO, ShopeePay</strong>, atau aplikasi M-Banking kesayangan Anda. Saldo otomatis masuk setelah lunas.
+                                </span>
                             </div>
 
                             <div className="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed text-left flex items-start gap-2">
@@ -309,50 +312,74 @@ export default function TopUpModal({ isOpen, onClose, balanceLimit, currentBalan
                             </div>
                         </div>
                     ) : (
-                        <div className="space-y-5">
+                        <div className="space-y-3.5">
                             {error && (
-                                <div className="flex items-start gap-2 p-3 bg-red-50 text-red-600 rounded-xl text-xs sm:text-sm border border-red-100">
+                                <div className="flex items-start gap-2 p-2.5 bg-red-50 text-red-600 rounded-xl text-xs border border-red-100">
                                     <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                                     <span>{error}</span>
                                 </div>
                             )}
 
+                            {/* Info Metode Pembayaran E-Wallet & QRIS (Ringkas) */}
+                            <div className="rounded-xl bg-purple-50/70 border border-purple-100 px-3 py-2.5 flex items-start gap-2.5">
+                                <Wallet className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                                <p className="text-[11px] text-slate-600 leading-snug">
+                                    <strong className="text-purple-900">Bisa bayar pakai E-Wallet kesayangan Anda:</strong>{' '}
+                                    {EWALLET_LIST.join(', ')} via QRIS.
+                                </p>
+                            </div>
+
                             <div>
-                                <label className="text-sm font-medium text-slate-700 block mb-2">Pilih Nominal</label>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                    {PRESET_AMOUNTS.map(preset => (
-                                        <button
-                                            key={preset}
-                                            onClick={() => handlePresetClick(preset)}
-                                            disabled={preset > maxAllowed}
-                                            className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
-                                                parseInt(amount) === preset 
-                                                    ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20' 
-                                                    : preset > maxAllowed
-                                                        ? 'bg-slate-50 text-slate-400 cursor-not-allowed opacity-50'
-                                                        : 'bg-slate-50 text-slate-700 hover:bg-purple-50 hover:text-purple-600'
-                                            }`}
-                                        >
-                                            {formatRp(preset).replace('Rp ', '')}
-                                        </button>
-                                    ))}
+                                <div className="flex items-center justify-between mb-1.5">
+                                    <label className="text-xs sm:text-sm font-bold text-slate-800">Pilih Nominal Top Up</label>
+                                    <span className="text-[10.5px] font-semibold text-slate-400">Min. Rp 10.000</span>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
+                                    {PRESET_AMOUNTS.map((preset) => {
+                                        const isSelected = parseInt(amount, 10) === preset;
+                                        const isDisabled = preset > maxAllowed;
+                                        return (
+                                            <button
+                                                key={preset}
+                                                type="button"
+                                                onClick={() => handlePresetClick(preset)}
+                                                disabled={isDisabled}
+                                                className={`px-3 py-2 sm:py-2.5 rounded-xl border flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
+                                                    isSelected
+                                                        ? 'border-purple-600 bg-purple-50/80 ring-1 ring-purple-600/30 shadow-2xs'
+                                                        : isDisabled
+                                                            ? 'border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed opacity-50'
+                                                            : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/30'
+                                                }`}
+                                            >
+                                                <span className={`text-xs sm:text-[13px] font-extrabold font-mono tracking-tight ${isSelected ? 'text-purple-800' : 'text-slate-900'}`}>
+                                                    {formatRp(preset)}
+                                                </span>
+                                                {isSelected && (
+                                                    <span className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0">
+                                                        <Check size={10} strokeWidth={3} />
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
                             <div>
-                                <label className="text-sm font-medium text-slate-700 block mb-2">Atau Masukkan Nominal</label>
+                                <label className="text-xs sm:text-sm font-bold text-slate-800 block mb-1.5">Atau Masukkan Nominal Lain</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">Rp</span>
+                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-xs sm:text-sm">Rp</span>
                                     <input
                                         type="text"
-                                        value={amount ? parseInt(amount).toLocaleString('id-ID') : ''}
+                                        value={amount ? parseInt(amount, 10).toLocaleString('id-ID') : ''}
                                         onChange={handleAmountChange}
-                                        className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10 outline-none text-lg font-bold text-slate-800"
-                                        placeholder="0"
+                                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-200 rounded-xl focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10 outline-none text-sm sm:text-base font-extrabold font-mono text-slate-900 transition-colors"
+                                        placeholder="10.000"
                                     />
                                 </div>
-                                <p className="text-xs text-slate-500 mt-2">
-                                    Maksimal top up: {formatRp(maxAllowed)}
+                                <p className="text-[11px] text-slate-500 mt-1">
+                                    Maksimal top up saat ini: <span className="font-bold text-slate-700">{formatRp(maxAllowed)}</span>
                                 </p>
                             </div>
 
@@ -360,10 +387,10 @@ export default function TopUpModal({ isOpen, onClose, balanceLimit, currentBalan
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={isLoading || !amount}
-                                className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-[0.99] text-white py-3.5 rounded-xl font-bold transition-all shadow-md shadow-purple-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-[0.99] text-white py-3 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-md shadow-purple-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                             >
-                                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <QrCode className="w-5 h-5" />}
-                                <span>Lanjutkan Pembayaran (QRIS)</span>
+                                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <QrCode className="w-4 h-4" />}
+                                <span>Lanjutkan Bayar via QRIS / E-Wallet</span>
                             </button>
                         </div>
                     )}

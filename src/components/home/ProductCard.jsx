@@ -6,6 +6,7 @@ import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
 
 /**
  * ProductIcon — Renders product image from DB first, then branded Game/E-Wallet emblem, or fallback Lucide icon.
+ * Tetap diekspor agar komponen lain (seperti FlashSaleShowcase) dapat memakainya.
  */
 const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) => {
     const [imageError, setImageError] = useState(false);
@@ -45,15 +46,19 @@ const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) =>
 };
 
 /**
- * ProductCard — Reusable card for products and services.
- * @param {object} props
- * @param {object} props.product - Product data
- * @param {boolean} [props.showPrice] - Whether to show starting price (for services)
+ * ProductCard — Gaya App-Tile: ikon/gambar full-bleed di atas dengan badge status,
+ * dan pembungkus putih bersih untuk nama aplikasi di bagian bawah.
  */
 const ProductCard = ({ product, showPrice = false }) => {
+    const [imageError, setImageError] = useState(false);
     const IconComp = iconMap[product.icon] || Smartphone;
+    const iconColor = iconColorMap[product.icon] || 'bg-purple-50 text-purple-600';
     const badgeStyle = badgeColorMap[product.badgeColor] || { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-100' };
     const isSoldOut = isProductSoldOut(product);
+
+    const imageUrl = (product.image || product.icon || '').trim();
+    const isUrl = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('/'));
+    const brandVisual = resolveBrandVisual(product);
 
     // Determine link target
     const isWebsiteService = product.name?.toLowerCase().includes('pembuatan website') || product.name?.toLowerCase().includes('jasa website');
@@ -74,35 +79,61 @@ const ProductCard = ({ product, showPrice = false }) => {
     return (
         <Link
             to={productLink}
-            className={`group relative bg-white/90 hover:bg-white backdrop-blur-sm border border-purple-100 hover:border-purple-300/80 rounded-2xl p-3 sm:p-4.5 transition-all duration-200 flex flex-col items-center text-center shadow-[0_2px_10px_rgba(124,58,237,0.03)] hover:shadow-[0_10px_25px_-5px_rgba(124,58,237,0.12)] hover:-translate-y-1 active:scale-[0.98] ${isSoldOut ? 'opacity-60' : ''}`}
+            title={product.name}
+            className={`group relative bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-purple-300 transition-all duration-200 flex flex-col shadow-[0_2px_10px_rgba(124,58,237,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(124,58,237,0.14)] hover:-translate-y-1 active:scale-[0.98] ${isSoldOut ? 'opacity-80' : ''}`}
         >
-            {isSoldOut && (
-                <span className="absolute top-3 left-3 text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border bg-red-50 text-red-600 border-red-100 z-10">
-                    Habis
+            {/* Area Gambar / Ikon Full-Bleed */}
+            <div className="relative w-full aspect-square overflow-hidden bg-slate-50 flex items-center justify-center">
+                {isUrl && !imageError ? (
+                    <img
+                        src={imageUrl}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImageError(true)}
+                    />
+                ) : brandVisual ? (
+                    <div className="w-full h-full group-hover:scale-105 transition-transform duration-300">
+                        <BrandVisualIcon product={product} />
+                    </div>
+                ) : (
+                    <div className={`w-full h-full flex items-center justify-center border-0 rounded-none ${iconColor}`}>
+                        <IconComp className="w-10 h-10 sm:w-12 sm:h-12 group-hover:scale-110 transition-transform duration-300" />
+                    </div>
+                )}
+
+                {/* Badge Opsional di Pojok Kanan Atas */}
+                {product.badge && !isSoldOut && (
+                    <span className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 text-[8.5px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider border shadow-2xs ${badgeStyle.bg} ${badgeStyle.text} ${badgeStyle.border}`}>
+                        {product.badge}
+                    </span>
+                )}
+
+                {/* Pill Status di Pojok Kiri Bawah Gambar */}
+                <span
+                    className={`absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-md text-[8.5px] sm:text-[9.5px] font-extrabold tracking-wide shadow-sm ${
+                        isSoldOut
+                            ? 'bg-rose-500 text-white'
+                            : 'bg-emerald-500 text-white'
+                    }`}
+                >
+                    {isSoldOut ? 'Habis' : 'Tersedia'}
                 </span>
-            )}
-            {product.badge && !isSoldOut && (
-                <span className={`absolute top-3 right-3 text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border ${badgeStyle.bg} ${badgeStyle.text} ${badgeStyle.border}`}>
-                    {product.badge}
-                </span>
-            )}
-            <ProductIcon product={product} fallbackIcon={IconComp} />
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider mb-1 font-semibold">
-                {product.category}
-            </span>
-            <h3 className="text-sm font-extrabold text-slate-800 leading-tight mb-0.5 group-hover:text-purple-600 transition-colors">
-                {product.name}
-            </h3>
-            {product.subtitle && (
-                <p className={`text-[11px] ${showPrice ? 'text-purple-600 font-semibold mb-1 px-2 text-[9px]' : 'text-slate-500'}`}>
-                    {product.subtitle}
-                </p>
-            )}
-            {showPrice && (
-                <p className="text-[11px] text-purple-600 font-bold">
-                    {startingPrice > 0 ? `Mulai Rp ${startingPrice.toLocaleString('id-ID')}` : 'Tanya via Chat'}
-                </p>
-            )}
+            </div>
+
+            {/* Pembungkus Putih Nama Aplikasi di Bawah */}
+            <div className="bg-white border-t border-slate-100 px-2 py-2 sm:px-2.5 sm:py-2.5 text-center">
+                <h3 className="text-[11px] sm:text-xs font-bold text-slate-800 truncate leading-tight group-hover:text-purple-600 transition-colors">
+                    {product.name}
+                </h3>
+                {showPrice && (
+                    <p className="text-[10px] text-purple-600 font-bold truncate mt-0.5">
+                        {startingPrice > 0 ? `Mulai Rp ${startingPrice.toLocaleString('id-ID')}` : 'Tanya via Chat'}
+                    </p>
+                )}
+            </div>
         </Link>
     );
 };

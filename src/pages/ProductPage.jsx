@@ -19,6 +19,8 @@ import { useOrderStatusPolling } from '../hooks/useOrderStatusPolling';
 // New Modular Components
 import ServerSelector from '../components/product/ServerSelector';
 import VariantSelector from '../components/product/VariantSelector';
+import { ProductIcon } from '../components/home/ProductCard';
+import { iconMap } from '../utils/iconConfig';
 import BuyerDataForm from '../components/product/BuyerDataForm';
 import { getTargetIdentifier, getSafeAccountName } from '../utils/accountValidationUtils';
 import { isMandatoryValidationForChannel } from '../utils/validationFlags';
@@ -277,9 +279,9 @@ const ProductPage = () => {
     useEffect(() => {
         if (orderStatus?.status === 'COMPLETED' && !completedAlertShown.current) {
             completedAlertShown.current = true;
-            
+
             const isService = product?.is_service_table || product?.category?.toLowerCase().includes('jasa');
-            
+
             if (isService) {
                 Swal.fire({
                     icon: 'success',
@@ -292,7 +294,7 @@ const ProductPage = () => {
                 });
             } else {
                 let currentRating = 5;
-                
+
                 Swal.fire({
                     title: 'Pesanan Selesai!',
                     html: `
@@ -340,14 +342,14 @@ const ProductPage = () => {
                                 }
                             });
                         };
-                        
+
                         stars.forEach(star => {
                             star.addEventListener('click', () => {
                                 const val = parseInt(star.getAttribute('data-val'));
                                 updateStars(val);
                             });
                         });
-                        
+
                         updateStars(5);
                     },
                     preConfirm: () => {
@@ -933,7 +935,7 @@ const ProductPage = () => {
                 icon: 'error',
                 title: 'Pembayaran Tidak Terbentuk',
                 text: res.data?.error || res.data?.message || 'Respons pembayaran tidak dikenali. Silakan coba lagi atau hubungi CS.',
-                background: '#0E0E0E', color: '#fff', confirmButtonColor: '#9333ea'
+                background: '#ffffff', color: '#0f172a', confirmButtonColor: '#7c3aed'
             });
             return false;
         } catch (err) {
@@ -946,7 +948,7 @@ const ProductPage = () => {
                 text: isTimeout
                     ? 'Permintaan pembayaran memakan waktu terlalu lama. Pesanan mungkin sudah dibuat — cek Riwayat Pesanan atau hubungi CS sebelum mencoba lagi.'
                     : (serverMessage || 'Tidak dapat memproses pembayaran. Periksa koneksi Anda lalu coba lagi.'),
-                background: '#0E0E0E', color: '#fff', confirmButtonColor: '#9333ea'
+                background: '#ffffff', color: '#0f172a', confirmButtonColor: '#7c3aed'
             });
             return false;
         } finally {
@@ -1029,7 +1031,16 @@ const ProductPage = () => {
         </div>
     );
 
-    const steps = ['Checkout', 'Data Pembeli', 'Pembayaran'];
+    const categoryLower = (product.category || '').toLowerCase();
+    const isNominalCategory =
+        categoryLower.includes('e-wallet') ||
+        categoryLower.includes('ewallet') ||
+        categoryLower.includes('wallet') ||
+        categoryLower.includes('game') ||
+        categoryLower.includes('top up') ||
+        categoryLower.includes('topup');
+    const selectionLabel = isNominalCategory ? 'Pilih Nominal' : 'Pilih Paket';
+    const steps = [selectionLabel, 'Data Pembeli', 'Pembayaran'];
     const isServiceProduct = product?.is_service_table || product?.category?.toLowerCase().includes('jasa');
 
     // ── Compute dynamic fields (merge required_fields and validation.fields) ──
@@ -1150,81 +1161,162 @@ const ProductPage = () => {
 
     return (
         <div className="min-h-screen font-sans text-slate-800">
-            {/* HEADER */}
-            <nav className="sticky top-0 z-50 bg-white/70 backdrop-blur-md border-b border-purple-100/50 shadow-sm">
-                <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            {/* HEADER (Non-sticky agar tidak pernah menutupi kartu produk) */}
+            <nav className="relative z-40 bg-white border-b border-purple-100/80 shadow-2xs">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center">
                     <Link to="/" className="flex items-center gap-2.5">
-                        <img src="/logo.png" alt="Noxarianet" className="w-9 h-9 rounded-lg object-contain" />
-                        <span className="text-xl font-bold tracking-tight text-slate-900">Noxaria<span className="text-purple-600">net</span></span>
+                        <img src="/logo.png" alt="Noxarianet" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain" />
+                        <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Noxaria<span className="text-purple-600">net</span></span>
+                    </Link>
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-700 bg-white border border-slate-200 hover:border-purple-200 px-3 py-1.5 rounded-xl transition-colors shadow-2xs"
+                    >
+                        <ArrowLeft size={14} />
+                        <span>Katalog</span>
                     </Link>
                 </div>
             </nav>
 
-            <main className="max-w-2xl mx-auto px-3.5 sm:px-4 py-5 sm:py-8">
-                {/* Product Header */}
-                <div className="mb-4 sm:mb-6">
-                    <span className="text-xs font-semibold text-purple-600 uppercase tracking-wider">{product.category}</span>
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">{product.name}</h1>
-                </div>
-
-                {/* Toko Tutup Banner */}
-                {settings.shop_status?.isOpen === false && (
-                    <div className="mb-5 bg-amber-50 border border-amber-100 rounded-2xl p-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center shrink-0">
-                                <AlertTriangle className="text-amber-600" size={22} />
-                            </div>
-                            <div>
-                                <p className="text-sm font-bold text-amber-800">Toko Sedang Tutup</p>
-                                <p className="text-xs text-slate-500">
-                                    {settings.shop_status.message || 'Mohon maaf, toko kami sedang tutup sementara dan tidak menerima pesanan baru.'}
+            <main className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+                    {/* ═══ KOLOM KIRI: INFO PRODUK & RINGKASAN (IKUT SCROLL BARENG) ═══ */}
+                    <aside className="lg:col-span-5 space-y-3.5">
+                        {/* Product Header Card */}
+                        <div className="bg-white border border-purple-100/90 rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_-8px_rgba(124,58,237,0.08)] flex items-center gap-3.5 sm:gap-4">
+                            <ProductIcon
+                                product={product}
+                                fallbackIcon={iconMap[product.icon] || Sparkles}
+                                className="!w-13 !h-13 sm:!w-16 sm:!h-16 !mb-0 !mt-0 !rounded-2xl shrink-0 shadow-xs"
+                            />
+                            <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                        {product.category}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
+                                        <ShieldCheck size={11} className="shrink-0" />
+                                        Bergaransi
+                                    </span>
+                                </div>
+                                <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
+                                    {product.name}
+                                </h1>
+                                <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mt-0.5">
+                                    {product.subtitle || 'Proses otomatis 24 jam, aman & langsung masuk.'}
                                 </p>
                             </div>
                         </div>
-                    </div>
-                )}
 
-                {/* Sold Out Banner */}
-                {product.status === 'sold_out' && (
-                    <div className="mb-5 bg-red-50 border border-red-100 rounded-2xl p-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-                                <AlertCircle className="text-red-600" size={22} />
+                        {/* Ringkasan Pilihan & Jaminan (Desktop Only agar mobile tetap ringkas) */}
+                        <div className="hidden lg:block bg-white border border-purple-100/90 rounded-2xl p-5 shadow-2xs space-y-3.5">
+                            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                                    Ringkasan Pilihan
+                                </span>
+                                {selectedVariant && (
+                                    <span className="text-[11px] font-bold text-purple-700 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-md">
+                                        {selectedVariant.stock === 0 ? 'Stok Habis' : 'Siap Diproses'}
+                                    </span>
+                                )}
                             </div>
-                            <div>
-                                <p className="text-sm font-bold text-red-600">Stok Habis</p>
-                                <p className="text-xs text-slate-500">Produk ini sedang tidak tersedia. Silakan cek kembali nanti.</p>
+                            {selectedVariant ? (
+                                <div className="space-y-2 text-xs">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-slate-500">Item Dipilih</span>
+                                        <span className="font-bold text-slate-800 text-right truncate max-w-[200px]">{selectedVariant.name}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-slate-500">Harga</span>
+                                        <span className="font-black text-sm text-purple-700 font-mono">
+                                            {computedPrice > 0 ? formatRp(computedPrice) : 'Hubungi Admin'}
+                                        </span>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="text-xs text-slate-400">Pilih paket atau nominal di sebelah kanan.</p>
+                            )}
+                            <div className="pt-3 border-t border-slate-100 space-y-2 text-[11px] text-slate-500">
+                                <div className="flex items-center gap-2">
+                                    <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+                                    <span>Pesanan otomatis diproses setelah pembayaran lunas.</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <CheckCircle2 size={13} className="text-purple-600 shrink-0" />
+                                    <span>Rincian &amp; bukti transaksi dikirim ke Email Anda.</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                )}
 
-                {/* Step Progress */}
-                <div className="flex items-center gap-2 mb-4 sm:mb-6">
-                    {steps.map((s, i) => (
-                        <Fragment key={i}>
-                            <div className={`flex items-center gap-2 ${step > i + 1 ? 'text-purple-600' : step === i + 1 ? 'text-slate-800' : 'text-slate-400'}`}>
-                                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border transition-all relative ${
-                                    step > i + 1 ? 'bg-purple-600 border-purple-600 text-white' : step === i + 1 ? 'border-purple-500 text-purple-600 bg-purple-50 ring-2 ring-purple-500/20' : 'border-slate-200 text-slate-400'
-                                }`}>
-                                    {step > i + 1 ? (
-                                        <CheckCircle2 size={14} />
-                                    ) : step === i + 1 ? (
-                                        <>
-                                            <span className="absolute inset-0 rounded-full border border-purple-400 animate-ping opacity-75 pointer-events-none" />
-                                            <span className="relative">{i + 1}</span>
-                                        </>
-                                    ) : (
-                                        i + 1
-                                    )}
+                        {/* Ketentuan Paket di Kolom Kiri (Desktop) agar tinggi seimbang & ikut scroll bareng */}
+                        <VariantNoteCallout variant={selectedVariant} className="hidden lg:block" />
+
+                        {/* Toko Tutup Banner */}
+                        {settings.shop_status?.isOpen === false && (
+                            <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center shrink-0">
+                                        <AlertTriangle className="text-amber-600" size={22} />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-amber-800">Toko Sedang Tutup</p>
+                                        <p className="text-xs text-slate-600">
+                                            {settings.shop_status.message || 'Mohon maaf, toko kami sedang tutup sementara dan tidak menerima pesanan baru.'}
+                                        </p>
+                                    </div>
                                 </div>
-                                <span className="text-xs font-medium hidden sm:block">{s}</span>
                             </div>
-                            {i < steps.length - 1 && (
-                                <div className={`flex-1 h-px transition-all ${step > i + 1 ? 'bg-purple-500' : 'bg-slate-200'}`} />
-                            )}
-                        </Fragment>
-                    ))}
+                        )}
+
+                        {/* Sold Out Banner */}
+                        {product.status === 'sold_out' && (
+                            <div className="bg-rose-50 border border-rose-200/80 rounded-2xl p-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-rose-100 rounded-xl flex items-center justify-center shrink-0">
+                                        <AlertCircle className="text-rose-600" size={22} />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-rose-700">Stok Habis</p>
+                                        <p className="text-xs text-slate-600">Produk ini sedang tidak tersedia. Silakan cek kembali nanti.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </aside>
+
+                    {/* ═══ KOLOM KANAN: STEPPER & FORM CHECKOUT ═══ */}
+                    <div className="lg:col-span-7">
+
+                {/* Step Progress (Full-Width 3-Step Bar, Label Tampil di Mobile & Desktop) */}
+                <div className="bg-white border border-purple-100/90 rounded-2xl p-1.5 shadow-2xs mb-4 sm:mb-5 grid grid-cols-3 gap-1">
+                    {steps.map((s, i) => {
+                        const isDone = step > i + 1;
+                        const isCurrent = step === i + 1;
+
+                        return (
+                            <div
+                                key={i}
+                                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-colors ${isCurrent
+                                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs'
+                                    : isDone
+                                        ? 'bg-purple-50 text-purple-700'
+                                        : 'text-slate-400'
+                                    }`}
+                            >
+                                <span
+                                    className={`w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 ${isCurrent
+                                        ? 'bg-white/20 text-white'
+                                        : isDone
+                                            ? 'bg-purple-600 text-white'
+                                            : 'bg-slate-100 text-slate-400'
+                                        }`}
+                                >
+                                    {isDone ? <CheckCircle2 size={12} /> : i + 1}
+                                </span>
+                                <span className="truncate">{s}</span>
+                            </div>
+                        );
+                    })}
                 </div>
 
                 {/* Card */}
@@ -1245,25 +1337,25 @@ const ProductPage = () => {
                                     onSelectServer={handleSelectServer}
                                 />
                                 <div className="flex items-center justify-between mb-3">
-                                    <h2 className="text-sm sm:text-base font-bold text-slate-900">Pilih Paket</h2>
+                                    <h2 className="text-sm sm:text-base font-bold text-slate-900">{selectionLabel}</h2>
                                     {selectedVariant && (
                                         <span className="text-[11px] sm:text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200/80 truncate max-w-[180px]">
                                             {selectedVariant.name}
                                         </span>
                                     )}
                                 </div>
-                                <VariantSelector 
+                                <VariantSelector
                                     variants={
                                         (product?.servers?.find(s => s.vendor === vendor)?.variants) ||
                                         product?.variants ||
                                         []
-                                    } 
-                                    selectedVariant={selectedVariant} 
-                                    setSelectedVariant={handleSelectVariant} 
+                                    }
+                                    selectedVariant={selectedVariant}
+                                    setSelectedVariant={handleSelectVariant}
                                     showAllVariants={showAllVariants}
                                     setShowAllVariants={setShowAllVariants}
                                 />
-                                <VariantNoteCallout variant={selectedVariant} className="mb-4 sm:mb-5" />
+                                <VariantNoteCallout variant={selectedVariant} className="mb-4 sm:mb-5 lg:hidden" />
                                 {/* Features */}
                                 {product.features && product.features.length > 0 && (
                                     <div className="border-t border-slate-100 pt-4 mb-5 mt-5">
@@ -1289,15 +1381,14 @@ const ProductPage = () => {
                                                 window.open(getWaUrl(settings, waText), '_blank');
                                             } else {
                                                 setStep(2);
-                                                window.scrollTo({ top: 100, behavior: 'smooth' });
+                                                window.scrollTo({ top: 0, behavior: 'smooth' });
                                             }
                                         }}
                                         disabled={product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0) || settings.shop_status?.isOpen === false}
-                                        className={`w-2/3 font-semibold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm ${
-                                            (product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0) || settings.shop_status?.isOpen === false)
-                                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
-                                                : 'bg-purple-600 hover:bg-purple-700 text-white'
-                                        }`}
+                                        className={`w-2/3 font-semibold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm ${(product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0) || settings.shop_status?.isOpen === false)
+                                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
+                                            : 'bg-purple-600 hover:bg-purple-700 text-white'
+                                            }`}
                                     >
                                         {(product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0)) ? 'Stok Habis' : settings.shop_status?.isOpen === false ? 'Toko Tutup' : isServiceProduct ? <>Hubungi WhatsApp <ChevronRight size={16} /></> : <>Lanjutkan {(selectedVariant?.sell_price || selectedVariant?.price) > 0 ? `• ${formatRp(selectedVariant.sell_price || selectedVariant.price)}` : ''} <ChevronRight size={16} /></>}
                                     </button>
@@ -1308,7 +1399,7 @@ const ProductPage = () => {
                         {step === 2 && (() => {
                             return (
                                 <div>
-                                    <VariantNoteCallout variant={selectedVariant} className="mb-5" />
+                                    <VariantNoteCallout variant={selectedVariant} className="mb-5 lg:hidden" />
 
                                     <BuyerDataForm
                                         formData={formData}
@@ -1386,18 +1477,17 @@ const ProductPage = () => {
 
                                     <div className="flex gap-3 mt-5">
                                         <button
-                                            onClick={() => { setStep(1); window.scrollTo({ top: 100, behavior: 'smooth' }); }}
+                                            onClick={() => { setStep(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                                             disabled={isSubmitting || isValidating}
                                             className="w-1/3 bg-white hover:bg-slate-50 py-3.5 rounded-xl font-semibold text-slate-700 transition-colors border border-slate-200 text-sm disabled:opacity-50"
                                         >Kembali</button>
                                         <button
                                             onClick={handleProceedToPayment}
                                             disabled={isCheckoutDisabled}
-                                            className={`w-2/3 py-3.5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${
-                                                isCheckoutDisabled
-                                                    ? 'bg-purple-600/50 text-white/80'
-                                                    : 'bg-purple-600 hover:bg-purple-700 text-white'
-                                            }`}
+                                            className={`w-2/3 py-3.5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${isCheckoutDisabled
+                                                ? 'bg-purple-600/50 text-white/80'
+                                                : 'bg-purple-600 hover:bg-purple-700 text-white'
+                                                }`}
                                         >
                                             {isSubmitting ? (
                                                 <><Loader2 size={16} className="animate-spin" /> Memproses...</>
@@ -1450,6 +1540,8 @@ const ProductPage = () => {
                         )}
                     </motion.div>
                 </AnimatePresence>
+                    </div>
+                </div>
             </main>
         </div>
     );

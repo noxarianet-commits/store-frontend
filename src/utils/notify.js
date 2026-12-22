@@ -11,8 +11,11 @@ const toastBase = Swal.mixin({
     showConfirmButton: false,
     timer: 3000,
     timerProgressBar: true,
-    background: '#1a1a2e',
-    color: '#fff',
+    background: '#ffffff',
+    color: '#0f172a',
+    customClass: {
+        popup: 'border border-purple-100 shadow-lg rounded-2xl',
+    },
     didOpen: (toast) => {
         toast.addEventListener('mouseenter', Swal.stopTimer);
         toast.addEventListener('mouseleave', Swal.resumeTimer);
@@ -49,9 +52,9 @@ export const confirmAction = async ({ title = 'Yakin?', text = 'Tindakan ini tid
         confirmButtonText: confirmText,
         cancelButtonText: cancelText,
         confirmButtonColor: danger ? '#dc2626' : '#7c3aed',
-        cancelButtonColor: '#374151',
-        background: '#0E0E0E',
-        color: '#fff'
+        cancelButtonColor: '#64748b',
+        background: '#ffffff',
+        color: '#0f172a'
     });
     return result.isConfirmed;
 };
@@ -63,8 +66,8 @@ export const showAlert = async ({ icon = 'success', title, text, confirmText = '
         title,
         text,
         confirmButtonText: confirmText,
-        background: '#0E0E0E',
-        color: '#fff',
+        background: '#ffffff',
+        color: '#0f172a',
         confirmButtonColor: '#7c3aed'
     });
 };

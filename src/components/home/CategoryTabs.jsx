@@ -1,9 +1,12 @@
-import { motion } from 'framer-motion';
-import { 
-    Layers, 
-    Smartphone, 
-    Gamepad2, 
-    Wallet 
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+    Layers,
+    Smartphone,
+    Gamepad2,
+    Wallet,
+    ChevronLeft,
+    ChevronRight,
+    LayoutGrid,
 } from 'lucide-react';
 
 /**
@@ -18,54 +21,126 @@ const CATEGORY_TABS = [
 ];
 
 /**
- * CategoryTabs — Compact, frosted glass category tabs.
- * Modern glassmorphism, padat, without product count badges.
+ * CategoryTabs — Segmented control bar katalog dengan indikator scroll horizontal
+ * di mobile dan transisi CSS ringan (tanpa animasi layout berat saat diklik).
  */
 const CategoryTabs = ({ activeTab, onTabChange }) => {
+    const scrollRef = useRef(null);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+
+    const updateScrollState = useCallback(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const { scrollLeft, scrollWidth, clientWidth } = el;
+        setCanScrollLeft(scrollLeft > 6);
+        setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 6);
+    }, []);
+
+    useEffect(() => {
+        updateScrollState();
+        window.addEventListener('resize', updateScrollState);
+        return () => window.removeEventListener('resize', updateScrollState);
+    }, [updateScrollState]);
+
+    const scrollByAmount = (direction) => {
+        const el = scrollRef.current;
+        if (!el) return;
+        el.scrollBy({
+            left: direction === 'left' ? -150 : 150,
+            behavior: 'smooth',
+        });
+    };
+
     return (
         <section className="mb-5 sm:mb-6 select-none">
-            {/* Frosted Glass Tabs Row */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
-                {CATEGORY_TABS.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    const TabIcon = tab.Icon;
+            {/* Label Ringkas Katalog + Petunjuk Geser (Mobile) */}
+            <div className="flex items-center justify-between px-1 mb-2">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-slate-600">
+                    <LayoutGrid size={13} className="text-purple-600 shrink-0" />
+                    <span>Pilih Kategori Katalog</span>
+                </div>
+                {canScrollRight && (
+                    <span className="sm:hidden inline-flex items-center gap-0.5 text-[10px] font-semibold text-purple-600">
+                        Geser <ChevronRight size={12} />
+                    </span>
+                )}
+            </div>
 
-                    return (
+            {/* Segmented Control Bar */}
+            <div className="relative bg-white border border-purple-100/90 rounded-2xl p-1.5 shadow-[0_4px_20px_-6px_rgba(124,58,237,0.08)]">
+                {/* Left Fade + Button (Mobile) */}
+                {canScrollLeft && (
+                    <div className="sm:hidden absolute left-1.5 top-1.5 bottom-1.5 z-20 flex items-center pl-0.5 pr-4 rounded-l-xl bg-gradient-to-r from-white via-white/95 to-transparent pointer-events-none">
                         <button
-                            key={tab.id}
                             type="button"
-                            onClick={() => onTabChange(tab.id)}
-                            className={`relative whitespace-nowrap px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-bold transition-all duration-200 border flex-shrink-0 cursor-pointer group active:scale-95 ${
-                                isActive
-                                    ? 'text-white border-purple-400/50 shadow-[0_4px_16px_rgba(124,58,237,0.28)] ring-1 ring-white/30'
-                                    : 'bg-white/60 hover:bg-white/90 backdrop-blur-md text-slate-700 hover:text-purple-700 border-purple-100/70 hover:border-purple-300/80 shadow-xs hover:shadow-sm'
-                            }`}
+                            onClick={() => scrollByAmount('left')}
+                            aria-label="Geser kategori ke kiri"
+                            className="pointer-events-auto w-6 h-6 rounded-lg bg-purple-50 border border-purple-200/80 text-purple-700 flex items-center justify-center shadow-2xs active:scale-95 transition-transform cursor-pointer"
                         >
-                            {isActive && (
-                                <motion.div
-                                    layoutId="activeCategoryGlass"
-                                    className="absolute inset-0 bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 rounded-xl sm:rounded-2xl shadow-inner"
-                                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                                >
-                                    {/* Glossy Top Glass Highlight */}
-                                    <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent rounded-t-xl sm:rounded-t-2xl pointer-events-none" />
-                                </motion.div>
-                            )}
-
-                            <span className="relative z-10 flex items-center gap-1.5">
-                                <TabIcon 
-                                    size={14} 
-                                    className={`transition-colors flex-shrink-0 ${
-                                        isActive 
-                                            ? 'text-white' 
-                                            : 'text-purple-500/70 group-hover:text-purple-600'
-                                    }`} 
-                                />
-                                <span className="tracking-tight">{tab.label}</span>
-                            </span>
+                            <ChevronLeft size={14} />
                         </button>
-                    );
-                })}
+                    </div>
+                )}
+
+                <div
+                    ref={scrollRef}
+                    onScroll={updateScrollState}
+                    className="flex sm:grid sm:grid-cols-4 items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth"
+                >
+                    {CATEGORY_TABS.map((tab, idx) => {
+                        const isActive = activeTab === tab.id;
+                        const nextTab = CATEGORY_TABS[idx + 1];
+                        const showDivider = Boolean(nextTab) && !isActive && activeTab !== nextTab.id;
+                        const TabIcon = tab.Icon;
+
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => onTabChange(tab.id)}
+                                className={`relative whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-2.5 rounded-xl text-xs font-bold transition-colors duration-150 flex-shrink-0 sm:flex-shrink flex items-center justify-center cursor-pointer group active:scale-[0.98] ${
+                                    isActive
+                                        ? 'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-[0_3px_12px_-2px_rgba(124,58,237,0.35)]'
+                                        : 'text-slate-600 hover:text-purple-700 hover:bg-purple-50/70'
+                                }`}
+                            >
+                                {showDivider && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute -right-[3.5px] top-1/2 -translate-y-1/2 w-[1.5px] h-5 bg-purple-200 rounded-full"
+                                    />
+                                )}
+
+                                <span className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2">
+                                    <TabIcon
+                                        size={14}
+                                        className={`transition-colors flex-shrink-0 ${
+                                            isActive
+                                                ? 'text-white'
+                                                : 'text-purple-500/75 group-hover:text-purple-600'
+                                        }`}
+                                    />
+                                    <span className="tracking-tight">{tab.label}</span>
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Right Fade + Button (Mobile) */}
+                {canScrollRight && (
+                    <div className="sm:hidden absolute right-1.5 top-1.5 bottom-1.5 z-20 flex items-center pr-0.5 pl-5 rounded-r-xl bg-gradient-to-l from-white via-white/95 to-transparent pointer-events-none">
+                        <button
+                            type="button"
+                            onClick={() => scrollByAmount('right')}
+                            aria-label="Geser kategori ke kanan"
+                            className="pointer-events-auto w-6 h-6 rounded-lg bg-purple-50 border border-purple-200/80 text-purple-700 flex items-center justify-center shadow-2xs active:scale-95 transition-transform cursor-pointer"
+                        >
+                            <ChevronRight size={14} />
+                        </button>
+                    </div>
+                )}
             </div>
         </section>
     );

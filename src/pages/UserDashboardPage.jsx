@@ -2,32 +2,35 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    User, 
-    Wallet, 
-    History, 
-    ShoppingBag, 
-    ChevronLeft, 
-    ChevronRight, 
-    Loader2, 
-    QrCode, 
-    Mail, 
-    Phone, 
-    Lock, 
-    KeyRound, 
-    Eye, 
-    EyeOff, 
-    ShieldCheck, 
-    CheckCircle2, 
-    Clock, 
-    XCircle, 
-    Copy, 
-    Check, 
-    Sparkles, 
+import {
+    User,
+    Wallet,
+    History,
+    ShoppingBag,
+    ChevronLeft,
+    ChevronRight,
+    Loader2,
+    QrCode,
+    Mail,
+    Phone,
+    Lock,
+    KeyRound,
+    Eye,
+    EyeOff,
+    ShieldCheck,
+    CheckCircle2,
+    Clock,
+    XCircle,
+    Copy,
+    Check,
+    Sparkles,
     ArrowLeft,
     AlertCircle,
+    AlertTriangle,
+    BadgeCheck,
     LifeBuoy,
     LogOut,
+    MessageCircle,
     Star
 } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -39,6 +42,7 @@ import StatusBadge from '../components/ticket/StatusBadge';
 import api from '../api';
 import notify from '../utils/notify';
 import { formatRp } from '../utils/currencyUtils';
+import { getWaUrl, formatWaDisplay, getWaNumber } from '../utils/waUtils';
 
 // ══════════════════════════════════════════════════════════════════════════
 // SUBCOMPONENT: ProfileTab
@@ -124,11 +128,11 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                     <Mail className="w-4 h-4" />
                                 </div>
-                                <input 
-                                    type="email" 
-                                    value={user?.email || ''} 
-                                    disabled 
-                                    className="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-slate-500 cursor-not-allowed font-medium select-all" 
+                                <input
+                                    type="email"
+                                    value={user?.email || ''}
+                                    disabled
+                                    className="w-full bg-slate-50/80 border border-slate-200/80 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-slate-500 cursor-not-allowed font-medium select-all"
                                 />
                             </div>
                         </div>
@@ -140,12 +144,12 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-purple-600 transition-colors">
                                     <User className="w-4 h-4" />
                                 </div>
-                                <input 
-                                    type="text" 
-                                    value={formData.display_name} 
-                                    onChange={e => setFormData({...formData, display_name: e.target.value})} 
-                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all" 
-                                    required 
+                                <input
+                                    type="text"
+                                    value={formData.display_name}
+                                    onChange={e => setFormData({ ...formData, display_name: e.target.value })}
+                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                                    required
                                     placeholder="Masukkan nama lengkap"
                                 />
                             </div>
@@ -158,12 +162,12 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-purple-600 transition-colors">
                                     <Phone className="w-4 h-4" />
                                 </div>
-                                <input 
-                                    type="tel" 
-                                    value={formData.phone} 
-                                    onChange={e => setFormData({...formData, phone: e.target.value.replace(/\D/g, '')})} 
-                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all" 
-                                    required 
+                                <input
+                                    type="tel"
+                                    value={formData.phone}
+                                    onChange={e => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })}
+                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                                    required
                                     placeholder="08xxxxxxxxxx"
                                 />
                             </div>
@@ -172,10 +176,10 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                 </div>
 
                 <div className="pt-6 mt-4 border-t border-slate-100 flex justify-end">
-                    <button 
-                        type="submit" 
+                    <button
+                        type="submit"
                         form="profile-form"
-                        disabled={isSavingProfile} 
+                        disabled={isSavingProfile}
                         className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-[0.99] text-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-md shadow-purple-600/20 hover:shadow-purple-600/30 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {isSavingProfile ? (
@@ -214,12 +218,12 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-purple-600 transition-colors">
                                     <KeyRound className="w-4 h-4" />
                                 </div>
-                                <input 
-                                    type={showCurrentPass ? 'text' : 'password'} 
-                                    value={passData.current_password} 
-                                    onChange={e => setPassData({...passData, current_password: e.target.value})} 
-                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all" 
-                                    required 
+                                <input
+                                    type={showCurrentPass ? 'text' : 'password'}
+                                    value={passData.current_password}
+                                    onChange={e => setPassData({ ...passData, current_password: e.target.value })}
+                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                                    required
                                     placeholder="••••••••"
                                 />
                                 <button
@@ -242,12 +246,12 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-purple-600 transition-colors">
                                     <Lock className="w-4 h-4" />
                                 </div>
-                                <input 
-                                    type={showNewPass ? 'text' : 'password'} 
-                                    value={passData.new_password} 
-                                    onChange={e => setPassData({...passData, new_password: e.target.value})} 
-                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all" 
-                                    required 
+                                <input
+                                    type={showNewPass ? 'text' : 'password'}
+                                    value={passData.new_password}
+                                    onChange={e => setPassData({ ...passData, new_password: e.target.value })}
+                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                                    required
                                     minLength={8}
                                     placeholder="Minimal 8 karakter"
                                 />
@@ -268,12 +272,12 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-purple-600 transition-colors">
                                     <Lock className="w-4 h-4" />
                                 </div>
-                                <input 
-                                    type={showConfirmPass ? 'text' : 'password'} 
-                                    value={passData.confirm_password} 
-                                    onChange={e => setPassData({...passData, confirm_password: e.target.value})} 
-                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all" 
-                                    required 
+                                <input
+                                    type={showConfirmPass ? 'text' : 'password'}
+                                    value={passData.confirm_password}
+                                    onChange={e => setPassData({ ...passData, confirm_password: e.target.value })}
+                                    className="w-full bg-slate-50/50 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-xs sm:text-sm font-medium text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all"
+                                    required
                                     minLength={8}
                                     placeholder="Ulangi password baru"
                                 />
@@ -290,10 +294,10 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                 </div>
 
                 <div className="pt-6 mt-4 border-t border-slate-100 flex justify-end">
-                    <button 
-                        type="submit" 
+                    <button
+                        type="submit"
                         form="pass-form"
-                        disabled={isSavingPass} 
+                        disabled={isSavingPass}
                         className="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-md shadow-slate-800/10 hover:shadow-slate-800/20 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {isSavingPass ? (
@@ -311,38 +315,6 @@ const ProfileTab = ({ user, refreshProfile, onSwitchTab, onLogout }) => {
                 </div>
             </div>
 
-            {/* Card 3: Ringkasan Saldo Akun */}
-            <div className="lg:col-span-2 bg-white/95 backdrop-blur-md p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-100/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100">
-                        <Wallet className="w-5 h-5" />
-                    </div>
-                    <div>
-                        <div className="text-xs font-semibold text-slate-500">Saldo Noxarianet Anda</div>
-                        <div className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                            {formatRp(user?.balance || 0)}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 w-full sm:w-auto">
-                    <button
-                        type="button"
-                        onClick={() => onSwitchTab && onSwitchTab('saldo')}
-                        className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-all shadow-xs cursor-pointer"
-                    >
-                        Top Up Saldo
-                    </button>
-                    <button
-                        type="button"
-                        onClick={onLogout}
-                        className="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Keluar</span>
-                    </button>
-                </div>
-            </div>
         </div>
     );
 };
@@ -561,26 +533,23 @@ const OrdersTab = () => {
                         <span className="text-xs font-medium text-slate-500">Memuat riwayat pesanan...</span>
                     </div>
                 ) : orders.length === 0 ? (
-                    <div className="p-14 text-center">
-                        <div className="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3 shadow-sm">
-                            <ShoppingBag className="w-7 h-7" />
-                        </div>
-                        <h4 className="text-sm font-bold text-slate-800 mb-1">Belum Ada Pesanan</h4>
-                        <p className="text-xs text-slate-500 max-w-sm mx-auto mb-5">
-                            Anda belum pernah melakukan pembelian produk atau layanan digital.
+                    <div className="p-10 sm:p-12 text-center">
+                        <p className="text-xs sm:text-sm font-semibold text-slate-500 mb-4">
+                            Belum ada pesanan.
                         </p>
                         <Link
                             to="/"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm shadow-purple-600/20 transition-colors"
                         >
-                            <span>Mulai Belanja</span>
+                            <ShoppingBag className="w-4 h-4" />
+                            <span>Belanja Sekarang</span>
                         </Link>
                     </div>
                 ) : (
                     <div className="divide-y divide-slate-100/80">
                         {orders.map((ord) => (
-                            <div 
-                                key={ord.id} 
+                            <div
+                                key={ord.id}
                                 className="p-4 sm:p-6 hover:bg-purple-50/20 transition-all flex flex-col gap-3.5"
                             >
                                 {/* Top Line: Product Name + Price */}
@@ -629,14 +598,14 @@ const OrdersTab = () => {
                                         {/* Timestamp */}
                                         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
                                             <Clock className="w-3 h-3" />
-                                            {ord.timestamp 
-                                                ? new Date(ord.timestamp).toLocaleDateString('id-ID', { 
-                                                    day: 'numeric', 
-                                                    month: 'short', 
-                                                    year: 'numeric', 
-                                                    hour: '2-digit', 
-                                                    minute: '2-digit' 
-                                                }) 
+                                            {ord.timestamp
+                                                ? new Date(ord.timestamp).toLocaleDateString('id-ID', {
+                                                    day: 'numeric',
+                                                    month: 'short',
+                                                    year: 'numeric',
+                                                    hour: '2-digit',
+                                                    minute: '2-digit'
+                                                })
                                                 : '-'}
                                         </span>
                                     </div>
@@ -702,14 +671,21 @@ const OrdersTab = () => {
 const HelpTab = () => {
     const navigate = useNavigate();
     const [tickets, setTickets] = useState([]);
+    const [settings, setSettings] = useState({});
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         let cancelled = false;
         const load = async () => {
             try {
-                const res = await api.getMyTickets({ limit: 5 });
-                if (!cancelled) setTickets(res.data?.data || []);
+                const [ticketRes, settingsRes] = await Promise.allSettled([
+                    api.getMyTickets({ limit: 5 }),
+                    api.get('/settings'),
+                ]);
+                if (!cancelled) {
+                    setTickets(ticketRes.status === 'fulfilled' ? (ticketRes.value?.data?.data || []) : []);
+                    setSettings(settingsRes.status === 'fulfilled' ? (settingsRes.value?.data || {}) : {});
+                }
             } catch {
                 if (!cancelled) setTickets([]);
             } finally {
@@ -720,58 +696,119 @@ const HelpTab = () => {
         return () => { cancelled = true; };
     }, []);
 
+    const waNum = getWaNumber(settings);
+
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-4">
-                <div>
-                    <h3 className="font-bold text-slate-800">Bantuan CS</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Tiket bantuan yang pernah Anda buat</p>
+        <div className="space-y-4">
+            {/* Kartu WhatsApp CS Resmi */}
+            <div className="bg-white rounded-2xl shadow-sm border border-emerald-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5">
+                            <span className="text-sm font-extrabold text-slate-900">Cs Noxarianet Resmi</span>
+                            <BadgeCheck size={15} className="fill-sky-500 text-white shrink-0" title="Terverifikasi WhatsApp" />
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                            WhatsApp resmi:{' '}
+                            <span className="font-mono font-bold text-slate-800">{formatWaDisplay(waNum)}</span>
+                        </p>
+                    </div>
                 </div>
-                <button
-                    onClick={() => navigate('/ticket/new')}
-                    className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shrink-0"
-                >
-                    + Buat Tiket
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                    <a
+                        href={getWaUrl(settings, 'Halo Cs Noxarianet Resmi, saya butuh bantuan')}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-2xs"
+                    >
+                        <MessageCircle size={14} />
+                        <span>Chat WhatsApp</span>
+                    </a>
+                    <Link
+                        to="/cs"
+                        className="inline-flex items-center justify-center bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors"
+                    >
+                        Halaman CS
+                    </Link>
+                </div>
             </div>
 
-            {isLoading ? (
-                <div className="p-12 flex flex-col items-center justify-center gap-2">
-                    <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
-                    <span className="text-xs text-slate-400">Memuat tiket...</span>
+            {/* Banner Peringatan Keamanan */}
+            <div className="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-4 flex items-start gap-3 text-left shadow-2xs">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <AlertTriangle size={16} />
                 </div>
-            ) : tickets.length === 0 ? (
-                <div className="p-12 text-center text-slate-500 text-sm">
-                    <LifeBuoy className="w-10 h-10 text-slate-300 mx-auto mb-2 opacity-60" />
-                    Belum ada tiket bantuan.
+                <div className="text-xs leading-relaxed text-amber-950">
+                    <p className="font-extrabold text-amber-900 mb-0.5">
+                        Waspada Penipuan Mengatasnamakan Noxarianet!
+                    </p>
+                    <p className="text-amber-900/90">
+                        CS Noxarianet <strong>tidak pernah meminta PIN, password, atau kode OTP</strong> apa pun.
+                        Nomor WhatsApp resmi CS Noxarianet hanya{' '}
+                        <span className="font-mono font-extrabold text-slate-900 whitespace-nowrap">
+                            {formatWaDisplay(waNum)}
+                        </span>
+                        .
+                    </p>
                 </div>
-            ) : (
-                <div className="divide-y divide-slate-100">
-                    {tickets.map((ticket) => (
-                        <button
-                            key={ticket.id}
-                            onClick={() => navigate(`/ticket/${ticket.ticket_number}`)}
-                            className="w-full text-left p-4 sm:p-5 hover:bg-slate-50 transition-colors"
-                        >
-                            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                                <span className="text-[11px] font-mono font-semibold text-slate-400">{ticket.ticket_number}</span>
-                                <StatusBadge status={ticket.status} />
-                            </div>
-                            <p className="font-semibold text-slate-800 text-sm truncate">{ticket.subject}</p>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                                {ticket.last_message_at
-                                    ? new Date(ticket.last_message_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                                    : '-'}
-                            </p>
-                        </button>
-                    ))}
-                </div>
-            )}
+            </div>
 
-            <div className="p-4 border-t border-slate-100 bg-slate-50/50 text-right">
-                <button onClick={() => navigate('/ticket')} className="text-xs font-bold text-purple-600 hover:text-purple-700">
-                    Lihat semua tiket →
-                </button>
+            {/* Daftar Tiket Bantuan */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-4">
+                    <div>
+                        <h3 className="font-bold text-slate-800">Bantuan CS</h3>
+                        <p className="text-xs text-slate-500 mt-0.5">Tiket bantuan yang pernah Anda buat</p>
+                    </div>
+                    <button
+                        onClick={() => navigate('/ticket/new')}
+                        className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shrink-0"
+                    >
+                        + Buat Tiket
+                    </button>
+                </div>
+
+                {isLoading ? (
+                    <div className="p-12 flex flex-col items-center justify-center gap-2">
+                        <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+                        <span className="text-xs text-slate-400">Memuat tiket...</span>
+                    </div>
+                ) : tickets.length === 0 ? (
+                    <div className="p-12 text-center text-slate-500 text-sm">
+                        <LifeBuoy className="w-10 h-10 text-slate-300 mx-auto mb-2 opacity-60" />
+                        Belum ada tiket bantuan.
+                    </div>
+                ) : (
+                    <div className="divide-y divide-slate-100">
+                        {tickets.map((ticket) => (
+                            <button
+                                key={ticket.id}
+                                onClick={() => navigate(`/ticket/${ticket.ticket_number}`)}
+                                className="w-full text-left p-4 sm:p-5 hover:bg-slate-50 transition-colors"
+                            >
+                                <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                    <span className="text-[11px] font-mono font-semibold text-slate-400">{ticket.ticket_number}</span>
+                                    <StatusBadge status={ticket.status} />
+                                </div>
+                                <p className="font-semibold text-slate-800 text-sm truncate">{ticket.subject}</p>
+                                <p className="text-xs text-slate-400 mt-0.5">
+                                    {ticket.last_message_at
+                                        ? new Date(ticket.last_message_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                                        : '-'}
+                                </p>
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                <div className="p-4 border-t border-slate-100 bg-slate-50/50 text-right">
+                    <button onClick={() => navigate('/ticket')} className="text-xs font-bold text-purple-600 hover:text-purple-700">
+                        Lihat semua tiket →
+                    </button>
+                </div>
             </div>
         </div>
     );
@@ -781,7 +818,7 @@ export default function UserDashboardPage() {
     const { user, isLoading, refreshProfile, logout } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
-    
+
     // Default to 'profil' (Akun) so clicking account always shows profile/account details
     const [activeTab, setActiveTab] = useState(location.state?.activeTab || 'profil');
     const [isTopupOpen, setIsTopupOpen] = useState(location.state?.openTopup || false);
@@ -841,7 +878,7 @@ export default function UserDashboardPage() {
     }
 
     const tabs = [
-        { id: 'saldo', label: 'Saldo & Mutasi', shortLabel: 'Saldo', icon: Wallet },
+        { id: 'saldo', label: 'Mutasi Saldo', shortLabel: 'Mutasi', icon: History },
         { id: 'pesanan', label: 'Riwayat Pesanan', shortLabel: 'Pesanan', icon: ShoppingBag },
         { id: 'bantuan', label: 'Bantuan CS', shortLabel: 'Bantuan', icon: LifeBuoy },
         { id: 'profil', label: 'Profil Saya', shortLabel: 'Akun', icon: User },
@@ -849,46 +886,18 @@ export default function UserDashboardPage() {
 
     const renderTabContent = () => {
         switch (activeTab) {
-            case 'saldo': 
+            case 'saldo':
                 return (
                     <div className="space-y-6">
-                        {pendingTopup && (
-                            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-amber-900 shadow-sm">
-                                <div className="flex items-center gap-3.5">
-                                    <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 border border-amber-500/20">
-                                        <QrCode className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-sm text-slate-800">Menunggu Pembayaran Top Up</p>
-                                        <p className="text-xs text-slate-500 mt-0.5">
-                                            Tagihan sebesar <span className="font-bold text-purple-600">{formatRp(pendingTopup.total || pendingTopup.pg_total || pendingTopup.amount)}</span> siap dibayar via QRIS.
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => { setSelectedTopup(pendingTopup); setIsTopupOpen(true); }}
-                                    className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm shrink-0"
-                                >
-                                    <QrCode className="w-4 h-4" />
-                                    Lihat QRIS
-                                </button>
-                            </div>
-                        )}
-                        <BalanceCard 
-                            balance={user.balance} 
-                            balanceLimit={user.balance_limit} 
-                            onTopup={() => { setSelectedTopup(null); setIsTopupOpen(true); }} 
-                        />
                         <TransactionHistory onViewQr={(trx) => { setSelectedTopup(trx); setIsTopupOpen(true); }} />
                     </div>
                 );
-            case 'pesanan': 
+            case 'pesanan':
                 return <OrdersTab />;
             case 'bantuan':
                 return <HelpTab />;
-            case 'profil': 
-            default: 
+            case 'profil':
+            default:
                 return <ProfileTab user={user} refreshProfile={refreshProfile} onSwitchTab={setActiveTab} onLogout={handleLogout} />;
         }
     };
@@ -896,17 +905,17 @@ export default function UserDashboardPage() {
     return (
         <div className="min-h-screen bg-[#FAF9FF] relative pb-28 lg:pb-16">
             <AnimatedBackground />
-            
+
             <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 relative z-10">
                 {/* Top Bar: Back to Home + Logout */}
                 <div className="flex justify-between items-center mb-6">
-                    <button 
+                    <button
                         type="button"
-                        onClick={() => navigate('/')} 
+                        onClick={() => navigate('/')}
                         className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 hover:bg-white text-slate-600 hover:text-purple-700 text-xs sm:text-sm font-semibold border border-purple-100 shadow-sm backdrop-blur-md transition-all duration-200 cursor-pointer"
                     >
                         <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1 text-purple-600" />
-                        <span>Kembali ke Beranda</span>
+                        <span>Kembali ke Toko</span>
                     </button>
 
                     <button
@@ -919,65 +928,102 @@ export default function UserDashboardPage() {
                     </button>
                 </div>
 
-                {/* User Welcome Banner Card */}
-                <div className="bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 mb-6 shadow-xs border border-purple-100/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-purple-600 via-purple-500 to-indigo-600 text-white flex items-center justify-center font-black text-lg sm:text-xl shadow-md shadow-purple-600/20 ring-4 ring-purple-50 shrink-0">
-                        {user.display_name?.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                        <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight truncate">
-                            Halo, {user.display_name}!
-                        </h1>
-                        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium mt-1 flex-wrap">
-                            <div className="flex items-center gap-1.5 text-slate-500 min-w-0">
-                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                <span className="truncate">{user.email}</span>
+                {/* ═══ TOP ROW: SAMBUTAN + SALDO DI SAMPING + TOP UP DI BAWAH (RESPONSIF) ═══ */}
+                <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs border border-purple-100/80 mb-6 space-y-4">
+                    {/* Baris Atas: Sambutan di Kiri, Saldo di Kanan */}
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                            <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-tr from-purple-600 via-purple-500 to-indigo-600 text-white flex items-center justify-center font-black text-base sm:text-xl shadow-md shadow-purple-600/20 ring-4 ring-purple-50 shrink-0">
+                                {user.display_name?.charAt(0).toUpperCase()}
                             </div>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200/70 px-2 py-0.5 rounded-full shrink-0 shadow-2xs">
-                                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
-                                    <path 
-                                        fill="#0095F6" 
-                                        d="M12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.548 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.548 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307A4.49 4.49 0 0112 2.25z" 
-                                    />
-                                    <path 
-                                        fill="#FFFFFF" 
-                                        d="M15.61 10.186a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" 
-                                    />
-                                </svg>
-                                <span>Terverifikasi</span>
-                            </span>
+                            <div className="min-w-0">
+                                <h1 className="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+                                    Halo, {(activeTab === 'bantuan' || activeTab === 'profil')
+                                        ? user.display_name
+                                        : ((user.display_name || '').trim().split(/\s+/)[0] || user.display_name)}!
+                                </h1>
+                                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                                    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-sky-700 bg-sky-50 border border-sky-200/70 px-2 py-0.5 rounded-full shrink-0">
+                                        <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" aria-hidden="true">
+                                            <path
+                                                fill="#0095F6"
+                                                d="M12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.548 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.548 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307A4.49 4.49 0 0112 2.25z"
+                                            />
+                                            <path
+                                                fill="#FFFFFF"
+                                                d="M15.61 10.186a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z"
+                                            />
+                                        </svg>
+                                        <span>Terverifikasi</span>
+                                    </span>
+                                    {(activeTab === 'bantuan' || activeTab === 'profil') && (
+                                        <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-500">
+                                            <Mail className="w-3.5 h-3.5 text-slate-400" />
+                                            <span>{user.email}</span>
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
                         </div>
+
+                        {/* Saldo di Samping Sambutan (Sembunyi di tab Bantuan CS & Profil) */}
+                        {activeTab !== 'bantuan' && activeTab !== 'profil' && (
+                            <div className="text-right bg-purple-50/70 border border-purple-100 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 shrink-0">
+                                <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-600">
+                                    Saldo Anda
+                                </p>
+                                <p className="text-base sm:text-xl font-black text-slate-900 font-mono tracking-tight">
+                                    {formatRp(user.balance || 0)}
+                                </p>
+                            </div>
+                        )}
                     </div>
 
-                    {/* Quick Tab Switcher on Banner */}
-                    <div className="flex items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('profil')}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                                activeTab === 'profil'
-                                    ? 'bg-purple-600 text-white shadow-xs'
-                                    : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200/60'
-                            }`}
-                        >
-                            <User className="w-3.5 h-3.5" />
-                            <span>Profil Saya</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('saldo')}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                                activeTab === 'saldo'
-                                    ? 'bg-purple-600 text-white shadow-xs'
-                                    : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/60'
-                            }`}
-                        >
-                            <Wallet className="w-3.5 h-3.5" />
-                            <span>Saldo ({formatRp(user.balance || 0)})</span>
-                        </button>
-                    </div>
+                    {/* Baris Bawah: Info E-Wallet + Tombol Top Up Saldo (Sembunyi di tab Bantuan CS & Profil) */}
+                    {activeTab !== 'bantuan' && activeTab !== 'profil' && (
+                        <div className="pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                <Wallet className="w-4 h-4 text-purple-600 shrink-0" />
+                                <span>
+                                    Bisa isi saldo pakai <strong>QRIS &amp; E-Wallet kesayangan Anda</strong> (DANA, GoPay, OVO, ShopeePay, dll).
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => { setSelectedTopup(null); setIsTopupOpen(true); }}
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm shadow-purple-600/20 active:scale-[0.98] transition-all shrink-0 cursor-pointer"
+                            >
+                                <QrCode className="w-4 h-4" />
+                                <span>Top Up Saldo</span>
+                            </button>
+                        </div>
+                    )}
                 </div>
+
+                {/* Pending Top Up Banner jika ada (Disembunyikan di tab Bantuan CS & Profil) */}
+                {activeTab !== 'bantuan' && activeTab !== 'profil' && pendingTopup && (
+                    <div className="mb-6 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-amber-900 shadow-sm">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 border border-amber-500/20">
+                                <QrCode className="w-5 h-5" />
+                            </div>
+                            <div>
+                                <p className="font-bold text-sm text-slate-800">Menunggu Pembayaran Top Up</p>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    Tagihan sebesar <span className="font-bold text-purple-600">{formatRp(pendingTopup.total || pendingTopup.pg_total || pendingTopup.amount)}</span> siap dibayar via QRIS.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => { setSelectedTopup(pendingTopup); setIsTopupOpen(true); }}
+                            className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
+                        >
+                            <QrCode className="w-4 h-4" />
+                            Lihat QRIS
+                        </button>
+                    </div>
+                )}
 
                 {/* Dashboard Layout: Sidebar + Content */}
                 <div className="flex flex-col lg:flex-row gap-6 sm:gap-8">
@@ -992,11 +1038,10 @@ export default function UserDashboardPage() {
                                         key={tab.id}
                                         type="button"
                                         onClick={() => setActiveTab(tab.id)}
-                                        className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all text-xs font-bold w-full cursor-pointer ${
-                                            isActive 
-                                                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/20' 
+                                        className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all text-xs font-bold w-full cursor-pointer ${isActive
+                                                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/20'
                                                 : 'text-slate-600 hover:text-purple-700 hover:bg-purple-50/50'
-                                        }`}
+                                            }`}
                                     >
                                         <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                                         <span>{tab.label}</span>
@@ -1024,8 +1069,8 @@ export default function UserDashboardPage() {
             </div>
 
             {/* Top Up Modal Component */}
-            <TopUpModal 
-                isOpen={isTopupOpen} 
+            <TopUpModal
+                isOpen={isTopupOpen}
                 initialTopup={selectedTopup}
                 onClose={() => {
                     setIsTopupOpen(false);
@@ -1044,7 +1089,7 @@ export default function UserDashboardPage() {
             />
 
             {/* ═══ MOBILE BOTTOM APP BAR (Native App Dock Experience) ═══ */}
-            <nav 
+            <nav
                 aria-label="Navigasi Bawah Dashboard"
                 className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-2xl border-t border-purple-100/90 shadow-[0_-8px_30px_rgba(124,58,237,0.1)] px-2 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))]"
             >
@@ -1060,16 +1105,14 @@ export default function UserDashboardPage() {
                                     setActiveTab(tab.id);
                                     window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }}
-                                className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all cursor-pointer select-none active:scale-95 ${
-                                    isActive ? 'text-purple-600' : 'text-slate-400 hover:text-slate-600'
-                                }`}
+                                className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all cursor-pointer select-none active:scale-95 ${isActive ? 'text-purple-600' : 'text-slate-400 hover:text-slate-600'
+                                    }`}
                             >
                                 <div className={`relative p-1.5 rounded-xl transition-all ${isActive ? 'bg-purple-100 text-purple-700 scale-110 shadow-xs' : 'hover:bg-slate-50'}`}>
                                     <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-purple-700 stroke-[2.3]' : 'text-slate-400 stroke-[1.8]'}`} />
                                 </div>
-                                <span className={`text-[10px] tracking-tight mt-0.5 leading-none transition-all ${
-                                    isActive ? 'font-black text-purple-700 scale-105' : 'font-semibold text-slate-500'
-                                }`}>
+                                <span className={`text-[10px] tracking-tight mt-0.5 leading-none transition-all ${isActive ? 'font-black text-purple-700 scale-105' : 'font-semibold text-slate-500'
+                                    }`}>
                                     {tab.shortLabel}
                                 </span>
                                 {isActive && (
