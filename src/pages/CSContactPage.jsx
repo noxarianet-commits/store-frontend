@@ -35,7 +35,7 @@ const CSContactPage = () => {
                             Bantuan CS
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-snug">
-                            Pilih cara menghubungi tim Customer Service Noxarianet Store.
+                            Pilih cara menghubungi tim Customer Service Noxarianet.
                         </p>
                     </div>
                 </div>

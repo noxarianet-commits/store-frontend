@@ -48,6 +48,7 @@ const BuyerDataForm = ({
     const isValidationActive = isValidationAvailable && validationMandatory !== false;
     const isEwalletProduct = product?.category?.toLowerCase().includes('wallet') ||
         /dana|ovo|gopay|gojek|shopee|linkaja|isaku|maxim/i.test(product?.name || '');
+    const isPremiumApp = product?.category?.toLowerCase().includes('aplikasi premium');
     const isNumericGame = /mobile legend|magic chess|free fire/i.test(product?.name || '');
 
     const { user } = useAuth();
@@ -132,13 +133,20 @@ const BuyerDataForm = ({
                             let cleanedLabel = typeof rawLabel === 'string' ? rawLabel.replace(/[:*]/g, '').trim() : String(rawLabel);
                             const isTargetField = field?.key === 'customer_id' || field?.key === 'target' || field?.key === 'note' || field?.key === 'user_id' || field?.key === 'phone' || field?.key === 'no_hp';
                             const isZoneField = field?.key === 'zone_id' || field?.key === 'server_id';
+                            const isNoteField = field?.key === 'note' || cleanedLabel.toLowerCase() === 'catatan';
+                            const isPremiumNote = isPremiumApp && isNoteField;
 
                             if (isEwalletProduct && isTargetField) {
                                 const ewalletName = getEwalletBrandName(product?.name);
                                 cleanedLabel = `Nomor HP Tujuan ${ewalletName}`;
+                            } else if (isPremiumNote) {
+                                cleanedLabel = 'Catatan untuk Penjual';
                             }
 
                             const getPlaceholderText = () => {
+                                if (isPremiumNote) {
+                                    return 'Tulis catatan untuk penjual (opsional), contoh: email akun atau request khusus';
+                                }
                                 if (isEwalletProduct && isTargetField) {
                                     const ewalletName = getEwalletBrandName(product?.name);
                                     return `Contoh: 081234567890 (${ewalletName})`;
@@ -165,8 +173,12 @@ const BuyerDataForm = ({
                             return (
                                 <div key={`dyn-${idx}`}>
                                     <div className="flex items-center justify-between mb-1.5">
-                                        <label className="block text-xs font-semibold text-slate-700">
-                                            {cleanedLabel} {field?.required && <span className="text-rose-500">*</span>}
+                                        <label className="block text-xs font-semibold text-slate-700 leading-snug">
+                                            {cleanedLabel}{' '}
+                                            {isPremiumNote && !field?.required && (
+                                                <span className="text-slate-400 font-normal">(Opsional)</span>
+                                            )}
+                                            {field?.required && <span className="text-rose-500">*</span>}
                                         </label>
                                         {isTargetField && isValidationActive && (
                                             <span className={`text-[11px] font-semibold flex items-center gap-1 ${
@@ -178,32 +190,42 @@ const BuyerDataForm = ({
                                         )}
                                     </div>
                                     <div className="relative">
-                                        <input
-                                            type={field?.key === 'provider_qty' ? 'number' : isNumericOnly ? 'tel' : 'text'}
-                                            inputMode={isNumericOnly ? 'numeric' : undefined}
-                                            value={field?.key === 'provider_qty' ? providerQty : (fieldData[field?.key] || '')}
-                                            onChange={(e) => {
-                                                let val = e.target.value;
-                                                if (isEwalletProduct && isTargetField) {
-                                                    val = val.replace(/[^0-9\s\-+]/g, '');
-                                                } else if (isNumericGame && (isTargetField || isZoneField)) {
-                                                    val = val.replace(/[^0-9]/g, '');
-                                                }
-                                                if (field?.key === 'provider_qty') setProviderQty(val);
-                                                else setFieldData({...fieldData, [field?.key]: val});
-                                            }}
-                                            onBlur={(e) => handleFieldBlur(field?.key, e.target.value)}
-                                            placeholder={getPlaceholderText()}
-                                            className={`w-full bg-white border rounded-xl p-3 sm:p-3.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition-colors ${
-                                                validatedAccount?.valid && isTargetField
-                                                    ? 'border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10'
-                                                    : validationError && isTargetField
-                                                        ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10'
-                                                        : isValidationActive && isTargetField && !validatedAccount?.valid
-                                                            ? 'border-purple-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10'
-                                                            : 'border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10'
-                                            }`}
-                                        />
+                                        {isPremiumNote ? (
+                                            <textarea
+                                                rows={2}
+                                                value={fieldData[field?.key] || ''}
+                                                onChange={(e) => setFieldData({ ...fieldData, [field?.key]: e.target.value })}
+                                                placeholder={getPlaceholderText()}
+                                                className="w-full bg-white border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10 rounded-xl p-3 sm:p-3.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition-colors resize-none leading-relaxed"
+                                            />
+                                        ) : (
+                                            <input
+                                                type={field?.key === 'provider_qty' ? 'number' : isNumericOnly ? 'tel' : 'text'}
+                                                inputMode={isNumericOnly ? 'numeric' : undefined}
+                                                value={field?.key === 'provider_qty' ? providerQty : (fieldData[field?.key] || '')}
+                                                onChange={(e) => {
+                                                    let val = e.target.value;
+                                                    if (isEwalletProduct && isTargetField) {
+                                                        val = val.replace(/[^0-9\s\-+]/g, '');
+                                                    } else if (isNumericGame && (isTargetField || isZoneField)) {
+                                                        val = val.replace(/[^0-9]/g, '');
+                                                    }
+                                                    if (field?.key === 'provider_qty') setProviderQty(val);
+                                                    else setFieldData({...fieldData, [field?.key]: val});
+                                                }}
+                                                onBlur={(e) => handleFieldBlur(field?.key, e.target.value)}
+                                                placeholder={getPlaceholderText()}
+                                                className={`w-full bg-white border rounded-xl p-3 sm:p-3.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition-colors ${
+                                                    validatedAccount?.valid && isTargetField
+                                                        ? 'border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10'
+                                                        : validationError && isTargetField
+                                                            ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10'
+                                                            : isValidationActive && isTargetField && !validatedAccount?.valid
+                                                                ? 'border-purple-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10'
+                                                                : 'border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10'
+                                                }`}
+                                            />
+                                        )}
                                         {isValidating && isTargetField && (
                                             <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
                                                 <Loader2 size={16} className="animate-spin text-purple-500" />

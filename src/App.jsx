@@ -25,6 +25,7 @@ import TicketDetailPage from './pages/TicketDetailPage';
 import CSContactPage from './pages/CSContactPage';
 import DownloadPage from './pages/DownloadPage';
 import PrivacyPage from './pages/PrivacyPage';
+import FlashSalePage from './pages/FlashSalePage';
 
 function App() {
   const { pathname } = useLocation();
@@ -55,6 +56,7 @@ function App() {
           <Route path="/ticket/:ticketNumber" element={<TicketDetailPage />} />
           <Route path="/cs" element={<CSContactPage />} />
           <Route path="/download" element={<DownloadPage />} />
+          <Route path="/flash-sale" element={<FlashSalePage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/error" element={<ErrorPage />} />
           <Route path="*" element={<NotFound />} />

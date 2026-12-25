@@ -7,7 +7,7 @@ import { formatRp } from '../../utils/currencyUtils';
 import api from '../../api';
 import { getSessionStatus } from '../../utils/flashSaleStorage';
 
-function useTargetCountdown(targetIso) {
+export function useTargetCountdown(targetIso) {
     const [nowMs, setNowMs] = useState(() => Date.now());
 
     useEffect(() => {
@@ -25,7 +25,7 @@ function useTargetCountdown(targetIso) {
     return { hours, minutes, seconds, nowMs };
 }
 
-function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
+export function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
     const isProductPromo = item.entryType === 'product' || item.isProductPromo;
     const remaining = Math.max(0, item.quota - item.sold);
     const isSoldOut = !isProductPromo && !isUpcoming && remaining === 0;
@@ -56,9 +56,9 @@ function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
     return (
         <CardWrapper
             {...wrapperProps}
-            className={`group relative w-[136px] sm:w-[156px] ${
-                isFullGrid ? 'xl:w-full' : ''
-            } shrink-0 snap-start rounded-xl sm:rounded-2xl bg-white border transition-all duration-200 p-2 sm:p-2.5 flex flex-col justify-between select-none ${
+            className={`group relative ${
+                isFullGrid ? 'w-full' : 'w-[136px] sm:w-[156px] shrink-0 snap-start'
+            } rounded-xl sm:rounded-2xl bg-white border transition-all duration-200 p-2 sm:p-2.5 flex flex-col justify-between select-none ${
                 isSoldOut
                     ? 'border-slate-200/80 opacity-65 cursor-not-allowed'
                     : isUpcoming
@@ -160,9 +160,143 @@ function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
     );
 }
 
+export function FlashSaleLogo({ className = 'h-8 sm:h-9 lg:h-10 w-auto shrink-0 select-none' }) {
+    return (
+        <svg
+            viewBox="0 0 134 48"
+            fill="none"
+            className={className}
+            role="img"
+            aria-label="Flash Sale"
+        >
+            <path
+                d="M34 9H127L122 24H34V9Z"
+                fill="#7C3AED"
+                stroke="#1E293B"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+            />
+            <path
+                d="M34 24H120L115 39H34V24Z"
+                fill="#FFFFFF"
+                stroke="#1E293B"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+            />
+            <text
+                x="81"
+                y="20"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontSize="11.5"
+                fontWeight="900"
+                fontStyle="italic"
+                fontFamily="Outfit, Inter, sans-serif"
+                letterSpacing="0.8"
+            >
+                FLASH
+            </text>
+            <text
+                x="79"
+                y="35"
+                textAnchor="middle"
+                fill="#0F172A"
+                fontSize="11.5"
+                fontWeight="900"
+                fontStyle="italic"
+                fontFamily="Outfit, Inter, sans-serif"
+                letterSpacing="0.8"
+            >
+                SALE
+            </text>
+            <rect
+                x="19.5"
+                y="2.5"
+                width="9"
+                height="4"
+                rx="1.2"
+                fill="#FBBF24"
+                stroke="#1E293B"
+                strokeWidth="2"
+            />
+            <path d="M24 6.5V9.5" stroke="#1E293B" strokeWidth="2.4" />
+            <circle
+                cx="24"
+                cy="26"
+                r="16.5"
+                fill="#FFFFFF"
+                stroke="#1E293B"
+                strokeWidth="2.4"
+            />
+            <path
+                d="M35.5 14.5A16.5 16.5 0 0 1 12.5 37.5A15 15 0 0 0 35.5 14.5Z"
+                fill="#F1F5F9"
+            />
+            <path
+                d="M24 12.5V15M24 37V39.5M10.5 26H13M35 26H37.5M14.5 16.5L16.3 18.3M31.7 33.7L33.5 35.5M33.5 16.5L31.7 18.3M16.3 33.7L14.5 35.5"
+                stroke="#1E293B"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+            />
+            <path
+                d="M17.5 23.5L24 26L32 23.5"
+                stroke="#1E293B"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            <circle cx="24" cy="26" r="2" fill="#7C3AED" />
+        </svg>
+    );
+}
+
+export function buildFlashSaleItems(session, allProducts = []) {
+    if (!session) return [];
+    const matchProduct = (productId, productName) => allProducts.find(
+        (p) =>
+            (productId && String(p.id) === String(productId)) ||
+            (p.name || '').toLowerCase().includes((productName || '').toLowerCase())
+    ) || null;
+
+    const variantEntries = (session.items || []).map((item) => ({
+        ...item,
+        entryType: 'variant',
+        product: matchProduct(item.productId, item.productName),
+    }));
+
+    const productEntries = (session.productPromos || [])
+        .map((promo) => {
+            const variants = promo.variants || [];
+            if (variants.length === 0) return null;
+            const cheapest = variants.reduce(
+                (min, v) => (!min || v.flashPrice < min.flashPrice ? v : min),
+                null
+            );
+            return {
+                id: `promo-${promo.id}`,
+                entryType: 'product',
+                isProductPromo: true,
+                productId: promo.productId,
+                productName: promo.productName,
+                category: promo.category,
+                icon: promo.icon,
+                image: promo.image,
+                variantName: `Semua varian (${variants.length})`,
+                originalPrice: cheapest.originalPrice,
+                flashPrice: cheapest.flashPrice,
+                quota: 0,
+                sold: 0,
+                product: matchProduct(promo.productId, promo.productName),
+            };
+        })
+        .filter(Boolean);
+
+    return [...variantEntries, ...productEntries];
+}
+
 /**
- * FlashSaleShowcase — Full-width strip Flash Sale ala Shopee dengan tab jadwal jam
- * yang dikelola langsung dari Admin Dashboard -> Flash Sale.
+ * FlashSaleShowcase — Full-width strip Flash Sale ala Shopee dengan slider horizontal
+ * maksimal 6 produk di beranda + tombol Lihat Semua ke halaman khusus /flash-sale.
  */
 export default function FlashSaleShowcase({ allProducts = [] }) {
     const scrollRef = useRef(null);
@@ -224,53 +358,13 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
     const countdownTarget = isUpcoming ? activeSession?.startAt : activeSession?.endAt;
     const { hours, minutes, seconds } = useTargetCountdown(countdownTarget);
 
-    const items = useMemo(() => {
-        if (!activeSession) return [];
-        const matchProduct = (productId, productName) => allProducts.find(
-            (p) =>
-                (productId && String(p.id) === String(productId)) ||
-                (p.name || '').toLowerCase().includes((productName || '').toLowerCase())
-        ) || null;
+    const items = useMemo(
+        () => buildFlashSaleItems(activeSession, allProducts),
+        [activeSession, allProducts]
+    );
+    const previewItems = useMemo(() => items.slice(0, 6), [items]);
 
-        const variantEntries = (activeSession.items || []).map((item) => ({
-            ...item,
-            entryType: 'variant',
-            product: matchProduct(item.productId, item.productName),
-        }));
-
-        // Promo produk tampil sebagai satu kartu produk: harga mulai dari
-        // varian termurah, tanpa kuota.
-        const productEntries = (activeSession.productPromos || [])
-            .map((promo) => {
-                const variants = promo.variants || [];
-                if (variants.length === 0) return null;
-                const cheapest = variants.reduce(
-                    (min, v) => (!min || v.flashPrice < min.flashPrice ? v : min),
-                    null
-                );
-                return {
-                    id: `promo-${promo.id}`,
-                    entryType: 'product',
-                    isProductPromo: true,
-                    productId: promo.productId,
-                    productName: promo.productName,
-                    category: promo.category,
-                    icon: promo.icon,
-                    image: promo.image,
-                    variantName: `Semua varian (${variants.length})`,
-                    originalPrice: cheapest.originalPrice,
-                    flashPrice: cheapest.flashPrice,
-                    quota: 0,
-                    sold: 0,
-                    product: matchProduct(promo.productId, promo.productName),
-                };
-            })
-            .filter(Boolean);
-
-        return [...variantEntries, ...productEntries];
-    }, [activeSession, allProducts]);
-
-    if (!activeSession || items.length === 0) return null;
+    if (!activeSession || previewItems.length === 0) return null;
 
     const scroll = (direction) => {
         const el = scrollRef.current;
@@ -288,8 +382,6 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
         return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     };
 
-    const isFullGrid = items.length >= 6;
-
     return (
         <section
             className="w-full mt-3.5 sm:mt-5 mb-1.5 relative overflow-hidden select-none"
@@ -302,92 +394,7 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
                     {/* Header Row */}
                     <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5">
                         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                            {/* Custom Compact Stopwatch + Flash Sale Ribbon SVG (Tanpa Petir) */}
-                            <svg
-                                viewBox="0 0 134 48"
-                                fill="none"
-                                className="h-8 sm:h-9 lg:h-10 w-auto shrink-0 select-none"
-                                role="img"
-                                aria-label="Flash Sale"
-                            >
-                                <path
-                                    d="M34 9H127L122 24H34V9Z"
-                                    fill="#7C3AED"
-                                    stroke="#1E293B"
-                                    strokeWidth="2.2"
-                                    strokeLinejoin="round"
-                                />
-                                <path
-                                    d="M34 24H120L115 39H34V24Z"
-                                    fill="#FFFFFF"
-                                    stroke="#1E293B"
-                                    strokeWidth="2.2"
-                                    strokeLinejoin="round"
-                                />
-                                <text
-                                    x="81"
-                                    y="20"
-                                    textAnchor="middle"
-                                    fill="#FFFFFF"
-                                    fontSize="11.5"
-                                    fontWeight="900"
-                                    fontStyle="italic"
-                                    fontFamily="Outfit, Inter, sans-serif"
-                                    letterSpacing="0.8"
-                                >
-                                    FLASH
-                                </text>
-                                <text
-                                    x="79"
-                                    y="35"
-                                    textAnchor="middle"
-                                    fill="#0F172A"
-                                    fontSize="11.5"
-                                    fontWeight="900"
-                                    fontStyle="italic"
-                                    fontFamily="Outfit, Inter, sans-serif"
-                                    letterSpacing="0.8"
-                                >
-                                    SALE
-                                </text>
-                                <rect
-                                    x="19.5"
-                                    y="2.5"
-                                    width="9"
-                                    height="4"
-                                    rx="1.2"
-                                    fill="#FBBF24"
-                                    stroke="#1E293B"
-                                    strokeWidth="2"
-                                />
-                                <path d="M24 6.5V9.5" stroke="#1E293B" strokeWidth="2.4" />
-                                <circle
-                                    cx="24"
-                                    cy="26"
-                                    r="16.5"
-                                    fill="#FFFFFF"
-                                    stroke="#1E293B"
-                                    strokeWidth="2.4"
-                                />
-                                <path
-                                    d="M35.5 14.5A16.5 16.5 0 0 1 12.5 37.5A15 15 0 0 0 35.5 14.5Z"
-                                    fill="#F1F5F9"
-                                />
-                                <path
-                                    d="M24 12.5V15M24 37V39.5M10.5 26H13M35 26H37.5M14.5 16.5L16.3 18.3M31.7 33.7L33.5 35.5M33.5 16.5L31.7 18.3M16.3 33.7L14.5 35.5"
-                                    stroke="#1E293B"
-                                    strokeWidth="1.8"
-                                    strokeLinecap="round"
-                                />
-                                <path
-                                    d="M17.5 23.5L24 26L32 23.5"
-                                    stroke="#1E293B"
-                                    strokeWidth="2.2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                                <circle cx="24" cy="26" r="2" fill="#7C3AED" />
-                            </svg>
+                            <FlashSaleLogo />
 
                             <div className="min-w-0">
                                 <span className={`inline-flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-white border shadow-2xs shrink-0 ${
@@ -402,29 +409,29 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
                             </div>
                         </div>
 
-                        {/* Countdown + Tablet Scroll Controls */}
-                        <div className="flex items-center gap-2 shrink-0">
-                            <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white border border-purple-200/80 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs">
+                        {/* Countdown + Scroll Controls + Lihat Semua */}
+                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                            <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white border border-purple-200/80 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs">
                                 <Clock className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                                 <span className="text-[10.5px] font-semibold text-slate-500 hidden md:inline">
                                     {isUpcoming ? 'Mulai dalam' : 'Berakhir dalam'}
                                 </span>
                                 <div className="flex items-center gap-1 font-mono text-[11px] sm:text-xs font-extrabold tabular-nums">
-                                    <span className="inline-flex items-center justify-center min-w-[24px] sm:min-w-[26px] h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
+                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
                                         {hours}
                                     </span>
                                     <span className="text-purple-300 font-bold">:</span>
-                                    <span className="inline-flex items-center justify-center min-w-[24px] sm:min-w-[26px] h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
+                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
                                         {minutes}
                                     </span>
                                     <span className="text-purple-300 font-bold">:</span>
-                                    <span className="inline-flex items-center justify-center min-w-[24px] sm:min-w-[26px] h-6 bg-purple-600 text-white rounded-lg px-1 shadow-2xs">
+                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-6 bg-purple-600 text-white rounded-lg px-1 shadow-2xs">
                                         {seconds}
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="hidden sm:flex xl:hidden items-center gap-1">
+                            <div className="hidden sm:flex items-center gap-1">
                                 <button
                                     type="button"
                                     onClick={() => scroll('left')}
@@ -442,6 +449,14 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
                                     <ChevronRight className="w-4 h-4" />
                                 </button>
                             </div>
+
+                            <Link
+                                to="/flash-sale"
+                                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10.5px] sm:text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
+                            >
+                                <span>Lihat Semua</span>
+                                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                            </Link>
                         </div>
                     </div>
 
@@ -474,14 +489,14 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
                         </div>
                     )}
 
-                    {/* Responsive Layout */}
+                    {/* Slider Horizontal (Max 6 Produk di Beranda) */}
                     <div
                         ref={scrollRef}
-                        className={`flex ${isFullGrid ? 'xl:grid xl:grid-cols-6' : ''} items-stretch gap-2 sm:gap-3 overflow-x-auto ${isFullGrid ? 'xl:overflow-visible' : ''} no-scrollbar snap-x snap-mandatory py-0.5`}
+                        className="flex items-stretch gap-2 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5"
                         style={{ WebkitOverflowScrolling: 'touch', scrollBehavior: 'smooth' }}
                     >
-                        {items.map((item) => (
-                            <FlashSaleCard key={item.id} item={item} isUpcoming={isUpcoming} isFullGrid={isFullGrid} />
+                        {previewItems.map((item) => (
+                            <FlashSaleCard key={item.id} item={item} isUpcoming={isUpcoming} isFullGrid={false} />
                         ))}
                     </div>
                 </div>

@@ -5,7 +5,7 @@ import {
     ArrowLeft, CheckCircle2, Copy, Star, ChevronRight,
     Shield, AlertTriangle, AlertCircle, Clock, RefreshCw,
     Loader2, Wifi, Info, Download, ShieldCheck, Sparkles, FileText,
-    ChevronDown, ChevronUp
+    ChevronDown, ChevronUp, Share2
 } from 'lucide-react';
 import api from '../api';
 import Swal from 'sweetalert2';
@@ -251,13 +251,6 @@ function VariantNoteCallout({ note, variant, className = '' }) {
                             </h4>
                         )}
                     </div>
-                </div>
-
-                <div className="relative overflow-hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-700 text-[10px] font-bold shrink-0 shadow-2xs">
-                    {/* Kilapan Silver Skeleton Sweep */}
-                    <span className="shimmer-silver-sweep" />
-                    <ShieldCheck size={11} className="text-emerald-600 relative z-10 shrink-0" />
-                    <span className="relative z-10 font-extrabold silver-shimmer-text">Bergaransi</span>
                 </div>
             </div>
 
@@ -1362,28 +1355,96 @@ const ProductPage = () => {
                     {/* ═══ KOLOM KIRI: INFO PRODUK & RINGKASAN (IKUT SCROLL BARENG) ═══ */}
                     <aside className="lg:col-span-5 space-y-3.5">
                         {/* Product Header Card */}
-                        <div className="bg-white border border-purple-100/90 rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_-8px_rgba(124,58,237,0.08)] flex items-center gap-3.5 sm:gap-4">
-                            <ProductIcon
-                                product={product}
-                                fallbackIcon={iconMap[product.icon] || Sparkles}
-                                className="!w-13 !h-13 sm:!w-16 sm:!h-16 !mb-0 !mt-0 !rounded-2xl shrink-0 shadow-xs"
-                            />
-                            <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                                    <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
-                                        {product.category}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
-                                        <ShieldCheck size={11} className="shrink-0" />
-                                        Bergaransi
-                                    </span>
+                        <div className="bg-white border border-purple-100/90 rounded-2xl p-4 sm:p-5 shadow-[0_4px_20px_-8px_rgba(124,58,237,0.08)] space-y-3">
+                            <div className="flex items-center gap-3.5 sm:gap-4">
+                                <ProductIcon
+                                    product={product}
+                                    fallbackIcon={iconMap[product.icon] || Sparkles}
+                                    className="!w-13 !h-13 sm:!w-16 sm:!h-16 !mb-0 !mt-0 !rounded-2xl shrink-0 shadow-xs"
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                        <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                            {product.category}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md shadow-2xs">
+                                            <ShieldCheck size={11} className="text-emerald-600 shrink-0" />
+                                            <span className="silver-shimmer-text">Bergaransi</span>
+                                        </span>
+                                    </div>
+                                    <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
+                                        {product.name}
+                                    </h1>
+                                    <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mt-0.5">
+                                        {product.subtitle || (
+                                            product.category?.toLowerCase().includes('aplikasi premium')
+                                                ? 'Proses otomatis 24 jam, aman dan bergaransi'
+                                                : 'Proses otomatis 24 jam, aman & langsung masuk'
+                                        )}
+                                    </p>
                                 </div>
-                                <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
-                                    {product.name}
-                                </h1>
-                                <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mt-0.5">
-                                    {product.subtitle || 'Proses otomatis 24 jam, aman & langsung masuk.'}
-                                </p>
+                            </div>
+
+                            {/* Bagikan & Salin Link Produk (Responsif di semua perangkat) */}
+                            <div className="pt-2.5 border-t border-slate-100/90 flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[10.5px] font-bold text-slate-400">
+                                    Bagikan produk ini:
+                                </span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const url = window.location.href;
+                                            navigator.clipboard?.writeText(url);
+                                            notifySuccess('Link produk berhasil disalin!');
+                                        }}
+                                        title="Salin Link Produk"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-purple-50 border border-slate-200/80 hover:border-purple-200 text-slate-700 hover:text-purple-700 text-[10.5px] font-bold transition-colors cursor-pointer active:scale-[0.97]"
+                                    >
+                                        <Copy size={11.5} className="shrink-0" />
+                                        <span>Salin Link</span>
+                                    </button>
+
+                                    <a
+                                        href={`https://wa.me/?text=${encodeURIComponent(`Cek ${product.name} di Noxarianet: ${typeof window !== 'undefined' ? window.location.href : ''}`)}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        title="Bagikan ke WhatsApp"
+                                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/80 text-emerald-700 text-[10.5px] font-bold transition-colors active:scale-[0.97]"
+                                    >
+                                        <svg className="w-3.5 h-3.5 fill-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.047-.344-1.781-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.406-.469.547-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+                                        </svg>
+                                        <span>WA</span>
+                                    </a>
+
+                                    <button
+                                        type="button"
+                                        onClick={async () => {
+                                            const url = window.location.href;
+                                            if (navigator.share) {
+                                                try {
+                                                    await navigator.share({
+                                                        title: `${product.name} — Noxarianet`,
+                                                        text: `Cek ${product.name} di Noxarianet!`,
+                                                        url,
+                                                    });
+                                                    return;
+                                                } catch {
+                                                    // user cancelled native share
+                                                    return;
+                                                }
+                                            }
+                                            navigator.clipboard?.writeText(url);
+                                            notifySuccess('Link produk disalin untuk dibagikan!');
+                                        }}
+                                        title="Bagikan ke aplikasi lain"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100/80 border border-purple-200/80 text-purple-700 text-[10.5px] font-bold transition-colors cursor-pointer active:scale-[0.97]"
+                                    >
+                                        <Share2 size={11.5} className="shrink-0" />
+                                        <span>Lainnya</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -1598,8 +1659,6 @@ const ProductPage = () => {
                         {step === 2 && (() => {
                             return (
                                 <div>
-                                    <VariantNoteCallout variant={selectedVariant} className="mb-5 lg:hidden" />
-
                                     <BuyerDataForm
                                         formData={formData}
                                         handleFormChange={handleFormChange}

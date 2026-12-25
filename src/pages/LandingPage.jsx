@@ -520,7 +520,7 @@ const LandingPage = () => {
                             </div>
                             <p className="text-[10px] font-extrabold text-slate-800 uppercase tracking-widest mb-1.5">Ekosistem Layanan Digital Otomatis</p>
                             <p className="text-xs text-slate-500 leading-relaxed">
-                                Noxarianet Store menyediakan layanan top up e-wallet, aplikasi premium, dan kebutuhan digital lainnya yang diproses secara otomatis, cepat, dan aman dalam satu platform.
+                                Noxarianet adalah platform layanan digital terpercaya untuk beli aplikasi premium murah seperti CapCut Pro, Netflix, Canva, dan ChatGPT, top up diamond game, serta isi saldo e-wallet (DANA, GoPay, OVO, ShopeePay) dalam satu tempat. Proses otomatis 24 jam, bayar praktis pakai QRIS atau Top Up Saldo Akun.
                             </p>
 
                             {/* Sosial Media Resmi */}
@@ -594,7 +594,7 @@ const LandingPage = () => {
                                 <li><Link to="/faq" className="hover:text-purple-600 transition">FAQ</Link></li>
                                 <li>
                                     <a 
-                                        href={getWaUrl(settings, 'Halo Admin Noxarianet Store, saya tertarik untuk membuat website. Boleh minta informasi lengkap mengenai paket, harga, dan estimasi waktu pembuatannya? Terima kasih.')}
+                                        href={getWaUrl(settings, 'Halo Admin Noxarianet, saya tertarik untuk membuat website. Boleh minta informasi lengkap mengenai paket, harga, dan estimasi waktu pembuatannya? Terima kasih.')}
                                         target="_blank" 
                                         rel="noreferrer" 
                                         className="hover:text-purple-600 transition font-medium text-purple-600 flex items-center gap-1"
@@ -621,7 +621,7 @@ const LandingPage = () => {
                         </div>
                     </div>
                     <div className="text-center text-[11px] text-slate-400 border-t border-slate-100 pt-6">
-                        © {new Date().getFullYear()} Noxarianet Store. Seluruh hak cipta dilindungi undang-undang.
+                        © {new Date().getFullYear()} Noxarianet. Seluruh hak cipta dilindungi undang-undang.
                     </div>
                 </div>
             </footer>
@@ -631,8 +631,8 @@ const LandingPage = () => {
 
 /** Five FAQs shown on the home page with accordion interaction. */
 const HOME_FAQS = [
-    { id: 1, q: 'Apa itu Noxarianet Store?', a: 'Noxarianet Store adalah platform layanan digital yang menyediakan transfer e-wallet, aplikasi premium, top up game, dan berbagai kebutuhan digital lainnya dengan proses cepat, aman, dan praktis.' },
-    { id: 2, q: 'Apakah DANA yang belum Premium bisa transfer?', a: 'Bisa. Kamu dapat transfer ke sesama DANA maupun ke berbagai e-wallet lainnya melalui layanan Noxarianet Store tanpa perlu upgrade ke DANA Premium.' },
+    { id: 1, q: 'Apa itu Noxarianet?', a: 'Noxarianet adalah platform layanan digital yang menyediakan transfer e-wallet, aplikasi premium, top up game, dan berbagai kebutuhan digital lainnya dengan proses cepat, aman, dan praktis.' },
+    { id: 2, q: 'Apakah DANA yang belum Premium bisa transfer?', a: 'Bisa. Kamu dapat transfer ke sesama DANA maupun ke berbagai e-wallet lainnya melalui layanan Noxarianet tanpa perlu upgrade ke DANA Premium.' },
     { id: 3, q: 'Bagaimana proses transaksinya?', a: 'Semua transaksi diproses secara otomatis melalui sistem sehingga lebih cepat, praktis, dan meminimalkan kesalahan.' },
     { id: 4, q: 'Pembayarannya bagaimana?', a: 'Pembayaran menggunakan QRIS Otomatis (Dynamic QRIS) sehingga lebih mudah, aman, dan praktis tanpa perlu konfirmasi manual.' },
     { id: 5, q: 'Berapa lama proses transaksi?', a: 'Sebagian besar transaksi diproses dalam hitungan detik hingga beberapa menit, tergantung jenis layanan dan kondisi sistem.' },
