@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink } from 'lucide-react';
+import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake } from 'lucide-react';
 import api from '../api';
+import { IS_CHRISTMAS } from '../utils/themeConfig';
 import HeroSection from '../components/home/HeroSection';
 import FlashSaleShowcase from '../components/home/FlashSaleShowcase';
 import FeaturedShowcase from '../components/home/FeaturedShowcase';
@@ -233,7 +234,18 @@ const LandingPage = () => {
     const counts = computeCounts(allProducts);
 
     return (
-        <div className="w-full font-sans text-gray-200 min-h-screen bg-grid-pattern">
+        <div className={`w-full font-sans text-gray-200 min-h-screen ${IS_CHRISTMAS ? 'bg-grid-pattern-christmas' : 'bg-grid-pattern'}`}>
+
+            {/* ═══ FESTIVE CHRISTMAS TOP STRIP ═══ */}
+            {IS_CHRISTMAS && (
+                <div className="w-full bg-gradient-to-r from-red-600 via-rose-600 to-emerald-600 text-white py-1.5 px-3 text-center">
+                    <p className="text-[11px] sm:text-xs font-bold tracking-wide inline-flex items-center justify-center gap-1.5">
+                        <Snowflake size={13} className="text-amber-200 shrink-0" />
+                        <span>Selamat Hari Natal &amp; Tahun Baru — Promo Spesial Akhir Tahun Noxarianet!</span>
+                        <Snowflake size={13} className="text-amber-200 shrink-0 hidden sm:inline" />
+                    </p>
+                </div>
+            )}
 
             {/* ═══ MARQUEE STATUS ═══ */}
             {settings.shop_status?.message && (
@@ -264,10 +276,34 @@ const LandingPage = () => {
             />
 
             {/* ═══ HEADER ═══ */}
-            <nav className="sticky top-0 z-50 bg-white/70 backdrop-blur-md border-b border-purple-100/50 shadow-sm shadow-purple-600/[0.01]">
+            <nav className="sticky top-0 z-50 bg-white/75 backdrop-blur-md border-b border-purple-100/50 shadow-sm shadow-purple-600/[0.01] relative">
+                {IS_CHRISTMAS && <ChristmasLights />}
                 <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-4 flex justify-between items-center gap-2 sm:gap-4">
                     <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0">
-                        <img src="/logo.png" alt="Noxarianet" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0" />
+                        <div className="relative shrink-0">
+                            {IS_CHRISTMAS && (
+                                <svg
+                                    viewBox="0 0 36 28"
+                                    fill="none"
+                                    className="pointer-events-none absolute -top-3.5 -left-2 w-9 h-7 sm:w-11 sm:h-8 -rotate-12 drop-shadow-sm z-10"
+                                    aria-hidden="true"
+                                >
+                                    {/* Topi Merah Santa */}
+                                    <path
+                                        d="M7 18C9 9 17 4 27 6C24 9 23 13 24 18H7Z"
+                                        fill="#DC2626"
+                                        stroke="#991B1B"
+                                        strokeWidth="1.2"
+                                        strokeLinejoin="round"
+                                    />
+                                    {/* Pom-pom Putih */}
+                                    <circle cx="28" cy="7" r="3.4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+                                    {/* List Bulu Putih Bawah */}
+                                    <rect x="4.5" y="16.5" width="21.5" height="5.2" rx="2.6" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+                                </svg>
+                            )}
+                            <img src="/logo.png" alt="Noxarianet" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0" />
+                        </div>
                         <span className="text-base sm:text-xl font-bold tracking-tight text-slate-900 truncate">
                             Noxaria<span className="text-purple-600">net</span>
                         </span>
@@ -294,7 +330,14 @@ const LandingPage = () => {
                             user ? (
                                 <UserMenu />
                             ) : (
-                                <Link to="/auth" className="text-xs sm:text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-colors shadow-md shadow-purple-500/20 shrink-0">
+                                <Link
+                                    to="/auth"
+                                    className={`text-xs sm:text-sm font-bold text-white px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-colors shadow-md shrink-0 ${
+                                        IS_CHRISTMAS
+                                            ? 'bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 shadow-red-500/20'
+                                            : 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/20'
+                                    }`}
+                                >
                                     Masuk
                                 </Link>
                             )
@@ -694,6 +737,81 @@ function renderAnnouncementText(text) {
         return <span key={idx}>{part}</span>;
     });
 }
+
+/**
+ * Lampu hias Natal ringan di tepi bawah navbar (dari logo hingga tombol Masuk).
+ */
+const BULB_COLORS = [
+    { bg: '#EF4444', glow: 'rgba(239,68,68,0.65)' },
+    { bg: '#F59E0B', glow: 'rgba(245,158,11,0.65)' },
+    { bg: '#10B981', glow: 'rgba(16,185,129,0.65)' },
+    { bg: '#38BDF8', glow: 'rgba(56,189,248,0.65)' },
+];
+
+const ChristmasLights = () => {
+    // 12 lengkungan garland (x dari 0..1200, tiap lengkungan selebar 100)
+    const scallops = Array.from({ length: 12 }, (_, i) => {
+        const x1 = i * 100 + 50;
+        const x2 = (i + 1) * 100;
+        return `Q ${x1} 16, ${x2} 2`;
+    }).join(' ');
+
+    // 25 bohlam mengikuti lengkungan kabel (titik puncak & lembah)
+    const bulbs = Array.from({ length: 25 }, (_, i) => {
+        const isDip = i % 2 === 1;
+        return {
+            i,
+            isDip,
+            color: BULB_COLORS[i % BULB_COLORS.length],
+        };
+    });
+
+    return (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 right-0 -bottom-5 z-40 w-full overflow-hidden"
+        >
+            <div className="relative w-full h-7">
+                {/* Kabel Melengkung-Lengkung Full Width */}
+                <svg
+                    viewBox="0 0 1200 20"
+                    preserveAspectRatio="none"
+                    className="w-full h-4 block"
+                >
+                    <path
+                        d={`M 0 2 ${scallops}`}
+                        fill="none"
+                        stroke="#334155"
+                        strokeWidth="1.6"
+                    />
+                </svg>
+
+                {/* Deretan Bohlam Mengikuti Lengkungan */}
+                <div className="absolute inset-x-0 top-0 flex items-start justify-between px-2 sm:px-4">
+                    {bulbs.map(({ i, isDip, color }) => (
+                        <div
+                            key={i}
+                            className={`flex flex-col items-center transition-transform ${
+                                i % 2 === 1 && i > 12 ? 'hidden md:flex' : i % 3 === 1 ? 'hidden sm:flex' : 'flex'
+                            }`}
+                            style={{ marginTop: isDip ? '8px' : '1px' }}
+                        >
+                            <span className="w-1.5 h-1 bg-slate-700 rounded-t-[1px]" />
+                            <span
+                                className="nox-bulb w-2 h-2.5 sm:w-2.5 sm:h-3 rounded-b-full rounded-t-sm"
+                                style={{
+                                    backgroundColor: color.bg,
+                                    boxShadow: `0 2px 8px ${color.glow}`,
+                                    animationDelay: `${(i % 4) * 0.45}s`,
+                                }}
+                            />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
 
 /**
  * InfoModal — Reusable info popup modal.
