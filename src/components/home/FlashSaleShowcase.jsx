@@ -452,9 +452,10 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
 
                             <Link
                                 to="/flash-sale"
-                                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10.5px] sm:text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
+                                className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10px] sm:text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
                             >
-                                <span>Lihat Semua</span>
+                                <span className="sm:hidden">Semua</span>
+                                <span className="hidden sm:inline">Lihat Semua</span>
                                 <ChevronRight className="w-3.5 h-3.5 shrink-0" />
                             </Link>
                         </div>
