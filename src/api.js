@@ -91,7 +91,8 @@ api.interceptors.response.use(
             || url.startsWith('/home')
             || url.startsWith('/settings')
             || url.startsWith('/testimonials')
-            || url.startsWith('/services');
+            || url.startsWith('/services')
+            || url.startsWith('/flash-sales');
         const isUserAuthRoute = url.includes('/auth') || url.includes('/balance')
             || isPublicCheckoutRoute
             || (url.includes('/tickets') && !url.includes('/admin'));
@@ -170,6 +171,24 @@ api.getAdminSettings = () => api.get('/admin/settings');
 // Config publik aplikasi Android (dipakai halaman /download). Jangan
 // diarahkan ke /error oleh interceptor global.
 api.getMobileConfig = () => api.get('/mobile/config', { skipGlobalErrorRedirect: true });
+
+// Flash Sale — publik (beranda & halaman produk)
+api.getActiveFlashSales = (config = {}) => api.get('/flash-sales/active', {
+    skipGlobalErrorRedirect: true,
+    ...config,
+});
+
+// Flash Sale — admin
+api.getAdminFlashSales = () => api.get('/admin/flash-sales');
+api.createAdminFlashSale = (data) => api.post('/admin/flash-sales/sessions', data);
+api.updateAdminFlashSale = (id, data) => api.patch(`/admin/flash-sales/sessions/${id}`, data);
+api.deleteAdminFlashSale = (id) => api.delete(`/admin/flash-sales/sessions/${id}`);
+api.addAdminFlashSaleItem = (sessionId, data) => api.post(`/admin/flash-sales/sessions/${sessionId}/items`, data);
+api.updateAdminFlashSaleItem = (itemId, data) => api.patch(`/admin/flash-sales/items/${itemId}`, data);
+api.deleteAdminFlashSaleItem = (itemId) => api.delete(`/admin/flash-sales/items/${itemId}`);
+api.addAdminFlashSaleProductPromo = (sessionId, data) => api.post(`/admin/flash-sales/sessions/${sessionId}/product-promos`, data);
+api.updateAdminFlashSaleProductPromo = (promoId, data) => api.patch(`/admin/flash-sales/product-promos/${promoId}`, data);
+api.deleteAdminFlashSaleProductPromo = (promoId) => api.delete(`/admin/flash-sales/product-promos/${promoId}`);
 api.triggerSync = (vendor, type = 'full', productType = 'prepaid') => api.post('/admin/products/sync', {
     vendor,
     type,

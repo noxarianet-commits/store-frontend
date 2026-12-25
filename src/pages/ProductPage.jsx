@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, Fragment } from 'react';
+import { useCallback, useEffect, useState, useRef, Fragment } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -25,6 +25,7 @@ import BuyerDataForm from '../components/product/BuyerDataForm';
 import { getTargetIdentifier, getSafeAccountName } from '../utils/accountValidationUtils';
 import { isMandatoryValidationForChannel } from '../utils/validationFlags';
 import PaymentStep from '../components/product/PaymentStep';
+import { getSessionStatus } from '../utils/flashSaleStorage';
 import ProductNote from '../components/ui/ProductNote';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -40,6 +41,136 @@ const ORDER_PROCESS_CONFIG = {
 
 function isVariantOutOfStock(variant) {
     return variant.stock === 0 || variant.stock === null || variant.stock === undefined;
+}
+
+function getVariantNormalPrice(variant) {
+    return Number(variant?.sell_price ?? variant?.price ?? 0);
+}
+
+function flattenLiveFlashItems(sessions) {
+    if (!Array.isArray(sessions)) return [];
+    const now = Date.now();
+    const items = [];
+    for (const session of sessions) {
+        if (getSessionStatus(session, now) !== 'live') continue;
+        for (const item of session.items || []) {
+            items.push({
+                ...item,
+                sessionTitle: session.title,
+                sessionStartAt: session.startAt,
+                sessionEndAt: session.endAt,
+            });
+        }
+    }
+    return items;
+}
+
+function getFlashItemForVariant(flashItems, variant) {
+    if (!variant || !Array.isArray(flashItems) || flashItems.length === 0) return null;
+    const variantIds = [variant.id, variant.vendor_variant_id, variant.db_id]
+        .filter((v) => v !== null && v !== undefined && String(v) !== '')
+        .map(String);
+    const found = flashItems.find((item) => {
+        const itemVariantIds = [item.variantId, item.variantDbId]
+            .filter((v) => v !== null && v !== undefined && String(v) !== '')
+            .map(String);
+        if (!itemVariantIds.some((id) => variantIds.includes(id))) return false;
+        if (item.productId && variant.product_id && String(item.productId) !== String(variant.product_id)) return false;
+        return true;
+    });
+    return found || null;
+}
+
+function toFlashSaleOverlay(item, variant) {
+    if (!item) return undefined;
+    const normalPrice = getVariantNormalPrice(variant);
+    const flashPrice = Number(item.flashPrice || 0);
+    const quota = Number(item.quota || 0);
+    const sold = Number(item.sold || 0);
+    const remaining = Math.max(0, quota - sold);
+    const isValidFlashPrice = flashPrice >= 1000 && flashPrice < normalPrice;
+    return {
+        itemId: item.id,
+        sessionId: item.sessionId,
+        title: item.sessionTitle || null,
+        endAt: item.sessionEndAt || null,
+        flashPrice,
+        originalPrice: Number(item.originalPrice || normalPrice),
+        quota,
+        sold,
+        remaining,
+        soldOut: remaining <= 0 || !isValidFlashPrice,
+    };
+}
+
+function flattenLiveProductPromos(sessions) {
+    if (!Array.isArray(sessions)) return [];
+    const now = Date.now();
+    const entries = [];
+    for (const session of sessions) {
+        if (getSessionStatus(session, now) !== 'live') continue;
+        for (const promo of session.productPromos || []) {
+            for (const variant of promo.variants || []) {
+                entries.push({
+                    ...variant,
+                    promoId: promo.id,
+                    productId: variant.productId || promo.productId,
+                    sessionId: session.id,
+                    sessionTitle: session.title,
+                    sessionStartAt: session.startAt,
+                    sessionEndAt: session.endAt,
+                    isProductPromo: true,
+                });
+            }
+        }
+    }
+    return entries;
+}
+
+function getProductPromoForVariant(productPromos, variant) {
+    if (!variant || !Array.isArray(productPromos) || productPromos.length === 0) return null;
+    const variantIds = [variant.id, variant.vendor_variant_id, variant.db_id]
+        .filter((v) => v !== null && v !== undefined && String(v) !== '')
+        .map(String);
+    const found = productPromos.find((entry) => {
+        const entryVariantIds = [entry.variantId, entry.variantDbId]
+            .filter((v) => v !== null && v !== undefined && String(v) !== '')
+            .map(String);
+        if (!entryVariantIds.some((id) => variantIds.includes(id))) return false;
+        if (entry.productId && variant.product_id && String(entry.productId) !== String(variant.product_id)) return false;
+        return true;
+    });
+    return found || null;
+}
+
+function toProductPromoOverlay(entry, variant) {
+    if (!entry) return undefined;
+    const normalPrice = getVariantNormalPrice(variant);
+    const flashPrice = Number(entry.flashPrice || 0);
+    const isValidFlashPrice = flashPrice >= 1000 && flashPrice < normalPrice;
+    return {
+        promoId: entry.promoId,
+        sessionId: entry.sessionId,
+        title: entry.sessionTitle || null,
+        endAt: entry.sessionEndAt || null,
+        flashPrice,
+        originalPrice: Number(entry.originalPrice || normalPrice),
+        isProductPromo: true,
+        quota: null,
+        sold: 0,
+        remaining: null,
+        soldOut: !isValidFlashPrice,
+    };
+}
+
+// Prioritas tampilan sama dengan checkout backend: Flash Sale per varian
+// yang masih valid dulu, baru Promo Semua Varian produk.
+function toVariantPromoOverlay(flashItems, productPromos, variant) {
+    const flashOverlay = toFlashSaleOverlay(getFlashItemForVariant(flashItems, variant), variant);
+    if (flashOverlay && !flashOverlay.soldOut) return flashOverlay;
+    const productOverlay = toProductPromoOverlay(getProductPromoForVariant(productPromos, variant), variant);
+    if (productOverlay && !productOverlay.soldOut) return productOverlay;
+    return flashOverlay || productOverlay;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -206,10 +337,40 @@ const ProductPage = () => {
     const [paymentResult, setPaymentResult] = useState(null);
     const [orderStatus, setOrderStatus] = useState(null);
     const [showAllVariants, setShowAllVariants] = useState(false);
+    const [flashItems, setFlashItems] = useState([]);
+    const [productPromos, setProductPromos] = useState([]);
     const completedAlertShown = useRef(false);
     const hasRestored = useRef(false);
     const isSubmittingRef = useRef(false);
     const checkoutBusyRef = useRef(false);
+
+    const refreshFlashSales = useCallback(async () => {
+        try {
+            const res = await api.getActiveFlashSales();
+            const sessions = Array.isArray(res.data?.data) ? res.data.data : [];
+            setFlashItems(flattenLiveFlashItems(sessions));
+            setProductPromos(flattenLiveProductPromos(sessions));
+        } catch {
+            // Halaman produk tetap bisa dibeli dengan harga normal bila
+            // endpoint Flash Sale sedang bermasalah.
+        }
+    }, []);
+
+    useEffect(() => {
+        const initialTimer = setTimeout(() => {
+            refreshFlashSales();
+        }, 0);
+        const timer = setInterval(refreshFlashSales, 60000);
+        const handleVisibility = () => {
+            if (document.visibilityState === 'visible') refreshFlashSales();
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
+        return () => {
+            clearTimeout(initialTimer);
+            clearInterval(timer);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [refreshFlashSales]);
 
     // ── SessionStorage persistence ─────────────────────────────────────
     const storageKey = `payment_${id}`;
@@ -805,7 +966,19 @@ const ProductPage = () => {
     };
 
     const isOpenDenom = selectedVariant?.provider_meta?.open_denom;
-    const computedPrice = Math.ceil(isOpenDenom ? (parseInt(providerQty) || 0) + (selectedVariant?.price || 0) : (selectedVariant?.price || 0));
+    const selectedNormalPrice = getVariantNormalPrice(selectedVariant);
+    const selectedPromoOverlay = !isOpenDenom
+        ? toVariantPromoOverlay(flashItems, productPromos, selectedVariant)
+        : undefined;
+    const hasActivePromo = Boolean(selectedPromoOverlay && !selectedPromoOverlay.soldOut);
+    const hasActiveFlash = Boolean(hasActivePromo && !selectedPromoOverlay.isProductPromo);
+    const hasActiveProductPromo = Boolean(hasActivePromo && selectedPromoOverlay.isProductPromo);
+    const computedPrice = Math.ceil(isOpenDenom
+        ? (parseInt(providerQty) || 0) + selectedNormalPrice
+        : hasActivePromo
+            ? selectedPromoOverlay.flashPrice
+            : selectedNormalPrice);
+    const stepOnePrice = isOpenDenom ? selectedNormalPrice : computedPrice;
 
     // ── Validasi data pembeli sebelum request dibuat ─────────────────────
     const validateCheckoutData = () => {
@@ -918,6 +1091,7 @@ const ProductPage = () => {
                 user_id: fieldData.customer_id || fieldData.user_id || fieldData[primaryTargetKey],
                 zone_id: zoneValue || undefined,
                 provider_qty: isOpenDenom ? parseInt(providerQty) : undefined,
+                flash_sale_item_id: hasActiveFlash ? selectedPromoOverlay.itemId : undefined,
                 payment_type: paymentMethod === 'balance' ? 'balance' : 'gateway'
             }, { timeout: 90000 });
 
@@ -942,9 +1116,14 @@ const ProductPage = () => {
             console.error(err);
             const isTimeout = err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT';
             const serverMessage = err.response?.data?.error || err.response?.data?.message;
+            const errorCode = String(err.response?.data?.code || '');
+            const isFlashConflict = err.response?.status === 409 || errorCode.startsWith('FLASH_SALE');
+            if (isFlashConflict) {
+                await refreshFlashSales();
+            }
             await Swal.fire({
                 icon: 'error',
-                title: isTimeout ? 'Server Tidak Merespons' : 'Gagal Membuat Pembayaran',
+                title: isTimeout ? 'Server Tidak Merespons' : isFlashConflict ? 'Flash Sale Berubah' : 'Gagal Membuat Pembayaran',
                 text: isTimeout
                     ? 'Permintaan pembayaran memakan waktu terlalu lama. Pesanan mungkin sudah dibuat — cek Riwayat Pesanan atau hubungi CS sebelum mencoba lagi.'
                     : (serverMessage || 'Tidak dapat memproses pembayaran. Periksa koneksi Anda lalu coba lagi.'),
@@ -1228,8 +1407,25 @@ const ProductPage = () => {
                                     </div>
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-slate-500">Harga</span>
-                                        <span className="font-black text-sm text-purple-700 font-mono">
-                                            {computedPrice > 0 ? formatRp(computedPrice) : 'Hubungi Admin'}
+                                        <span className="text-right">
+                                            {hasActivePromo && (
+                                                <span className="block text-[11px] text-slate-400 line-through font-mono">
+                                                    {formatRp(selectedNormalPrice)}
+                                                </span>
+                                            )}
+                                            <span className="font-black text-sm text-purple-700 font-mono">
+                                                {computedPrice > 0 ? formatRp(computedPrice) : 'Hubungi Admin'}
+                                            </span>
+                                            {hasActiveFlash && (
+                                                <span className="block text-[10px] font-bold text-purple-600">
+                                                    Flash Sale · sisa {selectedPromoOverlay.remaining}
+                                                </span>
+                                            )}
+                                            {hasActiveProductPromo && (
+                                                <span className="block text-[10px] font-bold text-purple-600">
+                                                    Promo semua varian
+                                                </span>
+                                            )}
                                         </span>
                                     </div>
                                 </div>
@@ -1345,11 +1541,14 @@ const ProductPage = () => {
                                     )}
                                 </div>
                                 <VariantSelector
-                                    variants={
+                                    variants={(
                                         (product?.servers?.find(s => s.vendor === vendor)?.variants) ||
                                         product?.variants ||
                                         []
-                                    }
+                                    ).map((v) => ({
+                                        ...v,
+                                        flashSale: toVariantPromoOverlay(flashItems, productPromos, v),
+                                    }))}
                                     selectedVariant={selectedVariant}
                                     setSelectedVariant={handleSelectVariant}
                                     showAllVariants={showAllVariants}
@@ -1390,7 +1589,7 @@ const ProductPage = () => {
                                             : 'bg-purple-600 hover:bg-purple-700 text-white'
                                             }`}
                                     >
-                                        {(product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0)) ? 'Stok Habis' : settings.shop_status?.isOpen === false ? 'Toko Tutup' : isServiceProduct ? <>Hubungi WhatsApp <ChevronRight size={16} /></> : <>Lanjutkan {(selectedVariant?.sell_price || selectedVariant?.price) > 0 ? `• ${formatRp(selectedVariant.sell_price || selectedVariant.price)}` : ''} <ChevronRight size={16} /></>}
+                                        {(product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0)) ? 'Stok Habis' : settings.shop_status?.isOpen === false ? 'Toko Tutup' : isServiceProduct ? <>Hubungi WhatsApp <ChevronRight size={16} /></> : <>Lanjutkan {stepOnePrice > 0 ? `• ${formatRp(stepOnePrice)}` : ''} <ChevronRight size={16} /></>}
                                     </button>
                                 </div>
                             </div>
@@ -1427,8 +1626,22 @@ const ProductPage = () => {
                                         <div className="bg-purple-50/50 border border-purple-100 rounded-xl p-4 mb-5 text-sm">
                                             <div className="flex justify-between text-slate-500 mb-1">
                                                 <span>{selectedVariant?.name}</span>
-                                                <span>{formatRp(computedPrice)}</span>
+                                                <span className={hasActivePromo ? 'line-through' : ''}>
+                                                    {formatRp(hasActivePromo ? selectedNormalPrice : computedPrice)}
+                                                </span>
                                             </div>
+                                            {hasActiveFlash && (
+                                                <div className="flex justify-between text-purple-700 mb-1">
+                                                    <span>Flash Sale · sisa {selectedPromoOverlay.remaining}</span>
+                                                    <span>{formatRp(computedPrice)}</span>
+                                                </div>
+                                            )}
+                                            {hasActiveProductPromo && (
+                                                <div className="flex justify-between text-purple-700 mb-1">
+                                                    <span>Promo semua varian</span>
+                                                    <span>{formatRp(computedPrice)}</span>
+                                                </div>
+                                            )}
                                             <div className="flex justify-between text-slate-800 font-bold border-t border-slate-100 pt-2 mt-2">
                                                 <span>Total</span>
                                                 <span className="text-purple-600">{formatRp(computedPrice)}{paymentMethod === 'gateway' && <span className="text-slate-400 font-normal text-xs"> + fee QRIS</span>}</span>

@@ -49,6 +49,11 @@ const VariantSelector = ({ variants, selectedVariant, setSelectedVariant, showAl
                     const outOfStock = isVariantOutOfStock(variant);
                     const isManual = variant.order_process?.toLowerCase() === 'manual';
                     const price = variant.sell_price || variant.price;
+                    const flash = variant.flashSale;
+                    const hasFlash = Boolean(flash && !flash.soldOut && flash.flashPrice > 0);
+                    const flashDiscount = hasFlash && price > flash.flashPrice
+                        ? Math.round(((price - flash.flashPrice) / price) * 100)
+                        : 0;
 
                     return (
                         <button
@@ -91,17 +96,46 @@ const VariantSelector = ({ variants, selectedVariant, setSelectedVariant, showAl
 
                             {/* Baris 2: Harga & Status Proses */}
                             <div className="mt-2.5 pt-2 border-t border-slate-100/90 flex flex-wrap items-center justify-between gap-1.5 w-full">
-                                <span className={`text-xs sm:text-sm font-extrabold font-mono tracking-tight tabular-nums ${
-                                    outOfStock
-                                        ? 'text-slate-400 line-through'
-                                        : isSelected
-                                            ? 'text-purple-700'
-                                            : 'text-slate-900'
-                                }`}>
-                                    {price > 0 ? formatRp(price) : 'Hubungi Admin'}
-                                </span>
+                                <div className="min-w-0">
+                                    {hasFlash ? (
+                                        <div className="flex flex-wrap items-baseline gap-1.5">
+                                            <span className={`text-xs sm:text-sm font-extrabold font-mono tracking-tight tabular-nums ${
+                                                outOfStock ? 'text-slate-400 line-through' : 'text-purple-700'
+                                            }`}>
+                                                {formatRp(flash.flashPrice)}
+                                            </span>
+                                            <span className="text-[10px] text-slate-400 line-through font-mono">
+                                                {formatRp(price)}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <span className={`text-xs sm:text-sm font-extrabold font-mono tracking-tight tabular-nums ${
+                                            outOfStock
+                                                ? 'text-slate-400 line-through'
+                                                : isSelected
+                                                    ? 'text-purple-700'
+                                                    : 'text-slate-900'
+                                        }`}>
+                                            {price > 0 ? formatRp(price) : 'Hubungi Admin'}
+                                        </span>
+                                    )}
+                                    {flash && (
+                                        <p className={`text-[9px] font-bold leading-tight mt-0.5 ${hasFlash ? 'text-purple-600' : 'text-slate-400'}`}>
+                                            {flash.isProductPromo
+                                                ? (hasFlash ? 'Promo semua varian' : 'Promo tidak berlaku')
+                                                : hasFlash
+                                                    ? `Flash Sale · sisa ${flash.remaining}`
+                                                    : 'Kuota Flash Sale habis'}
+                                        </p>
+                                    )}
+                                </div>
 
                                 <div className="flex items-center gap-1">
+                                    {hasFlash && flashDiscount > 0 && (
+                                        <span className="text-[9px] font-extrabold text-white bg-gradient-to-r from-purple-600 to-indigo-600 px-1.5 py-0.5 rounded-md leading-none">
+                                            -{flashDiscount}%
+                                        </span>
+                                    )}
                                     {outOfStock ? (
                                         <span className="text-[9px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md border border-rose-200/80 leading-none">
                                             Habis

@@ -4,10 +4,8 @@ import { Zap, ChevronLeft, ChevronRight, Flame, Clock } from 'lucide-react';
 import { ProductIcon } from './ProductCard';
 import { iconMap } from '../../utils/iconConfig';
 import { formatRp } from '../../utils/currencyUtils';
-import {
-    loadFlashSaleSessions,
-    getSessionStatus,
-} from '../../utils/flashSaleStorage';
+import api from '../../api';
+import { getSessionStatus } from '../../utils/flashSaleStorage';
 
 function useTargetCountdown(targetIso) {
     const [nowMs, setNowMs] = useState(() => Date.now());
@@ -28,8 +26,9 @@ function useTargetCountdown(targetIso) {
 }
 
 function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
+    const isProductPromo = item.entryType === 'product' || item.isProductPromo;
     const remaining = Math.max(0, item.quota - item.sold);
-    const isSoldOut = !isUpcoming && remaining === 0;
+    const isSoldOut = !isProductPromo && !isUpcoming && remaining === 0;
     const percentRemaining = item.quota > 0 ? Math.round((remaining / item.quota) * 100) : 0;
     const percentSold = item.quota > 0 ? Math.min(100, Math.round((item.sold / item.quota) * 100)) : 100;
     const isCritical = !isUpcoming && !isSoldOut && percentRemaining <= 25;
@@ -107,14 +106,22 @@ function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
                             {formatRp(item.flashPrice)}
                         </p>
                     </div>
-                    {!isSoldOut && (
+                    {!isSoldOut && Math.round((item.originalPrice - item.flashPrice) / 1000) > 0 && (
                         <span className="hidden sm:inline-block text-[8.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1 py-0.5 rounded shrink-0">
                             -{Math.round((item.originalPrice - item.flashPrice) / 1000)}rb
                         </span>
                     )}
                 </div>
 
-                {/* Quota Progress Bar */}
+                {/* Promo produk: tanpa kuota, jadi tidak ada progress bar */}
+                {isProductPromo ? (
+                    <div className="flex items-center justify-between text-[9px] font-semibold">
+                        <span className="text-purple-600 font-bold truncate">
+                            {isUpcoming ? 'Segera · Semua varian' : 'Promo semua varian · Tanpa kuota'}
+                        </span>
+                    </div>
+                ) : (
+                /* Quota Progress Bar */
                 <div className="space-y-0.5">
                     <div className="w-full h-1 rounded-full bg-slate-100 overflow-hidden">
                         <div
@@ -147,6 +154,7 @@ function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
                         )}
                     </div>
                 </div>
+                )}
             </div>
         </CardWrapper>
     );
@@ -158,53 +166,108 @@ function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
  */
 export default function FlashSaleShowcase({ allProducts = [] }) {
     const scrollRef = useRef(null);
-    const [sessions, setSessions] = useState(() => loadFlashSaleSessions());
+    const [sessions, setSessions] = useState([]);
     const [selectedSessionId, setSelectedSessionId] = useState(null);
+    const [clockMs, setClockMs] = useState(() => Date.now());
 
     useEffect(() => {
-        const refresh = () => setSessions(loadFlashSaleSessions());
-        window.addEventListener('flashsale:updated', refresh);
-        window.addEventListener('storage', refresh);
+        let active = true;
+
+        const fetchSessions = async () => {
+            try {
+                const res = await api.getActiveFlashSales();
+                const next = Array.isArray(res.data?.data) ? res.data.data : [];
+                if (active) setSessions(next);
+            } catch {
+                // Beranda tetap tampil tanpa Flash Sale bila endpoint gagal.
+            }
+        };
+
+        fetchSessions();
+        const pollTimer = setInterval(fetchSessions, 60000);
+        const clockTimer = setInterval(() => setClockMs(Date.now()), 30000);
+        const handleVisibility = () => {
+            if (document.visibilityState === 'visible') {
+                setClockMs(Date.now());
+                fetchSessions();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
+
         return () => {
-            window.removeEventListener('flashsale:updated', refresh);
-            window.removeEventListener('storage', refresh);
+            active = false;
+            clearInterval(pollTimer);
+            clearInterval(clockTimer);
+            document.removeEventListener('visibilitychange', handleVisibility);
         };
     }, []);
 
     // Hanya tampilkan sesi aktif yang sedang berlangsung (live) atau akan datang (upcoming)
     const visibleSessions = useMemo(() => {
-        const now = Date.now();
+        const now = clockMs;
         return sessions
             .filter((s) => {
                 const st = getSessionStatus(s, now);
-                return (st === 'live' || st === 'upcoming') && (s.items || []).length > 0;
+                const hasEntries = (s.items || []).length > 0 || (s.productPromos || []).length > 0;
+                return (st === 'live' || st === 'upcoming') && hasEntries;
             })
             .sort((a, b) => new Date(a.startAt) - new Date(b.startAt));
-    }, [sessions]);
+    }, [sessions, clockMs]);
 
     const activeSession = useMemo(() => {
         if (visibleSessions.length === 0) return null;
         return visibleSessions.find((s) => s.id === selectedSessionId) || visibleSessions[0];
     }, [visibleSessions, selectedSessionId]);
 
-    const activeStatus = activeSession ? getSessionStatus(activeSession) : 'ended';
+    const activeStatus = activeSession ? getSessionStatus(activeSession, clockMs) : 'ended';
     const isUpcoming = activeStatus === 'upcoming';
     const countdownTarget = isUpcoming ? activeSession?.startAt : activeSession?.endAt;
     const { hours, minutes, seconds } = useTargetCountdown(countdownTarget);
 
     const items = useMemo(() => {
         if (!activeSession) return [];
-        return (activeSession.items || []).map((item) => {
-            const matchedProduct = allProducts.find(
-                (p) =>
-                    (item.productId && String(p.id) === String(item.productId)) ||
-                    (p.name || '').toLowerCase().includes((item.productName || '').toLowerCase())
-            );
-            return {
-                ...item,
-                product: matchedProduct || null,
-            };
-        });
+        const matchProduct = (productId, productName) => allProducts.find(
+            (p) =>
+                (productId && String(p.id) === String(productId)) ||
+                (p.name || '').toLowerCase().includes((productName || '').toLowerCase())
+        ) || null;
+
+        const variantEntries = (activeSession.items || []).map((item) => ({
+            ...item,
+            entryType: 'variant',
+            product: matchProduct(item.productId, item.productName),
+        }));
+
+        // Promo produk tampil sebagai satu kartu produk: harga mulai dari
+        // varian termurah, tanpa kuota.
+        const productEntries = (activeSession.productPromos || [])
+            .map((promo) => {
+                const variants = promo.variants || [];
+                if (variants.length === 0) return null;
+                const cheapest = variants.reduce(
+                    (min, v) => (!min || v.flashPrice < min.flashPrice ? v : min),
+                    null
+                );
+                return {
+                    id: `promo-${promo.id}`,
+                    entryType: 'product',
+                    isProductPromo: true,
+                    productId: promo.productId,
+                    productName: promo.productName,
+                    category: promo.category,
+                    icon: promo.icon,
+                    image: promo.image,
+                    variantName: `Semua varian (${variants.length})`,
+                    originalPrice: cheapest.originalPrice,
+                    flashPrice: cheapest.flashPrice,
+                    quota: 0,
+                    sold: 0,
+                    product: matchProduct(promo.productId, promo.productName),
+                };
+            })
+            .filter(Boolean);
+
+        return [...variantEntries, ...productEntries];
     }, [activeSession, allProducts]);
 
     if (!activeSession || items.length === 0) return null;
