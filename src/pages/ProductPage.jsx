@@ -270,7 +270,7 @@ function VariantNoteCallout({ note, variant, className = '' }) {
                         onClick={() => setIsExpanded(!isExpanded)}
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-600 hover:text-purple-700 pt-1 transition-colors cursor-pointer focus:outline-none"
                     >
-                        <span>{isExpanded ? 'Lihat Lebih Sedikit' : `Selengkapnya (+${lines.length - 2} poin)`}</span>
+                        <span>{isExpanded ? 'Perkecil' : `Lihat Semua (${lines.length} poin)`}</span>
                         {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                     </button>
                 )}
@@ -1446,6 +1446,9 @@ const ProductPage = () => {
                                     </button>
                                 </div>
                             </div>
+
+                            {/* Ketentuan Paket di dalam Kartu Header Produk (Sebagian tampil, bisa Lihat Semua / Perkecil) */}
+                            <VariantNoteCallout variant={selectedVariant} className="mt-1" />
                         </div>
 
                         {/* Ringkasan Pilihan & Jaminan (Desktop Only agar mobile tetap ringkas) */}
@@ -1504,9 +1507,6 @@ const ProductPage = () => {
                                 </div>
                             </div>
                         </div>
-
-                        {/* Ketentuan Paket di Kolom Kiri (Desktop) agar tinggi seimbang & ikut scroll bareng */}
-                        <VariantNoteCallout variant={selectedVariant} className="hidden lg:block" />
 
                         {/* Toko Tutup Banner */}
                         {settings.shop_status?.isOpen === false && (
@@ -1615,7 +1615,6 @@ const ProductPage = () => {
                                     showAllVariants={showAllVariants}
                                     setShowAllVariants={setShowAllVariants}
                                 />
-                                <VariantNoteCallout variant={selectedVariant} className="mb-4 sm:mb-5 lg:hidden" />
                                 {/* Features */}
                                 {product.features && product.features.length > 0 && (
                                     <div className="border-t border-slate-100 pt-4 mb-5 mt-5">

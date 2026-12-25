@@ -25,7 +25,7 @@ export function useTargetCountdown(targetIso) {
     return { hours, minutes, seconds, nowMs };
 }
 
-export function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
+export function FlashSaleCard({ item, isUpcoming, isFullGrid, isDesktopGrid }) {
     const isProductPromo = item.entryType === 'product' || item.isProductPromo;
     const remaining = Math.max(0, item.quota - item.sold);
     const isSoldOut = !isProductPromo && !isUpcoming && remaining === 0;
@@ -57,7 +57,11 @@ export function FlashSaleCard({ item, isUpcoming, isFullGrid }) {
         <CardWrapper
             {...wrapperProps}
             className={`group relative ${
-                isFullGrid ? 'w-full' : 'w-[136px] sm:w-[156px] shrink-0 snap-start'
+                isFullGrid
+                    ? 'w-full'
+                    : isDesktopGrid
+                        ? 'w-[136px] sm:w-[156px] lg:w-full shrink-0 snap-start'
+                        : 'w-[136px] sm:w-[156px] shrink-0 snap-start'
             } rounded-xl sm:rounded-2xl bg-white border transition-all duration-200 p-2 sm:p-2.5 flex flex-col justify-between select-none ${
                 isSoldOut
                     ? 'border-slate-200/80 opacity-65 cursor-not-allowed'
@@ -382,6 +386,8 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
         return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     };
 
+    const isDesktopGrid = previewItems.length >= 6;
+
     return (
         <section
             className="w-full mt-3.5 sm:mt-5 mb-1.5 relative overflow-hidden select-none"
@@ -389,18 +395,18 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
         >
             {/* ═══ FULL-WIDTH EDGE-TO-EDGE STRIP (COMPACT) ═══ */}
             <div className="relative w-full py-2.5 sm:py-3.5 bg-gradient-to-r from-purple-50/95 via-violet-50/80 to-indigo-50/90 border-y border-purple-200/70 shadow-[0_6px_24px_-8px_rgba(124,58,237,0.08)]">
-                {/* ═══ INNER CONTAINER (CENTERED WIDE 1400PX) ═══ */}
-                <div className="max-w-[1400px] mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
-                    {/* Header Row */}
-                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5">
+                {/* ═══ INNER CONTAINER (CENTERED SEJAJAR KATALOG) ═══ */}
+                <div className="max-w-6xl mx-auto px-3.5 sm:px-6 relative z-10">
+                    {/* Header Row (Responsif & Anti-Bentrok di Mobile) */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-2.5">
                         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                            <FlashSaleLogo />
+                            <FlashSaleLogo className="h-7 sm:h-9 lg:h-10 w-auto shrink-0 select-none" />
 
                             <div className="min-w-0">
-                                <span className={`inline-flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-white border shadow-2xs shrink-0 ${
+                                <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border shadow-2xs shrink-0 ${
                                     isUpcoming ? 'text-indigo-700 border-indigo-200' : 'text-purple-700 border-purple-200'
                                 }`}>
-                                    <span className={`w-1.5 h-1.5 rounded-full ${isUpcoming ? 'bg-indigo-500' : 'bg-purple-600 animate-pulse'}`} />
+                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isUpcoming ? 'bg-indigo-500' : 'bg-purple-600 animate-pulse'}`} />
                                     {isUpcoming ? 'Akan Datang' : 'Live'}
                                 </span>
                                 <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block mt-0.5 truncate">
@@ -410,54 +416,55 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
                         </div>
 
                         {/* Countdown + Scroll Controls + Lihat Semua */}
-                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                            <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white border border-purple-200/80 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs">
+                        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+                            <div className="inline-flex items-center gap-1 sm:gap-2 bg-white border border-purple-200/80 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs">
                                 <Clock className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                                <span className="text-[10.5px] font-semibold text-slate-500 hidden md:inline">
+                                <span className="text-[10.5px] font-semibold text-slate-500 hidden md:inline whitespace-nowrap">
                                     {isUpcoming ? 'Mulai dalam' : 'Berakhir dalam'}
                                 </span>
-                                <div className="flex items-center gap-1 font-mono text-[11px] sm:text-xs font-extrabold tabular-nums">
-                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
+                                <div className="flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-xs font-extrabold tabular-nums">
+                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-5.5 sm:h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
                                         {hours}
                                     </span>
                                     <span className="text-purple-300 font-bold">:</span>
-                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
+                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-5.5 sm:h-6 bg-purple-50 text-purple-700 border border-purple-200/60 rounded-lg px-1">
                                         {minutes}
                                     </span>
                                     <span className="text-purple-300 font-bold">:</span>
-                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-6 bg-purple-600 text-white rounded-lg px-1 shadow-2xs">
+                                    <span className="inline-flex items-center justify-center min-w-[22px] sm:min-w-[26px] h-5.5 sm:h-6 bg-purple-600 text-white rounded-lg px-1 shadow-2xs">
                                         {seconds}
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="hidden sm:flex items-center gap-1">
-                                <button
-                                    type="button"
-                                    onClick={() => scroll('left')}
-                                    aria-label="Geser Flash Sale ke kiri"
-                                    className="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:border-purple-300 text-slate-600 hover:text-purple-600 flex items-center justify-center transition-colors shadow-2xs cursor-pointer active:scale-95"
-                                >
-                                    <ChevronLeft className="w-4 h-4" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => scroll('right')}
-                                    aria-label="Geser Flash Sale ke kanan"
-                                    className="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:border-purple-300 text-slate-600 hover:text-purple-600 flex items-center justify-center transition-colors shadow-2xs cursor-pointer active:scale-95"
-                                >
-                                    <ChevronRight className="w-4 h-4" />
-                                </button>
-                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <div className={`hidden sm:flex ${isDesktopGrid ? 'lg:hidden' : ''} items-center gap-1`}>
+                                    <button
+                                        type="button"
+                                        onClick={() => scroll('left')}
+                                        aria-label="Geser Flash Sale ke kiri"
+                                        className="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:border-purple-300 text-slate-600 hover:text-purple-600 flex items-center justify-center transition-colors shadow-2xs cursor-pointer active:scale-95"
+                                    >
+                                        <ChevronLeft className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => scroll('right')}
+                                        aria-label="Geser Flash Sale ke kanan"
+                                        className="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:border-purple-300 text-slate-600 hover:text-purple-600 flex items-center justify-center transition-colors shadow-2xs cursor-pointer active:scale-95"
+                                    >
+                                        <ChevronRight className="w-4 h-4" />
+                                    </button>
+                                </div>
 
-                            <Link
-                                to="/flash-sale"
-                                className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10px] sm:text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
-                            >
-                                <span className="sm:hidden">Semua</span>
-                                <span className="hidden sm:inline">Lihat Semua</span>
-                                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                            </Link>
+                                <Link
+                                    to="/flash-sale"
+                                    className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10.5px] sm:text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
+                                >
+                                    <span>Lihat Semua</span>
+                                    <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                                </Link>
+                            </div>
                         </div>
                     </div>
 
@@ -490,14 +497,24 @@ export default function FlashSaleShowcase({ allProducts = [] }) {
                         </div>
                     )}
 
-                    {/* Slider Horizontal (Max 6 Produk di Beranda) */}
+                    {/* Slider Horizontal di Mobile/Tablet, Centered 6-Column Grid di Desktop */}
                     <div
                         ref={scrollRef}
-                        className="flex items-stretch gap-2 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5"
+                        className={`flex items-stretch gap-2 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 ${
+                            isDesktopGrid
+                                ? 'lg:grid lg:grid-cols-6 lg:overflow-visible'
+                                : 'lg:justify-center'
+                        }`}
                         style={{ WebkitOverflowScrolling: 'touch', scrollBehavior: 'smooth' }}
                     >
                         {previewItems.map((item) => (
-                            <FlashSaleCard key={item.id} item={item} isUpcoming={isUpcoming} isFullGrid={false} />
+                            <FlashSaleCard
+                                key={item.id}
+                                item={item}
+                                isUpcoming={isUpcoming}
+                                isFullGrid={false}
+                                isDesktopGrid={isDesktopGrid}
+                            />
                         ))}
                     </div>
                 </div>
