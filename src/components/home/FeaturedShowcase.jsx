@@ -44,17 +44,24 @@ function FeaturedProductItem({ product }) {
             title={product.name}
         >
             {/* Main Icon Box — Slimmer, sleek rounded square */}
-            <div className="relative w-full aspect-square rounded-xl sm:rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 group-hover:-translate-y-0.5 transition-all duration-150 border border-white/25 bg-white/10 flex items-center justify-center select-none backdrop-blur-sm">
+            <div
+                onContextMenu={(e) => e.preventDefault()}
+                className="relative w-full aspect-square rounded-xl sm:rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 group-hover:-translate-y-0.5 transition-all duration-150 border border-white/25 bg-white/10 flex items-center justify-center select-none backdrop-blur-sm"
+            >
                 {isUrl && !imageError ? (
-                    <img
-                        src={imageUrl}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover rounded-xl sm:rounded-2xl pointer-events-none"
-                        referrerPolicy="no-referrer"
-                        onError={() => setImageError(true)}
-                    />
+                    <>
+                        <img
+                            src={imageUrl}
+                            alt={product.name}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            className="w-full h-full object-cover rounded-xl sm:rounded-2xl pointer-events-none select-none"
+                            referrerPolicy="no-referrer"
+                            onError={() => setImageError(true)}
+                        />
+                        <div className="absolute inset-0 z-[1]" aria-hidden="true" />
+                    </>
                 ) : brandVisual ? (
                     <BrandVisualIcon product={product} />
                 ) : (

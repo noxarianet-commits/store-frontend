@@ -18,14 +18,19 @@ const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) =>
 
     if (isUrl && !imageError) {
         return (
-            <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden transition-all duration-300 mb-3 sm:mb-4 mt-1 group-hover:scale-105 border border-slate-100 bg-slate-50 flex items-center justify-center flex-shrink-0 ${className}`}>
+            <div
+                onContextMenu={(e) => e.preventDefault()}
+                className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden transition-all duration-300 mb-3 sm:mb-4 mt-1 group-hover:scale-105 border border-slate-100 bg-slate-50 flex items-center justify-center flex-shrink-0 select-none ${className}`}
+            >
                 <img
                     src={imageUrl}
                     alt={product.name}
-                    className="w-full h-full object-cover rounded-2xl"
+                    draggable={false}
+                    className="w-full h-full object-cover rounded-2xl pointer-events-none select-none"
                     referrerPolicy="no-referrer"
                     onError={() => setImageError(true)}
                 />
+                <div className="absolute inset-0 z-[1]" aria-hidden="true" />
             </div>
         );
     }
@@ -83,17 +88,24 @@ const ProductCard = ({ product, showPrice = false }) => {
             className={`group relative bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-purple-300 transition-all duration-200 flex flex-col shadow-[0_2px_10px_rgba(124,58,237,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(124,58,237,0.14)] hover:-translate-y-1 active:scale-[0.98] ${isSoldOut ? 'opacity-80' : ''}`}
         >
             {/* Area Gambar / Ikon Full-Bleed */}
-            <div className="relative w-full aspect-square overflow-hidden bg-slate-50 flex items-center justify-center">
+            <div
+                onContextMenu={(e) => e.preventDefault()}
+                className="relative w-full aspect-square overflow-hidden bg-slate-50 flex items-center justify-center select-none"
+            >
                 {isUrl && !imageError ? (
-                    <img
-                        src={imageUrl}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        referrerPolicy="no-referrer"
-                        onError={() => setImageError(true)}
-                    />
+                    <>
+                        <img
+                            src={imageUrl}
+                            alt={product.name}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none select-none"
+                            referrerPolicy="no-referrer"
+                            onError={() => setImageError(true)}
+                        />
+                        <div className="absolute inset-0 z-[1]" aria-hidden="true" />
+                    </>
                 ) : brandVisual ? (
                     <div className="w-full h-full group-hover:scale-105 transition-transform duration-300">
                         <BrandVisualIcon product={product} />
