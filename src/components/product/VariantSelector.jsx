@@ -148,7 +148,7 @@ const VariantSelector = ({ variants, selectedVariant, setSelectedVariant, showAl
                                     ) : (
                                         <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200/80 leading-none">
                                             <Zap size={8.5} className="fill-emerald-500 text-emerald-600" />
-                                            Instan
+                                            Satset!
                                         </span>
                                     )}
 

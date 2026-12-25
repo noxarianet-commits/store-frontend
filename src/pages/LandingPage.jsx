@@ -234,7 +234,7 @@ const LandingPage = () => {
     const counts = computeCounts(allProducts);
 
     return (
-        <div className={`w-full font-sans text-gray-200 min-h-screen ${IS_CHRISTMAS ? 'bg-grid-pattern-christmas' : 'bg-grid-pattern'}`}>
+        <div className={`w-full font-sans text-gray-200 min-h-screen ${IS_CHRISTMAS ? 'bg-transparent' : 'bg-grid-pattern'}`}>
 
             {/* ═══ FESTIVE CHRISTMAS TOP STRIP ═══ */}
             {IS_CHRISTMAS && (
@@ -285,7 +285,7 @@ const LandingPage = () => {
                                 <svg
                                     viewBox="0 0 36 28"
                                     fill="none"
-                                    className="pointer-events-none absolute -top-3.5 -left-2 w-9 h-7 sm:w-11 sm:h-8 -rotate-12 drop-shadow-sm z-10"
+                                    className="pointer-events-none absolute left-[56%] -translate-x-1/2 -top-3 sm:-top-3.5 w-9 h-7 sm:w-11 sm:h-8 -rotate-12 drop-shadow-sm z-10"
                                     aria-hidden="true"
                                 >
                                     {/* Topi Merah Santa */}

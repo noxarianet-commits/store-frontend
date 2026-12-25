@@ -33,13 +33,15 @@ const AnimatedBackground = () => {
         className="fixed inset-0 w-full h-full pointer-events-none overflow-hidden z-[-10] bg-[#EFF6FF]"
         style={{
           backgroundImage: `
+            linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
             radial-gradient(rgba(59, 130, 246, 0.06) 1.2px, transparent 1.2px),
             radial-gradient(circle at 12% 12%, rgba(254, 226, 226, 0.45) 0%, transparent 42%),
             radial-gradient(circle at 88% 85%, rgba(209, 250, 229, 0.45) 0%, transparent 46%),
             radial-gradient(circle at 55% 30%, rgba(186, 230, 253, 0.45) 0%, transparent 45%),
             linear-gradient(180deg, #E0F2FE 0%, #EFF6FF 48%, #F8FAFC 100%)
           `,
-          backgroundSize: '24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
+          backgroundSize: '45px 45px, 45px 45px, 24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
         }}
       >
         {SNOWFLAKES.map((flake, idx) => (

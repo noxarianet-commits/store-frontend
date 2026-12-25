@@ -33,8 +33,8 @@ import { useAuth } from '../contexts/AuthContext';
 // HELPER — Order Process Label & Color
 // ══════════════════════════════════════════════════════════════════════════
 const ORDER_PROCESS_CONFIG = {
-    auto: { label: 'Instan', color: 'text-green-600', bg: 'bg-green-50 border-green-100' },
-    h2h: { label: 'Instan', color: 'text-green-600', bg: 'bg-green-50 border-green-100' },
+    auto: { label: 'Satset!', color: 'text-green-600', bg: 'bg-green-50 border-green-100' },
+    h2h: { label: 'Satset!', color: 'text-green-600', bg: 'bg-green-50 border-green-100' },
     manual: { label: 'Manual', color: 'text-yellow-600', bg: 'bg-yellow-50 border-yellow-100' },
     smm: { label: 'SMM', color: 'text-blue-600', bg: 'bg-blue-50 border-blue-100' },
 };
