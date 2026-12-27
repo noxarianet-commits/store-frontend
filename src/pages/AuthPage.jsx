@@ -147,7 +147,7 @@ export default function AuthPage() {
                     {IS_NEW_YEAR && (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-amber-200/80 text-[11px] font-extrabold text-purple-700 shadow-2xs mb-4">
                             <Sparkles size={12} className="text-amber-500" />
-                            <span>Selamat Tahun Baru</span>
+                            <span>Selamat Tahun Baru 2027</span>
                         </span>
                     )}
                     <AnimatePresence mode="wait">

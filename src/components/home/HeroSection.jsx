@@ -97,7 +97,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                     )}
                 </span>
                 <span className={`text-[11px] sm:text-xs font-bold tracking-tight ${isShopOpen ? 'text-slate-800' : 'text-rose-600 pr-2'}`}>
-                    {isShopOpen ? 'Siap Melayani' : 'Toko Sedang Tutup'}
+                    {isShopOpen ? 'Online 24/7' : 'Toko Sedang Tutup'}
                 </span>
                 {isShopOpen && (
                     <>
@@ -118,7 +118,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                                 <Zap size={10} className="fill-amber-300 text-amber-300 relative z-10 shrink-0" />
                             )}
                             <span className="relative z-10">
-                                {IS_CHRISTMAS ? 'Edisi Natal 24/7' : IS_NEW_YEAR ? 'Selamat Tahun Baru' : 'Order Kilat 24/7'}
+                                {IS_CHRISTMAS ? 'Edisi Natal 24/7' : IS_NEW_YEAR ? 'Selamat Tahun Baru 2027' : 'Order Kilat 24/7'}
                             </span>
                         </span>
                     </>

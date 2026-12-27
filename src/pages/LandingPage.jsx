@@ -268,12 +268,26 @@ const LandingPage = () => {
 
             {/* ═══ FESTIVE NEW YEAR TOP STRIP ═══ */}
             {IS_NEW_YEAR && (
-                <div className="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-amber-500 text-white py-1.5 px-3 text-center">
-                    <p className="text-[11px] sm:text-xs font-bold tracking-wide inline-flex items-center justify-center gap-1.5">
-                        <Sparkles size={13} className="text-amber-200 shrink-0" />
-                        <span>Selamat Tahun Baru — Semoga tahun ini membawa lebih banyak rezeki dan kabar baik.</span>
-                        <Sparkles size={13} className="text-amber-200 shrink-0 hidden sm:inline" />
-                    </p>
+                <div className="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-amber-500 text-white py-1.5 px-3">
+                    <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 sm:gap-2.5 text-center">
+                        {/* Ikon Kiri: Mercon / Party Popper Statis */}
+                        <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 shrink-0" aria-hidden="true">
+                            <path d="M4 20L9.5 8.5L15.5 14.5L4 20Z" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
+                            <path d="M13 6L14.5 3.5M17.5 10.5L20 9M16.5 6.5L19.5 4.5" stroke="#FEF08A" strokeWidth="1.7" strokeLinecap="round" />
+                            <circle cx="19" cy="13" r="1.2" fill="#FFFFFF" />
+                            <circle cx="11" cy="4.5" r="1.1" fill="#FDE047" />
+                        </svg>
+
+                        <p className="text-[11px] sm:text-xs font-bold tracking-wide leading-snug text-center">
+                            Selamat Tahun Baru 2027 — Semoga tahun ini membawa lebih banyak rezeki dan kabar baik.
+                        </p>
+
+                        {/* Ikon Kanan: Letusan Kembang Api Statis (Berbeda dari Kiri) */}
+                        <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 shrink-0" aria-hidden="true">
+                            <path d="M12 2.5V6.5M12 17.5V21.5M2.5 12H6.5M17.5 12H21.5M5.3 5.3L8.1 8.1M15.9 15.9L18.7 18.7M18.7 5.3L15.9 8.1M8.1 15.9L5.3 18.7" stroke="#FEF08A" strokeWidth="1.7" strokeLinecap="round" />
+                            <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" />
+                        </svg>
+                    </div>
                 </div>
             )}
 
