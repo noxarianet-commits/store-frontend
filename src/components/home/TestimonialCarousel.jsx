@@ -106,13 +106,30 @@ const TestimonialCarousel = ({ testimonials = [] }) => {
         if (!testimonials || testimonials.length === 0) {
             return DEFAULT_TESTIMONIALS;
         }
-        if (testimonials.length < 6) {
-            const existingTexts = new Set(testimonials.map(t => (t.text || '').toLowerCase().trim()));
+        const sorted = [...testimonials].sort((a, b) => {
+            const tA = a?.created_at || a?.createdAt ? new Date(a.created_at || a.createdAt).getTime() : 0;
+            const tB = b?.created_at || b?.createdAt ? new Date(b.created_at || b.createdAt).getTime() : 0;
+            if (!Number.isNaN(tA) && !Number.isNaN(tB) && tA !== tB) return tB - tA;
+            const idA = Number(a?.id);
+            const idB = Number(b?.id);
+            if (!Number.isNaN(idA) && !Number.isNaN(idB) && idA !== idB) return idB - idA;
+            return 0;
+        });
+        if (sorted.length < 6) {
+            const existingTexts = new Set(sorted.map(t => (t.text || '').toLowerCase().trim()));
             const filteredDefaults = DEFAULT_TESTIMONIALS.filter(d => !existingTexts.has(d.text.toLowerCase().trim()));
-            return [...testimonials, ...filteredDefaults].slice(0, 10);
+            return [...sorted, ...filteredDefaults].slice(0, 10);
         }
-        return testimonials;
+        return sorted;
     }, [testimonials]);
+
+    // Saat ada testimoni baru masuk di posisi #1, geser slider ke awal agar langsung terlihat
+    const newestKey = list[0]?.id || list[0]?.text || '';
+    useEffect(() => {
+        if (scrollRef.current && newestKey) {
+            scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        }
+    }, [newestKey]);
 
     const scroll = useCallback((direction) => {
         const el = scrollRef.current;

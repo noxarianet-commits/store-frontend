@@ -88,7 +88,7 @@ const CategoryTabs = ({ activeTab, onTabChange }) => {
                 <div
                     ref={scrollRef}
                     onScroll={updateScrollState}
-                    className="flex sm:grid sm:grid-cols-4 items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth"
+                    className="flex sm:grid sm:grid-cols-5 items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth"
                 >
                     {CATEGORY_TABS.map((tab, idx) => {
                         const isActive = activeTab === tab.id;
@@ -101,7 +101,7 @@ const CategoryTabs = ({ activeTab, onTabChange }) => {
                                 key={tab.id}
                                 type="button"
                                 onClick={() => onTabChange(tab.id)}
-                                className={`relative whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-2.5 rounded-xl text-xs font-bold transition-colors duration-150 flex-shrink-0 sm:flex-shrink flex items-center justify-center cursor-pointer group active:scale-[0.98] ${
+                                className={`relative whitespace-nowrap px-3.5 py-2 sm:px-2 sm:py-2.5 rounded-xl text-xs font-bold transition-colors duration-150 flex-shrink-0 sm:flex-shrink flex items-center justify-center cursor-pointer group active:scale-[0.98] ${
                                     isActive
                                         ? 'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-[0_3px_12px_-2px_rgba(124,58,237,0.35)]'
                                         : 'text-slate-600 hover:text-purple-700 hover:bg-purple-50/70'

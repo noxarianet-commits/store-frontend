@@ -118,6 +118,7 @@ const LandingPage = () => {
     };
 
     // Helper to merge live Supabase testimonials, localStorage submissions, and homeData testimonials
+    // Selalu diurutkan dari yang paling baru (created_at / id terbesar) di posisi paling depan
     const mergeTestimonialLists = (freshList = [], homeList = []) => {
         let localList = [];
         try {
@@ -136,12 +137,31 @@ const LandingPage = () => {
                 unique.push(item);
             }
         }
-        return unique;
+
+        const getTime = (item) => {
+            const raw = item?.created_at || item?.createdAt || item?.updated_at;
+            if (raw) {
+                const ms = new Date(raw).getTime();
+                if (!Number.isNaN(ms)) return ms;
+            }
+            return 0;
+        };
+
+        return unique.sort((a, b) => {
+            const timeDiff = getTime(b) - getTime(a);
+            if (timeDiff !== 0) return timeDiff;
+            const idA = Number(a?.id);
+            const idB = Number(b?.id);
+            if (!Number.isNaN(idA) && !Number.isNaN(idB) && idA !== idB) {
+                return idB - idA;
+            }
+            return 0;
+        });
     };
 
     const fetchLiveTestimonials = async () => {
         try {
-            const res = await api.getTestimonials();
+            const res = await api.get('/testimonials', { params: { _t: Date.now() } });
             if (Array.isArray(res.data) && res.data.length > 0) {
                 setTestimonials(prev => mergeTestimonialLists(res.data, prev));
             }
@@ -195,17 +215,23 @@ const LandingPage = () => {
         };
         window.addEventListener('testimonial:submitted', handleNewTestimonial);
 
-        // Auto refresh testimonials when page regains focus
+        // Auto refresh testimonials when page regains focus + polling 30 detik agar real-time
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') {
                 fetchLiveTestimonials();
             }
         };
         document.addEventListener('visibilitychange', handleVisibilityChange);
+        const liveTestiTimer = setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                fetchLiveTestimonials();
+            }
+        }, 30000);
 
         return () => {
             window.removeEventListener('testimonial:submitted', handleNewTestimonial);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
+            clearInterval(liveTestiTimer);
         };
     }, []);
 
