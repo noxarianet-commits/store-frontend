@@ -4,8 +4,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import LoginForm from '../components/auth/LoginForm';
 import RegisterForm from '../components/auth/RegisterForm';
-import { ArrowLeft, LogIn, UserPlus } from 'lucide-react';
+import { ArrowLeft, LogIn, UserPlus, Sparkles } from 'lucide-react';
 import AnimatedBackground from '../components/AnimatedBackground';
+import { IS_NEW_YEAR } from '../utils/themeConfig';
 
 function LoginIllustration() {
     return (
@@ -135,10 +136,20 @@ export default function AuthPage() {
     }
 
     return (
-        <div className="min-h-screen w-full bg-white lg:grid lg:grid-cols-2 relative overflow-x-hidden select-none">
+        <div className="min-h-screen w-full bg-transparent lg:bg-white lg:grid lg:grid-cols-2 relative overflow-x-hidden select-none">
             {/* LEFT PANEL — Balanced 50% Visual Showcase (Desktop Only) */}
-            <aside className="hidden lg:flex bg-[#F3F2FA] border-r border-slate-200/70 px-10 py-8 flex-col items-center justify-center min-h-screen">
-                <div className="text-center max-w-xs mx-auto">
+            <aside className={`hidden lg:flex border-r border-purple-100/80 px-10 py-8 flex-col items-center justify-center min-h-screen relative overflow-hidden ${
+                IS_NEW_YEAR
+                    ? 'bg-gradient-to-br from-[#F4F1FF] via-[#F9F7FF] to-[#FFFBEB]'
+                    : 'bg-gradient-to-br from-[#F3F1FC] to-[#FAF9FF]'
+            }`}>
+                <div className="text-center max-w-xs mx-auto relative z-10">
+                    {IS_NEW_YEAR && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-amber-200/80 text-[11px] font-extrabold text-purple-700 shadow-2xs mb-4">
+                            <Sparkles size={12} className="text-amber-500" />
+                            <span>Selamat Tahun Baru</span>
+                        </span>
+                    )}
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={activeTab}
@@ -185,30 +196,30 @@ export default function AuthPage() {
                     </AnimatePresence>
 
                     <p className="mt-5 text-[11px] text-slate-400">
-                        © 2026 Noxarianet
+                        © {new Date().getFullYear()} Noxarianet
                     </p>
                 </div>
             </aside>
 
-            {/* RIGHT PANEL — Clean Form Area (Mobile Preserved + Desktop Compact) */}
-            <main className="min-h-screen flex flex-col justify-center bg-white relative px-5 py-6 sm:px-8 lg:px-10">
-                {/* Mobile Back to Home Button (Preserved) */}
-                <div className="lg:hidden max-w-md mx-auto w-full mb-4">
+            {/* RIGHT PANEL — Clean Elevated Card on Mobile + Crisp Form on Desktop */}
+            <main className="min-h-screen flex flex-col justify-center bg-transparent lg:bg-white relative px-4 py-6 sm:px-8 lg:px-10">
+                {/* Mobile Back to Home Button */}
+                <div className="lg:hidden max-w-md mx-auto w-full mb-3.5">
                     <button
                         type="button"
                         onClick={() => navigate('/')}
-                        className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-purple-50 text-slate-600 hover:text-purple-700 text-xs font-semibold border border-slate-200 hover:border-purple-200 transition-all duration-200 cursor-pointer"
+                        className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-purple-50 text-slate-600 hover:text-purple-700 text-xs font-semibold border border-purple-100 hover:border-purple-200 shadow-2xs transition-all duration-200 cursor-pointer"
                     >
-                        <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1 text-purple-600" />
-                        <span>Kembali ke Beranda</span>
+                        <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-0.5 text-purple-600" />
+                        <span>Kembali ke Toko</span>
                     </button>
                 </div>
 
-                <div className="w-full max-w-md lg:max-w-[340px] mx-auto my-auto">
+                <div className="w-full max-w-md lg:max-w-[360px] mx-auto my-auto bg-white/95 backdrop-blur-md border border-purple-100/90 rounded-3xl p-5 sm:p-6 shadow-[0_14px_40px_-12px_rgba(124,58,237,0.14)] lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
                     {/* Brand Header */}
                     <div className="pb-3 text-center lg:text-left">
-                        <div className="flex items-center justify-center lg:justify-between mb-3">
-                            <Link to="/" className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity">
+                        <div className="flex items-center justify-center lg:justify-between mb-3.5">
+                            <Link to="/" className="inline-flex items-center gap-1 hover:opacity-90 transition-opacity">
                                 <img src="/logo.png" alt="Noxarianet" className="w-7 h-7 rounded-lg object-contain shadow-sm shadow-purple-500/20" />
                                 <span className="text-lg font-bold tracking-tight text-slate-900">
                                     Noxaria<span className="text-purple-600">net</span>
@@ -220,18 +231,18 @@ export default function AuthPage() {
                                 className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-purple-50 text-slate-500 hover:text-purple-700 text-[11px] font-medium border border-slate-200/80 transition-colors cursor-pointer"
                             >
                                 <ArrowLeft className="w-3 h-3" />
-                                <span>Beranda</span>
+                                <span>Toko</span>
                             </button>
                         </div>
 
-                        <h1 className="text-lg lg:text-xl font-bold text-slate-900 tracking-tight">
-                            {activeTab === 'login' ? 'Masuk' : 'Daftar'}
+                        <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                            {activeTab === 'login' ? 'Masuk ke Akun' : 'Buat Akun Baru'}
                         </h1>
                         {/* Mobile Subtitle */}
-                        <p className="lg:hidden text-xs text-slate-500 mt-0.5">
+                        <p className="lg:hidden text-xs text-slate-500 mt-1">
                             {activeTab === 'login'
-                                ? 'Masukkan email dan password akun Anda.'
-                                : 'Isi data di bawah untuk membuat akun baru.'}
+                                ? 'Masukkan email dan password akun Noxarianet Anda.'
+                                : 'Isi data di bawah untuk mulai transaksi lebih cepat.'}
                         </p>
                         {/* Desktop Inline Switch Link */}
                         <p className="hidden lg:block text-xs text-slate-500 mt-1">

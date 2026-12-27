@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake } from 'lucide-react';
+import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles } from 'lucide-react';
 import api from '../api';
-import { IS_CHRISTMAS } from '../utils/themeConfig';
+import { IS_CHRISTMAS, IS_NEW_YEAR } from '../utils/themeConfig';
 import HeroSection from '../components/home/HeroSection';
 import FlashSaleShowcase from '../components/home/FlashSaleShowcase';
 import FeaturedShowcase from '../components/home/FeaturedShowcase';
@@ -37,6 +37,9 @@ function filterProducts(products, activeTab, searchQuery) {
         case 'e-wallet':
             filtered = filtered.filter(p => p.category === 'E-Wallet');
             break;
+        case 'layanan-jasa':
+            filtered = filtered.filter(p => p.is_service_table || p.category?.toLowerCase().includes('jasa'));
+            break;
         case 'all':
         default:
             break;
@@ -65,12 +68,14 @@ function computeCounts(products) {
         'aplikasi-premium': products.filter(p => p.category === 'Aplikasi Premium').length,
         game: products.filter(p => p.category === 'Game').length,
         'e-wallet': products.filter(p => p.category === 'E-Wallet').length,
+        'layanan-jasa': products.filter(p => p.is_service_table || p.category?.toLowerCase().includes('jasa')).length,
     };
 }
 
 
 const LandingPage = () => {
     const [homeData, setHomeData] = useState(null);
+    const [servicesList, setServicesList] = useState([]);
     const [testimonials, setTestimonials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
@@ -150,13 +155,18 @@ const LandingPage = () => {
         const fetchHomeData = async () => {
             setLoading(true);
             try {
-                const [homeRes, testiRes] = await Promise.allSettled([
+                const [homeRes, testiRes, servicesRes] = await Promise.allSettled([
                     api.get('/home'),
-                    api.getTestimonials()
+                    api.getTestimonials(),
+                    api.get('/services')
                 ]);
 
                 if (homeRes.status === 'fulfilled' && homeRes.value?.data) {
                     setHomeData(homeRes.value.data);
+                }
+
+                if (servicesRes.status === 'fulfilled' && Array.isArray(servicesRes.value?.data)) {
+                    setServicesList(servicesRes.value.data);
                 }
 
                 const freshTesti = (testiRes.status === 'fulfilled' && Array.isArray(testiRes.value?.data))
@@ -218,8 +228,17 @@ const LandingPage = () => {
         return () => clearTimeout(timer);
     }, [loading, settings.info_modal_active]);
 
-    // All products from home data
-    const allProducts = homeData?.all_products || [];
+    // All products from home data + active Layanan Jasa from /services (deduplicated)
+    const baseProducts = homeData?.all_products || [];
+    const existingServiceKeys = new Set(
+        baseProducts
+            .filter(p => p?.is_service_table)
+            .map(p => String(p.id))
+    );
+    const extraServices = servicesList
+        .filter(s => s && s.is_active !== false && !existingServiceKeys.has(String(s.id)))
+        .map(s => ({ ...s, is_service_table: true }));
+    const allProducts = [...baseProducts, ...extraServices];
 
     // Tampilkan HANYA produk yang diberi tanda bintang (Best Seller) dari dashboard admin
     const featuredMap = new Map();
@@ -234,7 +253,7 @@ const LandingPage = () => {
     const counts = computeCounts(allProducts);
 
     return (
-        <div className={`w-full font-sans text-gray-200 min-h-screen ${IS_CHRISTMAS ? 'bg-transparent' : 'bg-grid-pattern'}`}>
+        <div className="w-full font-sans text-gray-200 min-h-screen bg-transparent">
 
             {/* ═══ FESTIVE CHRISTMAS TOP STRIP ═══ */}
             {IS_CHRISTMAS && (
@@ -243,6 +262,17 @@ const LandingPage = () => {
                         <Snowflake size={13} className="text-amber-200 shrink-0" />
                         <span>Selamat Hari Natal &amp; Tahun Baru — Promo Spesial Akhir Tahun Noxarianet!</span>
                         <Snowflake size={13} className="text-amber-200 shrink-0 hidden sm:inline" />
+                    </p>
+                </div>
+            )}
+
+            {/* ═══ FESTIVE NEW YEAR TOP STRIP ═══ */}
+            {IS_NEW_YEAR && (
+                <div className="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-amber-500 text-white py-1.5 px-3 text-center">
+                    <p className="text-[11px] sm:text-xs font-bold tracking-wide inline-flex items-center justify-center gap-1.5">
+                        <Sparkles size={13} className="text-amber-200 shrink-0" />
+                        <span>Selamat Tahun Baru — Semoga tahun ini membawa lebih banyak rezeki dan kabar baik.</span>
+                        <Sparkles size={13} className="text-amber-200 shrink-0 hidden sm:inline" />
                     </p>
                 </div>
             )}
@@ -279,7 +309,7 @@ const LandingPage = () => {
             <nav className="sticky top-0 z-50 bg-white/75 backdrop-blur-md border-b border-purple-100/50 shadow-sm shadow-purple-600/[0.01] relative">
                 {IS_CHRISTMAS && <ChristmasLights />}
                 <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-4 flex justify-between items-center gap-2 sm:gap-4">
-                    <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0">
+                    <Link to="/" className="flex items-center gap-1 min-w-0 shrink-0">
                         <div className="relative shrink-0">
                             {IS_CHRISTMAS && (
                                 <svg
@@ -335,7 +365,9 @@ const LandingPage = () => {
                                     className={`text-xs sm:text-sm font-bold text-white px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-colors shadow-md shrink-0 ${
                                         IS_CHRISTMAS
                                             ? 'bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 shadow-red-500/20'
-                                            : 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/20'
+                                            : IS_NEW_YEAR
+                                                ? 'bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-700 hover:to-amber-600 shadow-amber-500/20'
+                                                : 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/20'
                                     }`}
                                 >
                                     Masuk

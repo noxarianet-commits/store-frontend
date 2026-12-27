@@ -4,6 +4,7 @@ import {
     Smartphone,
     Gamepad2,
     Wallet,
+    Code2,
     ChevronLeft,
     ChevronRight,
     LayoutGrid,
@@ -18,6 +19,7 @@ const CATEGORY_TABS = [
     { id: 'aplikasi-premium', label: 'Aplikasi Premium', Icon: Smartphone },
     { id: 'game', label: 'Game', Icon: Gamepad2 },
     { id: 'e-wallet', label: 'E-Wallet', Icon: Wallet },
+    { id: 'layanan-jasa', label: 'Layanan Jasa', Icon: Code2 },
 ];
 
 /**

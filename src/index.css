@@ -190,7 +190,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nox-snowflake,
-  .nox-bulb {
+  .nox-bulb,
+  .nox-firework,
+  .nox-sparkle {
     animation: none !important;
   }
 }
@@ -208,4 +210,55 @@
 
 .nox-bulb {
   animation: nox-twinkle 2.2s ease-in-out infinite;
+}
+
+/* Lightweight New Year Fireworks & Golden Sparkles (100% GPU CSS) */
+@keyframes nox-firework-burst {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.1);
+    opacity: 0;
+  }
+  16% {
+    transform: translate3d(0, 0, 0) scale(0.55);
+    opacity: 0.95;
+  }
+  58% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 14px, 0) scale(1.22);
+    opacity: 0;
+  }
+}
+
+.nox-firework {
+  position: absolute;
+  will-change: transform, opacity;
+  animation: nox-firework-burst cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes nox-sparkle-float {
+  0% {
+    transform: translate3d(0, -6vh, 0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(14px, 102vh, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.nox-sparkle {
+  position: absolute;
+  top: -6vh;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: nox-sparkle-float linear infinite;
 }

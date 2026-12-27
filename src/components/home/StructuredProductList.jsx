@@ -224,6 +224,20 @@ const StructuredProductList = ({ products = [], activeTab = 'all', searchQuery =
         );
     }
 
+    if (activeTab === 'layanan-jasa') {
+        return (
+            <div>
+                <SectionHeader 
+                    Icon={Code2} 
+                    title="Layanan Jasa" 
+                    color="text-blue-600" 
+                    bg="bg-blue-50 border-blue-100" 
+                />
+                {renderGrid(serviceProducts)}
+            </div>
+        );
+    }
+
     if (activeTab === 'featured') {
         return (
             <div>
@@ -290,12 +304,12 @@ const StructuredProductList = ({ products = [], activeTab = 'all', searchQuery =
                 </section>
             )}
 
-            {/* ═══ 4. LAYANAN JASA & BOT (Jika Ada) ═══ */}
+            {/* ═══ 4. LAYANAN JASA (Jika Ada) ═══ */}
             {serviceProducts.length > 0 && (
                 <section className="mb-7 sm:mb-9 last:mb-0">
                     <SectionHeader 
                         Icon={Code2} 
-                        title="Layanan Jasa & Bot" 
+                        title="Layanan Jasa" 
                         color="text-blue-600" 
                         bg="bg-blue-50 border-blue-100" 
                     />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Search, X, Zap, Snowflake } from 'lucide-react';
-import { IS_CHRISTMAS } from '../../utils/themeConfig';
+import { Search, X, Zap, Snowflake, Sparkles } from 'lucide-react';
+import { IS_CHRISTMAS, IS_NEW_YEAR } from '../../utils/themeConfig';
 
 /**
  * HeroSection — Hero banner with status badge, heading, and typewriter search bar.
@@ -82,7 +82,9 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
             <div className={`inline-flex items-center gap-2 bg-white/90 hover:bg-white backdrop-blur-md border rounded-full pl-3 pr-1.5 py-1 mb-3.5 sm:mb-5 transition-all duration-300 group cursor-default ${
                 IS_CHRISTMAS
                     ? 'border-red-200/80 hover:border-emerald-300 shadow-[0_4px_20px_-4px_rgba(220,38,38,0.14)]'
-                    : 'border-purple-200/70 hover:border-purple-300/80 shadow-[0_4px_20px_-4px_rgba(124,58,237,0.14)] hover:shadow-[0_6px_24px_-4px_rgba(124,58,237,0.2)]'
+                    : IS_NEW_YEAR
+                        ? 'border-amber-200/90 hover:border-purple-300 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.18)]'
+                        : 'border-purple-200/70 hover:border-purple-300/80 shadow-[0_4px_20px_-4px_rgba(124,58,237,0.14)] hover:shadow-[0_6px_24px_-4px_rgba(124,58,237,0.2)]'
             }`}>
                 <span className="relative flex h-2 w-2 shrink-0">
                     {isShopOpen ? (
@@ -103,15 +105,21 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                         <span className={`relative overflow-hidden inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-white px-2.5 py-0.5 rounded-full tracking-wide shadow-xs ${
                             IS_CHRISTMAS
                                 ? 'bg-gradient-to-r from-red-600 via-rose-600 to-emerald-600'
-                                : 'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600'
+                                : IS_NEW_YEAR
+                                    ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500'
+                                    : 'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600'
                         }`}>
                             <span className="shimmer-silver-sweep opacity-40" />
                             {IS_CHRISTMAS ? (
                                 <Snowflake size={10} className="text-amber-200 relative z-10 shrink-0" />
+                            ) : IS_NEW_YEAR ? (
+                                <Sparkles size={10} className="text-amber-200 relative z-10 shrink-0" />
                             ) : (
                                 <Zap size={10} className="fill-amber-300 text-amber-300 relative z-10 shrink-0" />
                             )}
-                            <span className="relative z-10">{IS_CHRISTMAS ? 'Edisi Natal 24/7' : 'Order Kilat 24/7'}</span>
+                            <span className="relative z-10">
+                                {IS_CHRISTMAS ? 'Edisi Natal 24/7' : IS_NEW_YEAR ? 'Selamat Tahun Baru' : 'Order Kilat 24/7'}
+                            </span>
                         </span>
                     </>
                 )}
@@ -124,7 +132,9 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                 <span className={`text-transparent bg-clip-text inline-block ${
                     IS_CHRISTMAS
                         ? 'bg-gradient-to-r from-red-600 via-amber-500 to-emerald-600 drop-shadow-[0_10px_20px_rgba(220,38,38,0.14)]'
-                        : 'bg-gradient-to-r from-purple-600 via-violet-500 to-pink-500 drop-shadow-[0_10px_20px_rgba(147,51,234,0.15)]'
+                        : IS_NEW_YEAR
+                            ? 'bg-gradient-to-r from-purple-600 via-amber-500 to-indigo-600 drop-shadow-[0_10px_20px_rgba(245,158,11,0.16)]'
+                            : 'bg-gradient-to-r from-purple-600 via-violet-500 to-pink-500 drop-shadow-[0_10px_20px_rgba(147,51,234,0.15)]'
                 }`}>
                     {siteContent.heroSubtitle}
                 </span>
