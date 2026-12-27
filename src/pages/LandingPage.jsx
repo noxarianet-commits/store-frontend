@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles } from 'lucide-react';
+import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles, HelpCircle } from 'lucide-react';
 import api from '../api';
 import { IS_CHRISTMAS, IS_NEW_YEAR } from '../utils/themeConfig';
 import HeroSection from '../components/home/HeroSection';
@@ -671,49 +671,71 @@ const HOME_FAQS = [
 ];
 
 const FAQSection = () => {
-    const [openId, setOpenId] = useState(null);
+    const [openId, setOpenId] = useState(1);
     const toggle = (id) => setOpenId(prev => (prev === id ? null : id));
 
     return (
         <section className="mb-14">
             {/* Section header */}
-            <div className="flex items-center justify-between mb-5">
-                <div>
-                    <h2 className="text-lg font-extrabold text-slate-900">Pertanyaan Umum</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">FAQ seputar layanan kami</p>
+            <div className="flex items-center justify-between gap-3 mb-5">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center shrink-0 shadow-2xs">
+                        <HelpCircle size={18} />
+                    </div>
+                    <div className="min-w-0">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">
+                            Pertanyaan Umum
+                        </h2>
+                        <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                            Jawaban cepat seputar layanan &amp; transaksi
+                        </p>
+                    </div>
                 </div>
                 <Link
                     to="/faq"
-                    className="px-3.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-100 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm shadow-purple-100/50 hover:scale-[1.02] active:scale-[0.98]"
+                    className="px-3.5 py-2 bg-white hover:bg-purple-50 text-purple-700 border border-purple-200/80 hover:border-purple-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 active:scale-[0.98]"
                 >
-                    Lihat Semua →
+                    <span>Lihat Semua</span>
+                    <span>→</span>
                 </Link>
             </div>
 
             {/* Accordion items */}
             <div className="space-y-2.5">
-                {HOME_FAQS.slice(0, 3).map((item) => {
+                {HOME_FAQS.slice(0, 3).map((item, idx) => {
                     const isOpen = openId === item.id;
                     return (
                         <div
                             key={item.id}
-                            className={`border rounded-2xl overflow-hidden transition-all duration-200 bg-white ${
-                                isOpen ? 'border-purple-300 shadow-sm shadow-purple-100' : 'border-slate-200 hover:border-purple-200'
+                            className={`rounded-2xl border overflow-hidden transition-all duration-200 bg-white/95 backdrop-blur-xs ${
+                                isOpen
+                                    ? 'border-purple-300 shadow-[0_10px_26px_-10px_rgba(124,58,237,0.18)]'
+                                    : 'border-slate-200/90 hover:border-purple-200 shadow-2xs'
                             }`}
                         >
                             <button
                                 id={`home-faq-${item.id}`}
+                                type="button"
                                 onClick={() => toggle(item.id)}
                                 aria-expanded={isOpen}
-                                className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                                className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer"
                             >
-                                <span className={`font-semibold text-sm leading-snug ${isOpen ? 'text-purple-700' : 'text-slate-800'}`}>
-                                    {item.q}
-                                </span>
-                                <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
-                                    isOpen ? 'bg-purple-100 text-purple-600' : 'bg-slate-100 text-slate-400'
+                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                    <span className={`w-6 h-6 rounded-lg text-[10px] font-black flex items-center justify-center shrink-0 transition-colors ${
+                                        isOpen
+                                            ? 'bg-purple-600 text-white'
+                                            : 'bg-purple-50 text-purple-600 border border-purple-100'
+                                    }`}>
+                                        0{idx + 1}
+                                    </span>
+                                    <span className={`font-bold text-xs sm:text-sm leading-snug ${isOpen ? 'text-purple-800' : 'text-slate-800'}`}>
+                                        {item.q}
+                                    </span>
+                                </div>
+                                <span className={`flex-shrink-0 w-7 h-7 rounded-xl flex items-center justify-center transition-colors ${
+                                    isOpen ? 'bg-purple-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-500'
                                 }`}>
-                                    {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                    {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                                 </span>
                             </button>
                             <AnimatePresence initial={false}>
@@ -724,7 +746,7 @@ const FAQSection = () => {
                                         exit={{ height: 0, opacity: 0 }}
                                         transition={{ duration: 0.2, ease: 'easeInOut' }}
                                     >
-                                        <div className="px-5 pb-4 pt-3 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                                        <div className="px-4 sm:px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-purple-100/70 bg-purple-50/30">
                                             {item.a}
                                         </div>
                                     </motion.div>
