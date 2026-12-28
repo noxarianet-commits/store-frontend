@@ -20,7 +20,7 @@ const STATUS_BADGE = {
 function isEligibleCatalogProduct(product) {
     if (!product || product.is_active === false) return false;
     if ((product.product_type || 'prepaid') === 'postpaid') return false;
-    if (Array.isArray(product.available_channels) && !product.available_channels.includes('web')) return false;
+    if (Array.isArray(product.available_channels) && product.available_channels.length > 0 && !product.available_channels.includes('web') && !product.available_channels.includes('app')) return false;
     return true;
 }
 
