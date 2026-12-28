@@ -192,7 +192,18 @@
   .nox-snowflake,
   .nox-bulb,
   .nox-firework,
-  .nox-sparkle {
+  .nox-sparkle,
+  .nox-lantern,
+  .nox-confetti,
+  .nox-neon-dot,
+  .nox-bat,
+  .nox-bauble,
+  .nox-bokeh,
+  .nox-star,
+  .nox-bunting-flag,
+  .nox-cyber-scan,
+  .nox-pumpkin,
+  .nox-bg-icon {
     animation: none !important;
   }
 }
@@ -261,4 +272,243 @@
   border-radius: 9999px;
   will-change: transform, opacity;
   animation: nox-sparkle-float linear infinite;
+}
+
+/* Theme Effect: Hanging Lanterns (Islami & Imlek) */
+@keyframes nox-lantern-sway {
+  0%, 100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.nox-lantern {
+  position: absolute;
+  top: 0;
+  transform-origin: top center;
+  will-change: transform;
+  animation: nox-lantern-sway ease-in-out infinite;
+}
+
+/* Theme Effect: Red & White Confetti (Nasionalis) */
+@keyframes nox-confetti-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(20px, 105vh, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.nox-confetti {
+  position: absolute;
+  top: -8vh;
+  will-change: transform, opacity;
+  animation: nox-confetti-fall linear infinite;
+}
+
+/* Theme Effect: Neon Glow Dots (Cyber) */
+@keyframes nox-neon-pulse {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.9;
+  }
+}
+
+.nox-neon-dot {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: nox-neon-pulse ease-in-out infinite;
+}
+
+/* Theme Effect: Floating Bats (Halloween) */
+@keyframes nox-bat-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) rotate(4deg);
+    opacity: 1;
+  }
+}
+
+.nox-bat {
+  position: absolute;
+  will-change: transform, opacity;
+  animation: nox-bat-float ease-in-out infinite;
+}
+
+/* Theme Effect: Hanging Christmas Baubles (Natal) */
+@keyframes nox-bauble-sway {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.nox-bauble {
+  position: absolute;
+  top: 0;
+  transform-origin: top center;
+  will-change: transform;
+  animation: nox-bauble-sway ease-in-out infinite;
+}
+
+/* Theme Effect: Golden Bokeh (Tahun Baru) */
+@keyframes nox-bokeh-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(12px, -18px, 0) scale(1.12);
+    opacity: 0.8;
+  }
+}
+
+.nox-bokeh {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(2px);
+  will-change: transform, opacity;
+  animation: nox-bokeh-float ease-in-out infinite;
+}
+
+/* Theme Effect: Twinkling Stars (Islami) */
+@keyframes nox-star-twinkle {
+  0%, 100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.1) rotate(18deg);
+    opacity: 1;
+  }
+}
+
+.nox-star {
+  position: absolute;
+  will-change: transform, opacity;
+  animation: nox-star-twinkle ease-in-out infinite;
+}
+
+/* Theme Effect: Red & White Bunting (Nasionalis) */
+.nox-bunting {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  opacity: 0.65;
+}
+
+.nox-bunting::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.45), rgba(255, 255, 255, 0.7), rgba(220, 38, 38, 0.45));
+}
+
+@keyframes nox-bunting-sway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.nox-bunting-flag {
+  position: absolute;
+  top: 4px;
+  width: 24px;
+  height: 34px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.18));
+  will-change: transform;
+  animation: nox-bunting-sway ease-in-out infinite;
+}
+
+/* Theme Effect: Cyber Scanlines (Cyber) */
+@keyframes nox-cyber-scan-move {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(88px);
+  }
+}
+
+.nox-cyber-scan {
+  position: absolute;
+  inset: -20% 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 42px,
+    rgba(6, 182, 212, 0.12) 42px 44px
+  );
+  will-change: transform;
+  animation: nox-cyber-scan-move 9s linear infinite;
+}
+
+/* Theme Effect: Glowing Pumpkins (Halloween) */
+@keyframes nox-pumpkin-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.nox-pumpkin {
+  position: absolute;
+  bottom: -8px;
+  filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.35));
+  will-change: transform, opacity;
+  animation: nox-pumpkin-bob ease-in-out infinite;
+}
+
+/* Theme Effect: Floating Themed Background Icons (semua tema) */
+@keyframes nox-bg-icon-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--nox-icon-rot, 0deg)) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0) rotate(calc(var(--nox-icon-rot, 0deg) + 8deg)) scale(1.08);
+  }
+}
+
+.nox-bg-icon {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 7px currentColor);
+  will-change: transform;
+  animation: nox-bg-icon-float ease-in-out infinite;
 }

@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Search, X, Zap, Snowflake, Sparkles } from 'lucide-react';
-import { IS_CHRISTMAS, IS_NEW_YEAR } from '../../utils/themeConfig';
+import { Search, X, Zap, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost } from 'lucide-react';
+import { useTheme } from '../../contexts/ThemeContext';
+
+const BADGE_ICONS = {
+    zap: Zap,
+    snowflake: Snowflake,
+    sparkles: Sparkles,
+    moon: MoonStar,
+    flag: Flag,
+    cpu: Cpu,
+    ghost: Ghost,
+};
 
 /**
  * HeroSection — Hero banner with status badge, heading, and typewriter search bar.
@@ -8,6 +18,9 @@ import { IS_CHRISTMAS, IS_NEW_YEAR } from '../../utils/themeConfig';
 const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
     const [typedPlaceholder, setTypedPlaceholder] = useState('');
     const [isFocused, setIsFocused] = useState(false);
+    const { theme } = useTheme();
+    const { hero } = theme;
+    const BadgeIcon = BADGE_ICONS[hero.badgeIcon] || Zap;
 
     // Typewriter Effect for Search Placeholder
     useEffect(() => {
@@ -79,13 +92,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
     return (
         <section className="text-center pt-5 sm:pt-10 pb-2 sm:pb-3">
             {/* Badge Status */}
-            <div className={`inline-flex items-center gap-2 bg-white/90 hover:bg-white backdrop-blur-md border rounded-full pl-3 pr-1.5 py-1 mb-3.5 sm:mb-5 transition-all duration-300 group cursor-default ${
-                IS_CHRISTMAS
-                    ? 'border-red-200/80 hover:border-emerald-300 shadow-[0_4px_20px_-4px_rgba(220,38,38,0.14)]'
-                    : IS_NEW_YEAR
-                        ? 'border-amber-200/90 hover:border-purple-300 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.18)]'
-                        : 'border-purple-200/70 hover:border-purple-300/80 shadow-[0_4px_20px_-4px_rgba(124,58,237,0.14)] hover:shadow-[0_6px_24px_-4px_rgba(124,58,237,0.2)]'
-            }`}>
+            <div className={`inline-flex items-center gap-2 bg-white/90 hover:bg-white backdrop-blur-md border rounded-full pl-3 pr-1.5 py-1 mb-3.5 sm:mb-5 transition-all duration-300 group cursor-default ${hero.badgeBorderClass}`}>
                 <span className="relative flex h-2 w-2 shrink-0">
                     {isShopOpen ? (
                         <>
@@ -102,23 +109,11 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                 {isShopOpen && (
                     <>
                         <span className="h-3.5 w-px bg-slate-200/90" />
-                        <span className={`relative overflow-hidden inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-white px-2.5 py-0.5 rounded-full tracking-wide shadow-xs ${
-                            IS_CHRISTMAS
-                                ? 'bg-gradient-to-r from-red-600 via-rose-600 to-emerald-600'
-                                : IS_NEW_YEAR
-                                    ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500'
-                                    : 'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600'
-                        }`}>
+                        <span className={`relative overflow-hidden inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-white px-2.5 py-0.5 rounded-full tracking-wide shadow-xs ${hero.badgePillClass}`}>
                             <span className="shimmer-silver-sweep opacity-40" />
-                            {IS_CHRISTMAS ? (
-                                <Snowflake size={10} className="text-amber-200 relative z-10 shrink-0" />
-                            ) : IS_NEW_YEAR ? (
-                                <Sparkles size={10} className="text-amber-200 relative z-10 shrink-0" />
-                            ) : (
-                                <Zap size={10} className="fill-amber-300 text-amber-300 relative z-10 shrink-0" />
-                            )}
+                            <BadgeIcon size={10} className={`relative z-10 shrink-0 ${hero.badgeIconClass}`} />
                             <span className="relative z-10">
-                                {IS_CHRISTMAS ? 'Edisi Natal 24/7' : IS_NEW_YEAR ? 'Selamat Tahun Baru 2027' : 'Order Kilat 24/7'}
+                                {hero.badgeText}
                             </span>
                         </span>
                     </>
@@ -129,13 +124,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
             <h1 className="text-[28px] sm:text-5xl md:text-6xl lg:text-[60px] font-black tracking-[-0.035em] text-slate-950 mb-2.5 sm:mb-4 leading-[1.12]">
                 {siteContent.heroTitle}
                 <br />
-                <span className={`text-transparent bg-clip-text inline-block ${
-                    IS_CHRISTMAS
-                        ? 'bg-gradient-to-r from-red-600 via-amber-500 to-emerald-600 drop-shadow-[0_10px_20px_rgba(220,38,38,0.14)]'
-                        : IS_NEW_YEAR
-                            ? 'bg-gradient-to-r from-purple-600 via-amber-500 to-indigo-600 drop-shadow-[0_10px_20px_rgba(245,158,11,0.16)]'
-                            : 'bg-gradient-to-r from-purple-600 via-violet-500 to-pink-500 drop-shadow-[0_10px_20px_rgba(147,51,234,0.15)]'
-                }`}>
+                <span className={`text-transparent bg-clip-text inline-block ${hero.titleGradientClass}`}>
                     {siteContent.heroSubtitle}
                 </span>
             </h1>
@@ -151,7 +140,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                     <Search 
                         size={17} 
                         className={`absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 transition-colors ${
-                            isFocused ? (IS_CHRISTMAS ? 'text-emerald-600' : 'text-purple-600') : 'text-slate-600'
+                            isFocused ? hero.searchIconFocusClass : 'text-slate-600'
                         }`} 
                     />
                     <input
@@ -161,11 +150,7 @@ const HeroSection = ({ settings, searchQuery, onSearchChange }) => {
                         onChange={(e) => onSearchChange(e.target.value)}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setIsFocused(false)}
-                        className={`w-full bg-white border-2 border-slate-300 hover:border-slate-400 rounded-2xl py-2.5 sm:py-3.5 pl-10 sm:pl-12 pr-10 sm:pr-11 text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-4 shadow-md shadow-slate-200/60 transition-all duration-200 ${
-                            IS_CHRISTMAS
-                                ? 'focus:border-emerald-600 focus:ring-emerald-600/15'
-                                : 'focus:border-purple-600 focus:ring-purple-600/15'
-                        }`}
+                        className={`w-full bg-white border-2 border-slate-300 hover:border-slate-400 rounded-2xl py-2.5 sm:py-3.5 pl-10 sm:pl-12 pr-10 sm:pr-11 text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-4 shadow-md shadow-slate-200/60 transition-all duration-200 ${hero.searchInputFocusClass}`}
                     />
                     {searchQuery && (
                         <button

@@ -531,11 +531,11 @@ const AdminDashboard = () => {
     };
 
     // ---- Settings ----
-    const updateSetting = async (key, value) => {
+    const updateSetting = async (key, value, options = {}) => {
         try {
             await api.put(`/settings/${key}`, { value });
             await fetchSettings();
-            notifySuccess('Pengaturan berhasil disimpan!');
+            if (!options.silent) notifySuccess('Pengaturan berhasil disimpan!');
             return true;
         } catch (err) {
             notifyError(err.response?.data?.error || 'Gagal menyimpan pengaturan');

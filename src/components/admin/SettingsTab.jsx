@@ -1,8 +1,28 @@
 import { useState } from 'react';
-import { Save, Eye, EyeOff, MessageSquare, LogOut, Phone, Users, ShieldCheck, Globe, Smartphone, Download, AlertTriangle } from 'lucide-react';
+import { Save, Eye, EyeOff, MessageSquare, LogOut, Phone, Users, ShieldCheck, Globe, Smartphone, Download, AlertTriangle, Palette, Check, Sparkles, Snowflake, PartyPopper, MoonStar, Flag, Lamp, Cpu, Ghost, RotateCcw } from 'lucide-react';
 import { getWaNumber, formatWaDisplay, getWaGroupLink } from '../../utils/waUtils';
 import { parseBoolSetting, isMandatoryValidationForChannel, CHANNEL_VALIDATION_KEYS } from '../../utils/validationFlags';
 import { confirmAction, notifyWarning } from '../../utils/notify';
+import {
+    DEFAULT_THEME_ID,
+    THEME_PRESETS,
+    THEME_GREETING_MAX_LENGTH,
+    getThemePreset,
+    normalizeThemeGreetingTexts,
+    normalizeThemeId,
+} from '../../utils/themePresets';
+import { useTheme } from '../../contexts/ThemeContext';
+
+const THEME_SELECTOR_ICONS = {
+    sparkles: Sparkles,
+    snowflake: Snowflake,
+    partyPopper: PartyPopper,
+    moonStar: MoonStar,
+    flag: Flag,
+    lamp: Lamp,
+    cpu: Cpu,
+    ghost: Ghost,
+};
 
 const APP_VERSION_PATTERN = /^\d{1,4}(?:\.\d{1,4}){0,3}$/;
 const MAX_RELEASE_NOTES_LENGTH = 2000;
@@ -94,6 +114,50 @@ const SettingsTab = ({
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showSettingsPassword, setShowSettingsPassword] = useState(false);
     const [savingAppConfig, setSavingAppConfig] = useState(false);
+
+    const { refreshTheme } = useTheme();
+    const currentThemeId = normalizeThemeId(settings.active_theme);
+    const currentGreetings = normalizeThemeGreetingTexts(settings.theme_greeting_texts);
+    // null = ikut tema aktif dari server; baru terisi saat admin memilih preset lain.
+    const [pendingThemeId, setPendingThemeId] = useState(null);
+    const selectedThemeId = pendingThemeId ?? currentThemeId;
+    const [greetingDrafts, setGreetingDrafts] = useState({});
+    const [savingTheme, setSavingTheme] = useState(false);
+
+    const selectedPreset = getThemePreset(selectedThemeId);
+    const hasGreetingEditor = selectedThemeId !== DEFAULT_THEME_ID;
+    const selectedGreeting = greetingDrafts[selectedThemeId] ?? currentGreetings[selectedThemeId] ?? '';
+    const nextGreetings = normalizeThemeGreetingTexts({ ...currentGreetings, ...greetingDrafts });
+    const themeChanged = selectedThemeId !== currentThemeId;
+    const greetingsChanged = JSON.stringify(nextGreetings) !== JSON.stringify(currentGreetings);
+    const themeDirty = themeChanged || greetingsChanged;
+
+    const handleGreetingChange = (value) => {
+        setGreetingDrafts((prev) => ({ ...prev, [selectedThemeId]: value }));
+    };
+
+    const handleSaveTheme = async () => {
+        if (savingTheme || !themeDirty) return;
+        setSavingTheme(true);
+
+        const ops = [];
+        if (themeChanged) ops.push(['active_theme', selectedThemeId]);
+        if (greetingsChanged) ops.push(['theme_greeting_texts', nextGreetings]);
+
+        let ok = true;
+        for (let i = 0; i < ops.length; i += 1) {
+            const [key, value] = ops[i];
+            ok = await updateSetting(key, value, { silent: i < ops.length - 1 });
+            if (!ok) break;
+        }
+
+        if (ok) {
+            setPendingThemeId(null);
+            setGreetingDrafts({});
+        }
+        await refreshTheme();
+        setSavingTheme(false);
+    };
 
     const currentWa = getWaNumber(settings);
     const currentWaGroupLink = getWaGroupLink(settings);
@@ -332,6 +396,127 @@ const SettingsTab = ({
                     >
                         <Save size={16} /> Simpan Status Toko
                     </button>
+                </div>
+            </div>
+
+            {/* Theme Presets */}
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
+                    <div>
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <Palette size={20} className="text-purple-600" />
+                            Tema Tampilan
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-1">
+                            Pilih preset tema untuk halaman publik toko (beranda, login, dan background).
+                            Dashboard admin tidak terpengaruh.
+                        </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 self-start text-[11px] font-bold text-purple-700 bg-purple-50 border border-purple-100 px-3 py-1.5 rounded-full shrink-0">
+                        Aktif: {getThemePreset(currentThemeId).label}
+                    </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                    {THEME_PRESETS.map((preset) => {
+                        const isSelected = selectedThemeId === preset.id;
+                        const isActive = currentThemeId === preset.id;
+                        const ThemeIcon = THEME_SELECTOR_ICONS[preset.icon] || Palette;
+                        return (
+                            <button
+                                key={preset.id}
+                                type="button"
+                                onClick={() => setPendingThemeId(preset.id)}
+                                className={`group text-left rounded-2xl border p-3.5 transition-all cursor-pointer ${
+                                    isSelected
+                                        ? 'border-purple-500 bg-purple-50/60 ring-1 ring-purple-500/25 shadow-xs'
+                                        : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/20'
+                                }`}
+                            >
+                                <div className="flex items-start gap-3">
+                                    <span className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                                        isSelected
+                                            ? 'bg-white border-purple-200 text-purple-600'
+                                            : 'bg-slate-50 border-slate-200 text-slate-500 group-hover:text-purple-600'
+                                    }`}>
+                                        <ThemeIcon size={20} />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-sm font-bold text-slate-900 truncate">{preset.label}</p>
+                                            {isActive && (
+                                                <span className="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full shrink-0">
+                                                    Aktif
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 leading-snug mt-1">{preset.description}</p>
+                                    </div>
+                                    {isSelected && (
+                                        <span className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                                            <Check size={12} strokeWidth={3} />
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {hasGreetingEditor && (
+                    <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                            <label htmlFor="theme-greeting-input" className="text-xs font-bold text-slate-800">
+                                Tulisan Selamat — {selectedPreset.label}
+                            </label>
+                            <span className="text-[10px] font-semibold text-slate-400">
+                                {selectedGreeting.length}/{THEME_GREETING_MAX_LENGTH}
+                            </span>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                                id="theme-greeting-input"
+                                type="text"
+                                value={selectedGreeting}
+                                maxLength={THEME_GREETING_MAX_LENGTH}
+                                onChange={(e) => handleGreetingChange(e.target.value)}
+                                placeholder={`Bawaan: ${selectedPreset.topStrip?.text || selectedPreset.hero.badgeText}`}
+                                className="w-full bg-white border border-slate-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/15 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 outline-none transition-all"
+                            />
+                            {selectedGreeting.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleGreetingChange('')}
+                                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-bold transition-colors shrink-0"
+                                >
+                                    <RotateCcw size={13} /> Pakai bawaan
+                                </button>
+                            )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-2">
+                            Satu teks ini mengganti banner ucapan di atas halaman, badge di hero, dan badge di halaman login.
+                            Kosongkan untuk memakai teks bawaan tema.
+                        </p>
+                    </div>
+                )}
+
+                <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={handleSaveTheme}
+                        disabled={savingTheme || !themeDirty}
+                        className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
+                    >
+                        <Save size={16} /> {savingTheme ? 'Menyimpan…' : 'Simpan Perubahan'}
+                    </button>
+                    <p className="text-[11px] text-slate-500 font-medium">
+                        {!themeDirty
+                            ? 'Pilih preset lain atau ubah tulisan selamat untuk menyimpan perubahan. Perubahan berlaku untuk pengunjung setelah disimpan.'
+                            : `${[
+                                themeChanged ? `Tema diganti dari "${getThemePreset(currentThemeId).label}" ke "${selectedPreset.label}".` : null,
+                                greetingsChanged ? 'Tulisan selamat akan diperbarui.' : null,
+                            ].filter(Boolean).join(' ')} Perubahan berlaku untuk pengunjung setelah disimpan.`}
+                    </p>
                 </div>
             </div>
 

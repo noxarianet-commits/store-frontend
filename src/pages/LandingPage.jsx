@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Megaphone, X, ChevronDown, ChevronUp, ShoppingBag, CheckCircle2, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles, HelpCircle } from 'lucide-react';
+import { Megaphone, X, ChevronDown, ChevronUp, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost, HelpCircle } from 'lucide-react';
 import api from '../api';
-import { IS_CHRISTMAS, IS_NEW_YEAR } from '../utils/themeConfig';
+import { useTheme } from '../contexts/ThemeContext';
 import HeroSection from '../components/home/HeroSection';
 import FlashSaleShowcase from '../components/home/FlashSaleShowcase';
 import FeaturedShowcase from '../components/home/FeaturedShowcase';
@@ -13,6 +13,16 @@ import TestimonialCarousel from '../components/home/TestimonialCarousel';
 import { getWaNumber, getWaUrl, formatWaDisplay, getWaGroupLink } from '../utils/waUtils';
 import { useAuth } from '../contexts/AuthContext';
 import UserMenu from '../components/auth/UserMenu';
+
+const TOP_STRIP_ICONS = {
+    snowflake: Snowflake,
+    sparkles: Sparkles,
+    moon: MoonStar,
+    flag: Flag,
+    cpu: Cpu,
+    ghost: Ghost,
+};
+
 /**
  * Filter products by active tab and search query.
  * @param {Array} products - All products
@@ -82,6 +92,10 @@ const LandingPage = () => {
     const [activeTab, setActiveTab] = useState('all');
     
     const { user, isLoading: authLoading } = useAuth();
+    const { theme } = useTheme();
+    const TopStripIcon = theme.topStrip
+        ? (TOP_STRIP_ICONS[theme.topStrip.icon] || Sparkles)
+        : null;
 
     // Info Modal state
     const [showInfoModal, setShowInfoModal] = useState(false);
@@ -281,39 +295,14 @@ const LandingPage = () => {
     return (
         <div className="w-full font-sans text-gray-200 min-h-screen bg-transparent">
 
-            {/* ═══ FESTIVE CHRISTMAS TOP STRIP ═══ */}
-            {IS_CHRISTMAS && (
-                <div className="w-full bg-gradient-to-r from-red-600 via-rose-600 to-emerald-600 text-white py-1.5 px-3 text-center">
+            {/* ═══ FESTIVE THEME TOP STRIP ═══ */}
+            {theme.topStrip && TopStripIcon && (
+                <div className={`w-full py-1.5 px-3 text-center ${theme.topStrip.className}`}>
                     <p className="text-[11px] sm:text-xs font-bold tracking-wide inline-flex items-center justify-center gap-1.5">
-                        <Snowflake size={13} className="text-amber-200 shrink-0" />
-                        <span>Selamat Hari Natal &amp; Tahun Baru — Promo Spesial Akhir Tahun Noxarianet!</span>
-                        <Snowflake size={13} className="text-amber-200 shrink-0 hidden sm:inline" />
+                        <TopStripIcon size={13} className={`${theme.topStrip.iconClassName} shrink-0`} />
+                        <span>{theme.topStrip.text}</span>
+                        <TopStripIcon size={13} className={`${theme.topStrip.iconClassName} shrink-0 hidden sm:inline`} />
                     </p>
-                </div>
-            )}
-
-            {/* ═══ FESTIVE NEW YEAR TOP STRIP ═══ */}
-            {IS_NEW_YEAR && (
-                <div className="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-amber-500 text-white py-1.5 px-3">
-                    <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 sm:gap-2.5 text-center">
-                        {/* Ikon Kiri: Mercon / Party Popper Statis */}
-                        <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 shrink-0" aria-hidden="true">
-                            <path d="M4 20L9.5 8.5L15.5 14.5L4 20Z" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
-                            <path d="M13 6L14.5 3.5M17.5 10.5L20 9M16.5 6.5L19.5 4.5" stroke="#FEF08A" strokeWidth="1.7" strokeLinecap="round" />
-                            <circle cx="19" cy="13" r="1.2" fill="#FFFFFF" />
-                            <circle cx="11" cy="4.5" r="1.1" fill="#FDE047" />
-                        </svg>
-
-                        <p className="text-[11px] sm:text-xs font-bold tracking-wide leading-snug text-center">
-                            Selamat Tahun Baru 2027 — Semoga tahun ini membawa lebih banyak rezeki dan kabar baik.
-                        </p>
-
-                        {/* Ikon Kanan: Letusan Kembang Api Statis (Berbeda dari Kiri) */}
-                        <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 shrink-0" aria-hidden="true">
-                            <path d="M12 2.5V6.5M12 17.5V21.5M2.5 12H6.5M17.5 12H21.5M5.3 5.3L8.1 8.1M15.9 15.9L18.7 18.7M18.7 5.3L15.9 8.1M8.1 15.9L5.3 18.7" stroke="#FEF08A" strokeWidth="1.7" strokeLinecap="round" />
-                            <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" />
-                        </svg>
-                    </div>
                 </div>
             )}
 
@@ -347,11 +336,11 @@ const LandingPage = () => {
 
             {/* ═══ HEADER ═══ */}
             <nav className="sticky top-0 z-50 bg-white/75 backdrop-blur-md border-b border-purple-100/50 shadow-sm shadow-purple-600/[0.01] relative">
-                {IS_CHRISTMAS && <ChristmasLights />}
+                {theme.landing.christmasLights && <ChristmasLights />}
                 <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-4 flex justify-between items-center gap-2 sm:gap-4">
                     <Link to="/" className="flex items-center gap-1 min-w-0 shrink-0">
                         <div className="relative shrink-0">
-                            {IS_CHRISTMAS && (
+                            {theme.landing.santaHat && (
                                 <svg
                                     viewBox="0 0 36 28"
                                     fill="none"
@@ -402,13 +391,7 @@ const LandingPage = () => {
                             ) : (
                                 <Link
                                     to="/auth"
-                                    className={`text-xs sm:text-sm font-bold text-white px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-colors shadow-md shrink-0 ${
-                                        IS_CHRISTMAS
-                                            ? 'bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 shadow-red-500/20'
-                                            : IS_NEW_YEAR
-                                                ? 'bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-700 hover:to-amber-600 shadow-amber-500/20'
-                                                : 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/20'
-                                    }`}
+                                    className={`text-xs sm:text-sm font-bold text-white px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-colors shadow-md shrink-0 ${theme.landing.loginButtonClass}`}
                                 >
                                     Masuk
                                 </Link>

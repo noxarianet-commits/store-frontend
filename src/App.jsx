@@ -15,6 +15,7 @@ import ScrollToTop from './components/ScrollToTop';
 import AnimatedBackground from './components/AnimatedBackground';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import AuthPage from './pages/AuthPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -33,10 +34,11 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <ScrollToTop />
-        {!isAdminRoute && <AnimatedBackground />}
-        <Routes>
+      <ThemeProvider>
+        <AuthProvider>
+          <ScrollToTop />
+          {!isAdminRoute && <AnimatedBackground />}
+          <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/service/:id" element={<ProductPage />} />
@@ -60,11 +62,12 @@ function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/error" element={<ErrorPage />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
-        {/* Floating CS + back-to-top hanya di landing page supaya tidak
-            pernah menutupi tombol checkout di halaman produk. */}
-        {pathname === '/' && <FloatingButtons />}
-      </AuthProvider>
+          </Routes>
+          {/* Floating CS + back-to-top hanya di landing page supaya tidak
+              pernah menutupi tombol checkout di halaman produk. */}
+          {pathname === '/' && <FloatingButtons />}
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

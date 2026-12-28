@@ -4,9 +4,18 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import LoginForm from '../components/auth/LoginForm';
 import RegisterForm from '../components/auth/RegisterForm';
-import { ArrowLeft, LogIn, UserPlus, Sparkles } from 'lucide-react';
+import { ArrowLeft, LogIn, UserPlus, Sparkles, Snowflake, MoonStar, Flag, Cpu, Ghost } from 'lucide-react';
 import AnimatedBackground from '../components/AnimatedBackground';
-import { IS_NEW_YEAR } from '../utils/themeConfig';
+import { useTheme } from '../contexts/ThemeContext';
+
+const AUTH_BADGE_ICONS = {
+    sparkles: Sparkles,
+    snowflake: Snowflake,
+    moon: MoonStar,
+    flag: Flag,
+    cpu: Cpu,
+    ghost: Ghost,
+};
 
 function LoginIllustration() {
     return (
@@ -116,6 +125,9 @@ export default function AuthPage() {
     const { user, isLoading } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const { theme } = useTheme();
+    const { auth } = theme;
+    const AuthBadgeIcon = auth.badge ? (AUTH_BADGE_ICONS[auth.badge.icon] || Sparkles) : null;
 
     useEffect(() => {
         if (user && !isLoading) {
@@ -138,16 +150,12 @@ export default function AuthPage() {
     return (
         <div className="min-h-screen w-full bg-transparent lg:bg-white lg:grid lg:grid-cols-2 relative overflow-x-hidden select-none">
             {/* LEFT PANEL — Balanced 50% Visual Showcase (Desktop Only) */}
-            <aside className={`hidden lg:flex border-r border-purple-100/80 px-10 py-8 flex-col items-center justify-center min-h-screen relative overflow-hidden ${
-                IS_NEW_YEAR
-                    ? 'bg-gradient-to-br from-[#F4F1FF] via-[#F9F7FF] to-[#FFFBEB]'
-                    : 'bg-gradient-to-br from-[#F3F1FC] to-[#FAF9FF]'
-            }`}>
+            <aside className={`hidden lg:flex border-r border-purple-100/80 px-10 py-8 flex-col items-center justify-center min-h-screen relative overflow-hidden ${auth.panelClass}`}>
                 <div className="text-center max-w-xs mx-auto relative z-10">
-                    {IS_NEW_YEAR && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-amber-200/80 text-[11px] font-extrabold text-purple-700 shadow-2xs mb-4">
-                            <Sparkles size={12} className="text-amber-500" />
-                            <span>Selamat Tahun Baru 2027</span>
+                    {auth.badge && AuthBadgeIcon && (
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-extrabold shadow-2xs mb-4 ${auth.badge.className}`}>
+                            <AuthBadgeIcon size={12} className={auth.badge.iconClassName} />
+                            <span>{auth.badge.text}</span>
                         </span>
                     )}
                     <AnimatePresence mode="wait">
