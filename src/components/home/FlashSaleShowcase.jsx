@@ -295,7 +295,16 @@ export function buildFlashSaleItems(session, allProducts = []) {
         })
         .filter(Boolean);
 
-    return [...variantEntries, ...productEntries];
+    return [...variantEntries, ...productEntries].sort((a, b) => {
+        const nameA = (a.productName || '').trim();
+        const nameB = (b.productName || '').trim();
+        const nameCmp = nameA.localeCompare(nameB, 'id', { sensitivity: 'base' });
+        if (nameCmp !== 0) return nameCmp;
+
+        const priceA = Number(a.originalPrice || a.flashPrice || 0);
+        const priceB = Number(b.originalPrice || b.flashPrice || 0);
+        return priceA - priceB;
+    });
 }
 
 /**

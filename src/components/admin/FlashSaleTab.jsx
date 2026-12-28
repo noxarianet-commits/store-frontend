@@ -86,10 +86,22 @@ const FlashSaleTab = () => {
     const [editMarkup, setEditMarkup] = useState('');
     const [editQuota, setEditQuota] = useState('');
 
-    // Mode promo: per varian (dengan kuota) atau semua varian produk (tanpa kuota)
+    // Mode promo: per varian (dengan kuota), semua varian produk, atau massal per range harga
     const [promoMode, setPromoMode] = useState('variant');
     const [editingProductPromoId, setEditingProductPromoId] = useState(null);
     const [editProductPromoMarkup, setEditProductPromoMarkup] = useState('');
+
+    // State mode Massal / Range Harga (fokus E-Wallet & multi-produk)
+    const [bulkCategoryFilter, setBulkCategoryFilter] = useState('E-Wallet');
+    const [bulkSearch, setBulkSearch] = useState('');
+    const [bulkSelectedProductIds, setBulkSelectedProductIds] = useState([]);
+    const [bulkQuota, setBulkQuota] = useState('20');
+    const [bulkProgress, setBulkProgress] = useState(null);
+    const [bulkTiers, setBulkTiers] = useState([
+        { id: 1, min: '1000', max: '20000', markup: '500' },
+        { id: 2, min: '20001', max: '100000', markup: '1000' },
+        { id: 3, min: '100001', max: '300000', markup: '1500' },
+    ]);
 
     const fetchSessions = useCallback(async ({ selectId } = {}) => {
         try {
@@ -169,6 +181,69 @@ const FlashSaleTab = () => {
         () => activeVariants.find((v) => String(v.id) === String(selectedVariantId)) || null,
         [activeVariants, selectedVariantId]
     );
+
+    const bulkFilteredProducts = useMemo(() => {
+        const q = bulkSearch.trim().toLowerCase();
+        return catalogProducts.filter((p) => {
+            const cat = (p.category || '').toLowerCase();
+            if (bulkCategoryFilter !== 'Semua') {
+                if (bulkCategoryFilter === 'E-Wallet') {
+                    const isEw = cat.includes('wallet') || /dana|gopay|ovo|shopee|linkaja|isaku|maxim/i.test(p.name || '');
+                    if (!isEw) return false;
+                } else if (cat !== bulkCategoryFilter.toLowerCase()) {
+                    return false;
+                }
+            }
+            if (q && !(p.name || '').toLowerCase().includes(q)) return false;
+            return true;
+        });
+    }, [catalogProducts, bulkCategoryFilter, bulkSearch]);
+
+    const bulkPreview = useMemo(() => {
+        const selectedSet = new Set(bulkSelectedProductIds.map(String));
+        const selectedProducts = catalogProducts.filter((p) => selectedSet.has(String(p.id)));
+        const parsedTiers = bulkTiers
+            .map((t) => ({
+                min: Number(t.min),
+                max: Number(t.max),
+                markup: Number(t.markup),
+            }))
+            .filter((t) => Number.isFinite(t.min) && Number.isFinite(t.max) && Number.isFinite(t.markup) && t.markup >= 0 && t.max >= t.min);
+
+        const matched = [];
+        let skippedCount = 0;
+
+        for (const prod of selectedProducts) {
+            const variants = getEligibleVariants(prod);
+            for (const v of variants) {
+                const basePrice = getVariantBasePrice(v);
+                const normalPrice = Number(v.sell_price || v.price || 0);
+                const tier = parsedTiers.find((t) => basePrice >= t.min && basePrice <= t.max);
+                if (!tier) {
+                    skippedCount++;
+                    continue;
+                }
+                const flashPrice = computeFlashPriceFromMarkup(tier.markup, basePrice);
+                if (!Number.isInteger(flashPrice) || flashPrice < 1000 || (normalPrice > 0 && flashPrice >= normalPrice)) {
+                    skippedCount++;
+                    continue;
+                }
+                matched.push({
+                    product: prod,
+                    variant: v,
+                    markup: tier.markup,
+                    flashPrice,
+                    normalPrice,
+                });
+            }
+        }
+
+        return {
+            selectedProductCount: selectedProducts.length,
+            matched,
+            skippedCount,
+        };
+    }, [catalogProducts, bulkSelectedProductIds, bulkTiers]);
 
     const handleAddSession = async (e) => {
         e.preventDefault();
@@ -389,7 +464,95 @@ const FlashSaleTab = () => {
 
     const handleSubmitPromo = (e) => {
         if (promoMode === 'product') return handleAddProductPromo(e);
+        if (promoMode === 'bulk') return handleBulkAddItems(e);
         return handleAddItem(e);
+    };
+
+    const toggleBulkProduct = (productId) => {
+        const idStr = String(productId);
+        setBulkSelectedProductIds((prev) =>
+            prev.includes(idStr) ? prev.filter((id) => id !== idStr) : [...prev, idStr]
+        );
+    };
+
+    const selectAllBulkVisible = () => {
+        const visibleIds = bulkFilteredProducts.map((p) => String(p.id));
+        setBulkSelectedProductIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    };
+
+    const clearBulkSelection = () => {
+        setBulkSelectedProductIds([]);
+    };
+
+    const updateBulkTier = (tierId, field, value) => {
+        setBulkTiers((prev) =>
+            prev.map((t) => (t.id === tierId ? { ...t, [field]: value } : t))
+        );
+    };
+
+    const addBulkTier = () => {
+        const nextId = Date.now();
+        setBulkTiers((prev) => [...prev, { id: nextId, min: '', max: '', markup: '' }]);
+    };
+
+    const removeBulkTier = (tierId) => {
+        setBulkTiers((prev) => (prev.length > 1 ? prev.filter((t) => t.id !== tierId) : prev));
+    };
+
+    const handleBulkAddItems = async (e) => {
+        e.preventDefault();
+        if (!selectedSession) return notifyError('Pilih atau buat sesi jam terlebih dahulu');
+        const promoQuota = Number(bulkQuota);
+        if (!Number.isInteger(promoQuota) || promoQuota < 1) {
+            return notifyError('Kuota per varian minimal 1');
+        }
+        if (bulkPreview.selectedProductCount === 0) {
+            return notifyError('Pilih minimal 1 produk terlebih dahulu');
+        }
+        if (bulkPreview.matched.length === 0) {
+            return notifyError('Tidak ada varian yang cocok dengan range harga atau harga promo masih >= harga normal');
+        }
+
+        setIsSaving(true);
+        const total = bulkPreview.matched.length;
+        let successCount = 0;
+        let failCount = 0;
+        setBulkProgress({ done: 0, total });
+
+        try {
+            const CHUNK_SIZE = 5;
+            for (let i = 0; i < total; i += CHUNK_SIZE) {
+                const chunk = bulkPreview.matched.slice(i, i + CHUNK_SIZE);
+                const results = await Promise.allSettled(
+                    chunk.map((entry) =>
+                        api.addAdminFlashSaleItem(selectedSession.id, {
+                            productId: entry.product.id,
+                            variantId: entry.variant.id,
+                            variantDbId: entry.variant.db_id,
+                            markup: entry.markup,
+                            quota: promoQuota,
+                        })
+                    )
+                );
+                for (const r of results) {
+                    if (r.status === 'fulfilled') successCount++;
+                    else failCount++;
+                }
+                setBulkProgress({ done: Math.min(total, i + chunk.length), total });
+            }
+
+            await fetchSessions();
+            if (failCount === 0) {
+                notifySuccess(`${successCount} varian berhasil ditambahkan ke ${selectedSession.title}`);
+            } else {
+                notifySuccess(`${successCount} varian ditambahkan (${failCount} gagal/duplikat)`);
+            }
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal menambahkan produk massal ke Flash Sale');
+        } finally {
+            setBulkProgress(null);
+            setIsSaving(false);
+        }
     };
 
     const startEditProductPromo = (promo) => {
@@ -615,28 +778,236 @@ const FlashSaleTab = () => {
                                 </div>
 
                                 <div>
-                                    <div className="grid grid-cols-2 gap-2">
+                                    <div className="grid grid-cols-3 gap-2">
                                         <button
                                             type="button"
                                             onClick={() => setPromoMode('variant')}
-                                            className={`py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${promoMode === 'variant' ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300'}`}
+                                            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer ${promoMode === 'variant' ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300'}`}
                                         >
                                             Varian Tertentu
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setPromoMode('product')}
-                                            className={`py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${promoMode === 'product' ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300'}`}
+                                            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer ${promoMode === 'product' ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300'}`}
                                         >
                                             Semua Varian Produk
                                         </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setPromoMode('bulk')}
+                                            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer ${promoMode === 'bulk' ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300'}`}
+                                        >
+                                            Massal / Range Harga
+                                        </button>
                                     </div>
                                     <p className="text-[10px] text-slate-400 mt-1.5">
-                                        {promoMode === 'product'
-                                            ? 'Satu markup promo berlaku untuk semua varian produk ini, tanpa kuota. Harga normal tidak berubah.'
-                                            : 'Harga promo hanya untuk satu varian terpilih, dengan kuota terbatas.'}
+                                        {promoMode === 'bulk'
+                                            ? 'Pilih banyak produk sekaligus (misal semua E-Wallet), lalu atur markup bertingkat sesuai range harga nominalnya.'
+                                            : promoMode === 'product'
+                                                ? 'Satu markup promo berlaku untuk semua varian produk ini, tanpa kuota. Harga normal tidak berubah.'
+                                                : 'Harga promo hanya untuk satu varian terpilih, dengan kuota terbatas.'}
                                     </p>
                                 </div>
+
+                                {promoMode === 'bulk' ? (
+                                    <div className="space-y-4">
+                                        {/* 1. Filter Kategori & Multi-Pilih Produk */}
+                                        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <span className="text-xs font-bold text-slate-800">
+                                                    1. Pilih Produk ({bulkSelectedProductIds.length} dipilih)
+                                                </span>
+                                                <div className="flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={selectAllBulkVisible}
+                                                        className="text-[10.5px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-lg cursor-pointer"
+                                                    >
+                                                        Pilih Semua ({bulkFilteredProducts.length})
+                                                    </button>
+                                                    {bulkSelectedProductIds.length > 0 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={clearBulkSelection}
+                                                            className="text-[10.5px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg cursor-pointer"
+                                                        >
+                                                            Reset
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                {['E-Wallet', 'Aplikasi Premium', 'Game', 'Semua'].map((cat) => (
+                                                    <button
+                                                        key={cat}
+                                                        type="button"
+                                                        onClick={() => setBulkCategoryFilter(cat)}
+                                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                                                            bulkCategoryFilter === cat
+                                                                ? 'bg-purple-600 text-white border-purple-600'
+                                                                : 'bg-white text-slate-600 border-slate-200 hover:border-purple-300'
+                                                        }`}
+                                                    >
+                                                        {cat}
+                                                    </button>
+                                                ))}
+                                            </div>
+
+                                            <div className="relative">
+                                                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                                <input
+                                                    type="text"
+                                                    value={bulkSearch}
+                                                    onChange={(e) => setBulkSearch(e.target.value)}
+                                                    placeholder="Cari produk di kategori ini..."
+                                                    className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+                                                />
+                                            </div>
+
+                                            <div className="max-h-44 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
+                                                {bulkFilteredProducts.map((p) => {
+                                                    const isChecked = bulkSelectedProductIds.includes(String(p.id));
+                                                    const varCount = getEligibleVariants(p).length;
+                                                    return (
+                                                        <label
+                                                            key={p.id}
+                                                            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs cursor-pointer transition-colors ${
+                                                                isChecked
+                                                                    ? 'bg-purple-50 border-purple-400 text-purple-950 font-bold'
+                                                                    : 'bg-white border-slate-200/80 text-slate-700 hover:border-purple-200'
+                                                            }`}
+                                                        >
+                                                            <div className="flex items-center gap-2 min-w-0">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={isChecked}
+                                                                    onChange={() => toggleBulkProduct(p.id)}
+                                                                    className="w-3.5 h-3.5 text-purple-600 rounded border-slate-300 focus:ring-purple-500"
+                                                                />
+                                                                <span className="truncate">{p.name}</span>
+                                                            </div>
+                                                            <span className="text-[10px] text-slate-400 shrink-0">
+                                                                {varCount} var
+                                                            </span>
+                                                        </label>
+                                                    );
+                                                })}
+                                                {bulkFilteredProducts.length === 0 && (
+                                                    <p className="col-span-2 text-center text-[11px] text-slate-400 py-4">
+                                                        Tidak ada produk di filter ini.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* 2. Aturan Markup per Range Harga Dasar */}
+                                        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-2.5">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-bold text-slate-800">
+                                                    2. Aturan Markup per Range Harga Dasar
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={addBulkTier}
+                                                    className="inline-flex items-center gap-1 text-[10.5px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-lg cursor-pointer"
+                                                >
+                                                    <Plus size={12} /> Tambah Range
+                                                </button>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                {bulkTiers.map((tier, idx) => (
+                                                    <div key={tier.id} className="grid grid-cols-12 gap-1.5 items-center">
+                                                        <div className="col-span-4">
+                                                            {idx === 0 && <span className="block text-[10px] text-slate-400 mb-0.5">Dari (Rp)</span>}
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                value={tier.min}
+                                                                onChange={(e) => updateBulkTier(tier.id, 'min', e.target.value)}
+                                                                placeholder="1000"
+                                                                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+                                                            />
+                                                        </div>
+                                                        <div className="col-span-4">
+                                                            {idx === 0 && <span className="block text-[10px] text-slate-400 mb-0.5">Sampai (Rp)</span>}
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                value={tier.max}
+                                                                onChange={(e) => updateBulkTier(tier.id, 'max', e.target.value)}
+                                                                placeholder="20000"
+                                                                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+                                                            />
+                                                        </div>
+                                                        <div className="col-span-3">
+                                                            {idx === 0 && <span className="block text-[10px] text-slate-400 mb-0.5">Untung/Markup</span>}
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                value={tier.markup}
+                                                                onChange={(e) => updateBulkTier(tier.id, 'markup', e.target.value)}
+                                                                placeholder="500"
+                                                                className="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-purple-700 focus:outline-none focus:border-purple-500"
+                                                            />
+                                                        </div>
+                                                        <div className="col-span-1 flex justify-end">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removeBulkTier(tier.id)}
+                                                                disabled={bulkTiers.length <= 1}
+                                                                className={`p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 disabled:opacity-30 cursor-pointer ${idx === 0 ? 'mt-4' : ''}`}
+                                                                title="Hapus baris"
+                                                            >
+                                                                <Trash2 size={13} />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            <div className="pt-1 flex items-center justify-between gap-3">
+                                                <label className="text-xs font-semibold text-slate-600">
+                                                    Kuota per Varian
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    value={bulkQuota}
+                                                    onChange={(e) => setBulkQuota(e.target.value)}
+                                                    className="w-28 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* 3. Ringkasan Preview Massal */}
+                                        <div className="bg-purple-50/70 border border-purple-200/80 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-purple-900">
+                                                Siap masuk: <strong>{bulkPreview.matched.length} varian</strong> dari{' '}
+                                                <strong>{bulkPreview.selectedProductCount} produk</strong>
+                                            </span>
+                                            {bulkPreview.skippedCount > 0 && (
+                                                <span className="text-[11px] text-amber-700 font-semibold">
+                                                    ({bulkPreview.skippedCount} varian dilewati karena di luar range / tidak lebih murah)
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <button
+                                            type="submit"
+                                            disabled={isSaving || bulkPreview.matched.length === 0}
+                                            className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                                        >
+                                            <Plus size={16} />
+                                            {bulkProgress
+                                                ? `Menyimpan ${bulkProgress.done}/${bulkProgress.total} varian...`
+                                                : `Tambahkan Massal (${bulkPreview.matched.length} Varian)`}
+                                        </button>
+                                    </div>
+                                ) : (
+                                <>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div className="sm:col-span-2">
@@ -770,6 +1141,8 @@ const FlashSaleTab = () => {
                                 >
                                     <Plus size={16} /> {promoMode === 'product' ? 'Tambahkan Promo Produk ke Sesi Ini' : 'Tambahkan ke Sesi Ini'}
                                 </button>
+                                </>
+                                )}
                             </form>
 
                             {/* Daftar Item di Sesi Ini */}
