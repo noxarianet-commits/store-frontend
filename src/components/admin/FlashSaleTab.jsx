@@ -47,6 +47,19 @@ function computeFlashPriceFromMarkup(markup, basePrice) {
     return Math.ceil(base + markupNum);
 }
 
+function toLocalDatetimeInput(isoOrDate) {
+    const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatSessionDateLabel(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
 const FlashSaleTab = () => {
     const [sessions, setSessions] = useState([]);
     const [loadingSessions, setLoadingSessions] = useState(true);
@@ -85,6 +98,10 @@ const FlashSaleTab = () => {
     const [editingItemId, setEditingItemId] = useState(null);
     const [editMarkup, setEditMarkup] = useState('');
     const [editQuota, setEditQuota] = useState('');
+
+    // Edit jam & tanggal sesi yang sudah ada
+    const [editingSessionId, setEditingSessionId] = useState(null);
+    const [editSessionForm, setEditSessionForm] = useState({ title: '', startAt: '', endAt: '' });
 
     // Mode promo: per varian (dengan kuota), semua varian produk, atau massal per range harga
     const [promoMode, setPromoMode] = useState('variant');
@@ -284,6 +301,51 @@ const FlashSaleTab = () => {
             notifySuccess('Status sesi diperbarui');
         } catch (err) {
             notifyError(err.response?.data?.error || 'Gagal memperbarui status sesi');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const startEditSession = (session) => {
+        setEditingSessionId(session.id);
+        setEditSessionForm({
+            title: session.title || '',
+            startAt: toLocalDatetimeInput(session.startAt),
+            endAt: toLocalDatetimeInput(session.endAt),
+        });
+    };
+
+    const cancelEditSession = () => {
+        setEditingSessionId(null);
+        setEditSessionForm({ title: '', startAt: '', endAt: '' });
+    };
+
+    const handleSaveSession = async (sessionId) => {
+        if (!editSessionForm.title.trim()) return notifyError('Nama sesi wajib diisi');
+        if (!editSessionForm.startAt || !editSessionForm.endAt) {
+            return notifyError('Tanggal & jam mulai/selesai wajib diisi');
+        }
+        const startDate = new Date(editSessionForm.startAt);
+        const endDate = new Date(editSessionForm.endAt);
+        if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+            return notifyError('Format tanggal/jam tidak valid');
+        }
+        if (endDate <= startDate) {
+            return notifyError('Waktu selesai harus lebih besar dari waktu mulai');
+        }
+
+        setIsSaving(true);
+        try {
+            await api.updateAdminFlashSale(sessionId, {
+                title: editSessionForm.title.trim(),
+                startAt: startDate.toISOString(),
+                endAt: endDate.toISOString(),
+            });
+            await fetchSessions({ selectId: sessionId });
+            cancelEditSession();
+            notifySuccess('Jadwal sesi berhasil diperbarui');
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal memperbarui jadwal sesi');
         } finally {
             setIsSaving(false);
         }
@@ -699,34 +761,52 @@ const FlashSaleTab = () => {
                                     const status = getSessionStatus(s);
                                     const badge = STATUS_BADGE[status] || STATUS_BADGE.inactive;
                                     const isSelected = String(selectedSession?.id) === String(s.id);
+                                    const isEditingThisSession = String(editingSessionId) === String(s.id);
 
                                     return (
                                         <div
                                             key={s.id}
                                             onClick={() => {
-                                                setSelectedSessionId(s.id);
-                                                cancelEditItem();
+                                                if (!isEditingThisSession) {
+                                                    setSelectedSessionId(s.id);
+                                                    cancelEditItem();
+                                                }
                                             }}
-                                            className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                                            className={`p-3.5 rounded-xl border transition-all ${
+                                                isEditingThisSession ? 'cursor-default' : 'cursor-pointer'
+                                            } ${
                                                 isSelected
                                                     ? 'border-purple-500 bg-purple-50/50 ring-1 ring-purple-500/20'
                                                     : 'border-slate-200 hover:border-purple-300 bg-white'
                                             }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
-                                                <div>
-                                                    <div className="flex items-center gap-2">
+                                                <div className="min-w-0">
+                                                    <div className="flex flex-wrap items-center gap-2">
                                                         <span className="text-xs sm:text-sm font-extrabold text-slate-900">{s.title}</span>
                                                         <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full border ${badge.cls}`}>
                                                             {badge.label}
                                                         </span>
                                                     </div>
                                                     <p className="text-[11px] text-slate-500 mt-1 font-mono">
-                                                        {formatSessionHourRange(s)} · {(s.items || []).length + (s.productPromos || []).length} produk
+                                                        {formatSessionDateLabel(s.startAt)} · {formatSessionHourRange(s)} · {(s.items || []).length + (s.productPromos || []).length} produk
                                                     </p>
                                                 </div>
 
-                                                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                                <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                                    <button
+                                                        type="button"
+                                                        disabled={isSaving}
+                                                        onClick={() => isEditingThisSession ? cancelEditSession() : startEditSession(s)}
+                                                        title="Edit tanggal & jam sesi"
+                                                        className={`p-1.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
+                                                            isEditingThisSession
+                                                                ? 'bg-purple-600 text-white border-purple-600'
+                                                                : 'bg-purple-50 text-purple-600 border-purple-200 hover:bg-purple-100'
+                                                        }`}
+                                                    >
+                                                        <Pencil size={13} />
+                                                    </button>
                                                     <button
                                                         type="button"
                                                         disabled={isSaving}
@@ -751,6 +831,67 @@ const FlashSaleTab = () => {
                                                     </button>
                                                 </div>
                                             </div>
+
+                                            {isEditingThisSession && (
+                                                <div
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="mt-3 pt-3 border-t border-purple-200/70 space-y-2.5"
+                                                >
+                                                    <div>
+                                                        <label className="block text-[10.5px] font-semibold text-slate-600 mb-1">
+                                                            Nama / Label Sesi
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            value={editSessionForm.title}
+                                                            onChange={(e) => setEditSessionForm((prev) => ({ ...prev, title: e.target.value }))}
+                                                            className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+                                                        />
+                                                    </div>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                        <div>
+                                                            <label className="block text-[10.5px] font-semibold text-slate-600 mb-1">
+                                                                Tanggal &amp; Jam Mulai
+                                                            </label>
+                                                            <input
+                                                                type="datetime-local"
+                                                                value={editSessionForm.startAt}
+                                                                onChange={(e) => setEditSessionForm((prev) => ({ ...prev, startAt: e.target.value }))}
+                                                                className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-slate-800 focus:outline-none focus:border-purple-500"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="block text-[10.5px] font-semibold text-slate-600 mb-1">
+                                                                Tanggal &amp; Jam Selesai
+                                                            </label>
+                                                            <input
+                                                                type="datetime-local"
+                                                                value={editSessionForm.endAt}
+                                                                onChange={(e) => setEditSessionForm((prev) => ({ ...prev, endAt: e.target.value }))}
+                                                                className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-slate-800 focus:outline-none focus:border-purple-500"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center justify-end gap-1.5 pt-1">
+                                                        <button
+                                                            type="button"
+                                                            disabled={isSaving}
+                                                            onClick={cancelEditSession}
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-bold cursor-pointer"
+                                                        >
+                                                            <X size={12} /> Batal
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={isSaving}
+                                                            onClick={() => handleSaveSession(s.id)}
+                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
+                                                        >
+                                                            <Check size={12} /> Simpan Jadwal
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     );
                                 })}
