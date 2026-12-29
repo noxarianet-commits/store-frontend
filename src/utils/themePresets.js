@@ -6,7 +6,7 @@
  * Tailwind saat build (jangan menyusun nama class secara dinamis).
  */
 
-export const DEFAULT_THEME_ID = 'default';
+export const DEFAULT_THEME_ID = 'newyear';
 export const THEME_GREETING_MAX_LENGTH = 200;
 
 // Pola geometris islami (bintang delapan sudut) sebagai SVG data URI.
@@ -105,39 +105,39 @@ export const THEME_PRESETS = [
     {
         id: 'newyear',
         label: 'Tahun Baru',
-        description: 'Ungu–emas dengan kembang api, kilau sparkle, dan bokeh emas.',
+        description: 'Ungu royal–emas sampanye dengan kembang api, kilau sparkle, dan bokeh emas.',
         icon: 'partyPopper',
         effects: ['fireworks', 'sparkles', 'bokeh'],
         background: {
-            backgroundColor: '#FAF9FF',
+            backgroundColor: '#FAF8FF',
             backgroundImage: `
                 linear-gradient(to right, rgba(124, 58, 237, 0.035) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(124, 58, 237, 0.035) 1px, transparent 1px),
-                radial-gradient(rgba(245, 158, 11, 0.07) 1.2px, transparent 1.2px),
-                radial-gradient(circle at 12% 14%, rgba(254, 243, 199, 0.65) 0%, transparent 42%),
-                radial-gradient(circle at 88% 82%, rgba(233, 213, 255, 0.7) 0%, transparent 48%),
-                radial-gradient(circle at 52% 28%, rgba(253, 230, 138, 0.35) 0%, transparent 40%)
+                radial-gradient(rgba(217, 119, 6, 0.065) 1.2px, transparent 1.2px),
+                radial-gradient(circle at 10% 12%, rgba(253, 230, 138, 0.52) 0%, transparent 44%),
+                radial-gradient(circle at 90% 84%, rgba(221, 214, 254, 0.68) 0%, transparent 48%),
+                radial-gradient(circle at 52% 28%, rgba(251, 207, 232, 0.28) 0%, transparent 42%)
             `,
             backgroundSize: '45px 45px, 45px 45px, 24px 24px, 100% 100%, 100% 100%, 100% 100%',
         },
         topStrip: {
             text: 'Selamat Tahun Baru 2027 — Semoga tahun ini membawa lebih banyak rezeki dan kabar baik.',
             icon: 'sparkles',
-            className: 'bg-gradient-to-r from-purple-700 via-indigo-700 to-amber-500 text-white',
+            className: 'bg-gradient-to-r from-indigo-900 via-purple-700 to-amber-600 text-white shadow-xs',
             iconClassName: 'text-amber-200',
         },
         hero: {
-            badgeBorderClass: 'border-amber-200/90 hover:border-purple-300 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.18)]',
-            badgePillClass: 'bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500',
+            badgeBorderClass: 'border-amber-300/80 hover:border-purple-300 shadow-[0_6px_24px_-6px_rgba(124,58,237,0.18)]',
+            badgePillClass: 'bg-gradient-to-r from-purple-700 via-violet-600 to-amber-500',
             badgeIcon: 'sparkles',
             badgeIconClass: 'text-amber-200',
-            badgeText: 'Order Kilat 24/7',
-            titleGradientClass: 'bg-gradient-to-r from-purple-600 via-amber-500 to-indigo-600 drop-shadow-[0_10px_20px_rgba(245,158,11,0.16)]',
+            badgeText: 'Selamat Tahun Baru 2027',
+            titleGradientClass: 'bg-gradient-to-r from-purple-700 via-fuchsia-600 to-amber-500 drop-shadow-[0_10px_22px_rgba(124,58,237,0.16)]',
             searchIconFocusClass: 'text-purple-600',
             searchInputFocusClass: 'focus:border-purple-600 focus:ring-purple-600/15',
         },
         landing: {
-            loginButtonClass: 'bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-700 hover:to-amber-600 shadow-amber-500/20',
+            loginButtonClass: 'bg-gradient-to-r from-purple-600 via-violet-600 to-amber-500 hover:from-purple-700 hover:to-amber-600 shadow-purple-500/20',
             christmasLights: false,
             santaHat: false,
         },

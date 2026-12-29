@@ -50,8 +50,12 @@ function persistTheme(themeId, greetings) {
 
 async function fetchThemeSettings() {
     const response = await api.get('/settings', { skipGlobalErrorRedirect: true });
+    const rawTheme = response.data?.active_theme;
+    const themeId = (!rawTheme || rawTheme === 'default')
+        ? DEFAULT_THEME_ID
+        : normalizeThemeId(rawTheme);
     return {
-        themeId: normalizeThemeId(response.data?.active_theme),
+        themeId,
         greetings: normalizeThemeGreetingTexts(response.data?.theme_greeting_texts),
     };
 }
