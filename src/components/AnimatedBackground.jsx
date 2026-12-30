@@ -27,32 +27,27 @@ import {
   TreePine,
   Zap,
 } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 
 const FIREWORKS = [
-  { top: '14%', left: '10%', size: 132, color: '#F59E0B', secondary: '#7C3AED', duration: '4.2s', delay: '0s' },
-  { top: '18%', left: '85%', size: 148, color: '#7C3AED', secondary: '#FBBF24', duration: '4.8s', delay: '1.1s' },
-  { top: '46%', left: '7%', size: 112, color: '#EC4899', secondary: '#F59E0B', duration: '4.5s', delay: '2.2s' },
-  { top: '66%', left: '89%', size: 138, color: '#0EA5E9', secondary: '#A855F7', duration: '5.0s', delay: '0.6s' },
-  { top: '24%', left: '50%', size: 120, color: '#FBBF24', secondary: '#6366F1', duration: '4.6s', delay: '1.8s' },
-  { top: '78%', left: '16%', size: 108, color: '#8B5CF6', secondary: '#F59E0B', duration: '5.2s', delay: '2.9s' },
+  { top: '14%', left: '10%', size: 126, color: '#F59E0B', secondary: '#7C3AED', duration: '4.4s', delay: '0s' },
+  { top: '18%', left: '86%', size: 136, color: '#7C3AED', secondary: '#FBBF24', duration: '5.0s', delay: '1.2s' },
+  { top: '52%', left: '8%', size: 110, color: '#EC4899', secondary: '#F59E0B', duration: '4.7s', delay: '2.3s' },
+  { top: '68%', left: '88%', size: 128, color: '#0EA5E9', secondary: '#A855F7', duration: '5.2s', delay: '0.8s' },
 ];
 
-const OUTER_RAYS = Array.from({ length: 12 }, (_, i) => i * 30);
-const INNER_RAYS = Array.from({ length: 8 }, (_, i) => i * 45 + 22.5);
+const OUTER_RAYS = Array.from({ length: 8 }, (_, i) => i * 45);
+const INNER_RAYS = Array.from({ length: 4 }, (_, i) => i * 90 + 45);
 
 const NEW_YEAR_SPARKLES = [
-  { left: '7%', size: 5, color: '#F59E0B', duration: '11s', delay: '0s' },
-  { left: '15%', size: 4, color: '#8B5CF6', duration: '14s', delay: '1.5s' },
-  { left: '24%', size: 6, color: '#FBBF24', duration: '12s', delay: '3s' },
-  { left: '34%', size: 4, color: '#EC4899', duration: '15s', delay: '0.8s' },
-  { left: '43%', size: 5, color: '#F59E0B', duration: '10.5s', delay: '2.2s' },
-  { left: '54%', size: 4, color: '#7C3AED', duration: '13.5s', delay: '4s' },
-  { left: '63%', size: 6, color: '#FBBF24', duration: '11.5s', delay: '1.1s' },
-  { left: '72%', size: 4, color: '#38BDF8', duration: '14.5s', delay: '2.7s' },
-  { left: '81%', size: 5, color: '#F59E0B', duration: '12.5s', delay: '0.4s' },
-  { left: '90%', size: 4, color: '#8B5CF6', duration: '13s', delay: '3.5s' },
-  { left: '95%', size: 5, color: '#FBBF24', duration: '11.8s', delay: '1.9s' },
+  { left: '8%', size: 5, color: '#F59E0B', duration: '11s', delay: '0s' },
+  { left: '22%', size: 5, color: '#8B5CF6', duration: '13s', delay: '1.6s' },
+  { left: '36%', size: 6, color: '#FBBF24', duration: '12s', delay: '3s' },
+  { left: '52%', size: 4, color: '#EC4899', duration: '14s', delay: '0.9s' },
+  { left: '68%', size: 5, color: '#F59E0B', duration: '11.5s', delay: '2.1s' },
+  { left: '82%', size: 5, color: '#7C3AED', duration: '13.5s', delay: '3.6s' },
+  { left: '93%', size: 5, color: '#FBBF24', duration: '12.2s', delay: '1.2s' },
 ];
 
 const GOLD_SPARKLES = [
@@ -355,15 +350,29 @@ const LanternLayer = ({ items, palette }) => (
  * Background & efek berasal dari ThemeContext (preset dipilih admin).
  */
 const AnimatedBackground = () => {
+  const { pathname } = useLocation();
   const { theme } = useTheme();
   const { background, effects } = theme;
-  const has = (name) => effects.includes(name);
-  const backgroundIcons = THEME_BACKGROUND_ICONS[theme.id] || [];
+  const isLandingPage = pathname === '/';
+  const has = (name) => isLandingPage && effects.includes(name);
+  const backgroundIcons = (isLandingPage && !effects.includes('fireworks'))
+    ? (THEME_BACKGROUND_ICONS[theme.id] || [])
+    : [];
+
+  // Halaman pilih produk, checkout, pembayaran, dll.: cukup latar statis ringan tanpa animasi partikel
+  if (!isLandingPage) {
+    return (
+      <div
+        className="fixed inset-0 w-full h-full pointer-events-none overflow-hidden z-[-10]"
+        style={{ ...background, contain: 'strict' }}
+      />
+    );
+  }
 
   return (
     <div
       className="fixed inset-0 w-full h-full pointer-events-none overflow-hidden z-[-10]"
-      style={background}
+      style={{ ...background, contain: 'strict' }}
     >
       {backgroundIcons.length > 0 && ICON_LAYOUTS.map((slot, idx) => {
         const { Icon, color } = backgroundIcons[idx % backgroundIcons.length];
@@ -461,7 +470,6 @@ const AnimatedBackground = () => {
             width: `${sp.size}px`,
             height: `${sp.size}px`,
             backgroundColor: sp.color,
-            boxShadow: `0 0 6px ${sp.color}`,
             animationDuration: sp.duration,
             animationDelay: sp.delay,
           }}
@@ -557,7 +565,7 @@ const AnimatedBackground = () => {
         </div>
       ))}
 
-      {has('bokeh') && BOKEH.map((dot, idx) => (
+      {has('bokeh') && !has('fireworks') && BOKEH.map((dot, idx) => (
         <span
           key={`bokeh-${idx}`}
           className="nox-bokeh"
