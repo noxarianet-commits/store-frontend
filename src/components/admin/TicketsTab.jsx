@@ -57,8 +57,9 @@ const TicketsTab = () => {
     const fetchStats = useCallback(async () => {
         try {
             const res = await api.getAdminTicketStats();
-            if (res.data?.stats) {
-                setStats(res.data.stats);
+            const data = res.data?.data;
+            if (data) {
+                setStats(data);
             }
         } catch (err) {
             console.error('Gagal mengambil statistik tiket:', err);
@@ -67,9 +68,9 @@ const TicketsTab = () => {
 
     const fetchTickets = useCallback(async (
         targetPage = 1,
-        search = activeSearch,
-        status = statusFilter,
-        priority = priorityFilter
+        search = '',
+        status = 'ALL',
+        priority = 'ALL'
     ) => {
         setLoading(true);
         try {
@@ -78,18 +79,19 @@ const TicketsTab = () => {
             if (status !== 'ALL') params.status = status;
             if (priority !== 'ALL') params.priority = priority;
 
-            const res = await api.getAdminTickets({ params });
+            const res = await api.getAdminTickets(params);
             const data = res.data || {};
-            setTickets(Array.isArray(data.tickets) ? data.tickets : []);
-            setTotal(data.total || 0);
-            setTotalPages(data.totalPages || 1);
-            setPage(data.page || targetPage);
+            const pagination = data.pagination || {};
+            setTickets(Array.isArray(data.data) ? data.data : []);
+            setTotal(pagination.total || 0);
+            setTotalPages(pagination.totalPages || 1);
+            setPage(pagination.page || targetPage);
         } catch (err) {
             console.error('Gagal mengambil daftar tiket:', err);
         } finally {
             setLoading(false);
         }
-    }, [activeSearch, statusFilter, priorityFilter]);
+    }, []);
 
     useEffect(() => {
         fetchStats();

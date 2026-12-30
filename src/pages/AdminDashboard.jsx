@@ -25,6 +25,29 @@ import TicketsTab from '../components/admin/TicketsTab';
 import NotificationTab from '../components/admin/NotificationTab';
 import DailyReportTab from '../components/admin/DailyReportTab';
 
+const ACTIVE_TAB_STORAGE_KEY = 'adminActiveTab';
+const VALID_TABS = [
+    'dashboard', 'revenue', 'laporan',
+    'sekalipay', 'okeconnect', 'featured', 'flashsale', 'products',
+    'orders', 'transactions', 'tickets', 'notifikasi',
+    'users', 'settings',
+];
+
+const readStoredTab = () => {
+    try {
+        const stored = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
+        return VALID_TABS.includes(stored) ? stored : 'dashboard';
+    } catch {
+        return 'dashboard';
+    }
+};
+
+const clearStoredTab = () => {
+    try {
+        localStorage.removeItem(ACTIVE_TAB_STORAGE_KEY);
+    } catch { /* storage tidak tersedia */ }
+};
+
 const getCanonicalProductGroup = (name) => {
     if (!name) return '';
     return name
@@ -44,7 +67,7 @@ const AdminDashboard = () => {
     const [isLogin, setIsLogin] = useState(false);
     const [loginData, setLoginData] = useState({ username: '', password: '' });
     const [showLoginPassword, setShowLoginPassword] = useState(false);
-    const [activeTab, setActiveTab] = useState('dashboard');
+    const [activeTab, setActiveTab] = useState(readStoredTab);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     // Data states
@@ -187,6 +210,12 @@ const AdminDashboard = () => {
     }, []);
 
     useEffect(() => {
+        try {
+            localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, activeTab);
+        } catch { /* storage tidak tersedia */ }
+    }, [activeTab]);
+
+    useEffect(() => {
         const timer = setTimeout(() => {
             const token = localStorage.getItem('adminToken');
             if (token && !isTokenExpired(token)) {
@@ -195,6 +224,8 @@ const AdminDashboard = () => {
             } else {
                 if (token) {
                     localStorage.removeItem('adminToken');
+                    clearStoredTab();
+                    setActiveTab('dashboard');
                     notifyWarning('Sesi login telah berakhir. Silakan login kembali.');
                 }
                 setIsLogin(false);
@@ -209,6 +240,8 @@ const AdminDashboard = () => {
         let lastNotif = 0;
         const handleSessionExpired = (e) => {
             localStorage.removeItem('adminToken');
+            clearStoredTab();
+            setActiveTab('dashboard');
             setIsLogin(false);
             setLoading(false);
             const now = Date.now();
@@ -261,6 +294,8 @@ const AdminDashboard = () => {
         const confirmed = await confirmAction({ title: 'Yakin ingin logout?', text: 'Anda harus login kembali untuk mengakses dashboard.', confirmText: 'Ya, Logout', cancelText: 'Batal' });
         if (confirmed) {
             localStorage.removeItem('adminToken');
+            clearStoredTab();
+            setActiveTab('dashboard');
             setIsLogin(false);
         }
     };
