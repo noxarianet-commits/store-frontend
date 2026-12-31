@@ -347,6 +347,7 @@ export default function TransactionsTab() {
                                     <th className="text-left px-4 py-3.5">User</th>
                                     <th className="text-center px-4 py-3.5">Tipe</th>
                                     <th className="text-right px-4 py-3.5">Nominal</th>
+                                    <th className="text-right px-4 py-3.5">Total PG</th>
                                     <th className="text-right px-4 py-3.5 hidden md:table-cell">Mutasi Saldo</th>
                                     <th className="text-left px-4 py-3.5 hidden sm:table-cell">Ref ID</th>
                                     <th className="text-center px-4 py-3.5 hidden lg:table-cell">Metode</th>
@@ -393,6 +394,17 @@ export default function TransactionsTab() {
                                                 <span className={`font-black font-mono text-sm ${isCredit ? 'text-emerald-700' : 'text-rose-600'}`}>
                                                     {isCredit ? '+' : '-'}{formatRp(tx.amount || 0)}
                                                 </span>
+                                            </td>
+
+                                            {/* Total PG */}
+                                            <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                                                {Number(tx.pg_total) > 0 ? (
+                                                    <span className="font-mono font-bold text-xs text-slate-800">
+                                                        {formatRp(tx.pg_total)}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs text-slate-400">-</span>
+                                                )}
                                             </td>
 
                                             {/* Mutasi Saldo */}
@@ -532,6 +544,11 @@ function DetailModal({ tx, onClose, formatDate }) {
                             <span className={`text-2xl font-black font-mono ${isCredit ? 'text-emerald-700' : 'text-rose-600'}`}>
                                 {isCredit ? '+' : '-'}{formatRp(tx.amount || 0)}
                             </span>
+                            {Number(tx.pg_total) > 0 && (
+                                <span className="block text-xs text-slate-500 font-mono font-semibold mt-1">
+                                    Total PG: {formatRp(tx.pg_total)}
+                                </span>
+                            )}
                         </div>
                         <div className="text-right space-y-1">
                             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${statusMeta.color}`}>
