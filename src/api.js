@@ -184,6 +184,8 @@ api.createAdminFlashSale = (data) => api.post('/admin/flash-sales/sessions', dat
 api.updateAdminFlashSale = (id, data) => api.patch(`/admin/flash-sales/sessions/${id}`, data);
 api.deleteAdminFlashSale = (id) => api.delete(`/admin/flash-sales/sessions/${id}`);
 api.addAdminFlashSaleItem = (sessionId, data) => api.post(`/admin/flash-sales/sessions/${sessionId}/items`, data);
+api.previewAdminFlashSaleRange = (sessionId, data) => api.post(`/admin/flash-sales/sessions/${sessionId}/items/range-preview`, data);
+api.addAdminFlashSaleRange = (sessionId, data) => api.post(`/admin/flash-sales/sessions/${sessionId}/items/range`, data);
 api.updateAdminFlashSaleItem = (itemId, data) => api.patch(`/admin/flash-sales/items/${itemId}`, data);
 api.deleteAdminFlashSaleItem = (itemId) => api.delete(`/admin/flash-sales/items/${itemId}`);
 api.addAdminFlashSaleProductPromo = (sessionId, data) => api.post(`/admin/flash-sales/sessions/${sessionId}/product-promos`, data);
@@ -201,6 +203,12 @@ api.updateAdminChannels = (productId, channels) => api.patch(`/admin/products/pr
 api.toggleVariantHidden = (variantId) => api.patch(`/admin/products/variants/${variantId}/toggle-hidden`);
 api.updateVariantNote = (productId, variantId, note) => api.patch(`/admin/products/products/${productId}/variant/${variantId}/note`, { note });
 api.applyGlobalMarkup = (vendor, markup) => api.post('/admin/products/global-markup', { vendor, markup });
+api.getVendorMarkupTiers = (vendor) => api.get('/admin/products/markup-tiers', { params: { vendor } });
+api.saveVendorMarkupTiers = (vendor, tiers) => api.put('/admin/products/markup-tiers', { vendor, tiers });
+api.applyVendorMarkupTiers = (vendor, tiers) => api.post('/admin/products/markup-tiers/apply', { vendor, tiers });
+api.getProductMarkupTiers = (productId) => api.get(`/admin/products/products/${productId}/markup-tiers`);
+api.saveProductMarkupTiers = (productId, tiers) => api.put(`/admin/products/products/${productId}/markup-tiers`, { tiers });
+api.applyProductMarkupTiers = (productId, tiers) => api.post(`/admin/products/products/${productId}/markup-tiers/apply`, { tiers });
 
 // Auth
 //

@@ -47,6 +47,23 @@ function computeFlashPriceFromMarkup(markup, basePrice) {
     return Math.ceil(base + markupNum);
 }
 
+const RANGE_SKIP_LABELS = {
+    NO_TIER: 'di luar range',
+    INELIGIBLE: 'tidak eligible',
+    PRICE_TOO_LOW: 'harga promo < Rp1.000',
+    NOT_CHEAPER: 'tidak lebih murah dari harga normal',
+    DUPLICATE_IN_SESSION: 'sudah ada di sesi',
+    PRODUCT_PROMO_CONFLICT: 'produk sudah punya promo semua varian',
+    SCHEDULE_CONFLICT: 'bentrok sesi aktif lain',
+};
+
+function formatSkippedReasons(map = {}) {
+    return Object.entries(map || {})
+        .filter(([, count]) => count > 0)
+        .map(([reason, count]) => `${count} ${RANGE_SKIP_LABELS[reason] || reason}`)
+        .join(', ');
+}
+
 function toLocalDatetimeInput(isoOrDate) {
     const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
     if (Number.isNaN(d.getTime())) return '';
@@ -113,7 +130,8 @@ const FlashSaleTab = () => {
     const [bulkSearch, setBulkSearch] = useState('');
     const [bulkSelectedProductIds, setBulkSelectedProductIds] = useState([]);
     const [bulkQuota, setBulkQuota] = useState('20');
-    const [bulkProgress, setBulkProgress] = useState(null);
+    const [bulkPreviewData, setBulkPreviewData] = useState(null);
+    const [bulkPreviewLoading, setBulkPreviewLoading] = useState(false);
     const [bulkTiers, setBulkTiers] = useState([
         { id: 1, min: '1000', max: '20000', markup: '500' },
         { id: 2, min: '20001', max: '100000', markup: '1000' },
@@ -151,13 +169,15 @@ const FlashSaleTab = () => {
         const loadCatalog = async () => {
             setLoadingProducts(true);
             try {
-                const [sekalipayRes, okeRes] = await Promise.allSettled([
+                const [sekalipayRes, okeRes, meloRes] = await Promise.allSettled([
                     api.getAdminProducts({ vendor: 'sekalipay' }),
                     api.getAdminProducts({ vendor: 'okeconnect', product_type: 'prepaid' }),
+                    api.getAdminProducts({ vendor: 'melo', product_type: 'prepaid' }),
                 ]);
                 const combined = [
                     ...(sekalipayRes.status === 'fulfilled' && Array.isArray(sekalipayRes.value?.data) ? sekalipayRes.value.data : []),
                     ...(okeRes.status === 'fulfilled' && Array.isArray(okeRes.value?.data) ? okeRes.value.data : []),
+                    ...(meloRes.status === 'fulfilled' && Array.isArray(meloRes.value?.data) ? meloRes.value.data : []),
                 ].filter((p) => isEligibleCatalogProduct(p) && getEligibleVariants(p).length > 0);
                 if (active) setCatalogProducts(combined);
             } catch {
@@ -216,51 +236,54 @@ const FlashSaleTab = () => {
         });
     }, [catalogProducts, bulkCategoryFilter, bulkSearch]);
 
-    const bulkPreview = useMemo(() => {
-        const selectedSet = new Set(bulkSelectedProductIds.map(String));
-        const selectedProducts = catalogProducts.filter((p) => selectedSet.has(String(p.id)));
-        const parsedTiers = bulkTiers
-            .map((t) => ({
-                min: Number(t.min),
-                max: Number(t.max),
-                markup: Number(t.markup),
-            }))
-            .filter((t) => Number.isFinite(t.min) && Number.isFinite(t.max) && Number.isFinite(t.markup) && t.markup >= 0 && t.max >= t.min);
+    // Range matching sekarang dihitung backend (preview per sesi, karena
+    // duplikat & konflik sesi ikut menentukan hasil). Frontend hanya
+    // mengirim tiers + productIds yang dipilih.
+    const parsedBulkTiers = useMemo(() => bulkTiers
+        .map((t) => ({
+            min: Number(t.min),
+            max: String(t.max || '').trim() === '' ? null : Number(t.max),
+            markup: Number(t.markup),
+        }))
+        .filter((t) =>
+            Number.isInteger(t.min) && t.min >= 0 &&
+            Number.isInteger(t.markup) && t.markup >= 0 &&
+            (t.max === null || (Number.isInteger(t.max) && t.max >= t.min))
+        ), [bulkTiers]);
 
-        const matched = [];
-        let skippedCount = 0;
-
-        for (const prod of selectedProducts) {
-            const variants = getEligibleVariants(prod);
-            for (const v of variants) {
-                const basePrice = getVariantBasePrice(v);
-                const normalPrice = Number(v.sell_price || v.price || 0);
-                const tier = parsedTiers.find((t) => basePrice >= t.min && basePrice <= t.max);
-                if (!tier) {
-                    skippedCount++;
-                    continue;
-                }
-                const flashPrice = computeFlashPriceFromMarkup(tier.markup, basePrice);
-                if (!Number.isInteger(flashPrice) || flashPrice < 1000 || (normalPrice > 0 && flashPrice >= normalPrice)) {
-                    skippedCount++;
-                    continue;
-                }
-                matched.push({
-                    product: prod,
-                    variant: v,
-                    markup: tier.markup,
-                    flashPrice,
-                    normalPrice,
-                });
-            }
+    useEffect(() => {
+        const promoQuota = Number(bulkQuota);
+        if (promoMode !== 'bulk' || !selectedSession || bulkSelectedProductIds.length === 0 ||
+            parsedBulkTiers.length === 0 || !Number.isInteger(promoQuota) || promoQuota < 1) {
+            setBulkPreviewData(null);
+            setBulkPreviewLoading(false);
+            return undefined;
         }
 
-        return {
-            selectedProductCount: selectedProducts.length,
-            matched,
-            skippedCount,
+        let cancelled = false;
+        setBulkPreviewLoading(true);
+        const timer = setTimeout(async () => {
+            try {
+                const res = await api.previewAdminFlashSaleRange(selectedSessionId, {
+                    productIds: bulkSelectedProductIds,
+                    tiers: parsedBulkTiers,
+                    quota: promoQuota,
+                });
+                if (!cancelled) setBulkPreviewData(res.data?.data || null);
+            } catch {
+                // Preview error (mis. range overlap saat mengetik) tidak
+                // memunculkan toast; apply tetap memunculkan error backend.
+                if (!cancelled) setBulkPreviewData(null);
+            } finally {
+                if (!cancelled) setBulkPreviewLoading(false);
+            }
+        }, 400);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
         };
-    }, [catalogProducts, bulkSelectedProductIds, bulkTiers]);
+    }, [promoMode, selectedSession, selectedSessionId, bulkSelectedProductIds, parsedBulkTiers, bulkQuota]);
 
     const handleAddSession = async (e) => {
         e.preventDefault();
@@ -568,51 +591,36 @@ const FlashSaleTab = () => {
         if (!Number.isInteger(promoQuota) || promoQuota < 1) {
             return notifyError('Kuota per varian minimal 1');
         }
-        if (bulkPreview.selectedProductCount === 0) {
+        if (bulkSelectedProductIds.length === 0) {
             return notifyError('Pilih minimal 1 produk terlebih dahulu');
         }
-        if (bulkPreview.matched.length === 0) {
+        if (parsedBulkTiers.length === 0) {
+            return notifyError('Isi minimal 1 range harga yang valid');
+        }
+        if (bulkPreviewLoading || !bulkPreviewData) {
+            return notifyError('Preview belum siap, tunggu sebentar');
+        }
+        if ((bulkPreviewData.matchedCount || 0) === 0) {
             return notifyError('Tidak ada varian yang cocok dengan range harga atau harga promo masih >= harga normal');
         }
 
         setIsSaving(true);
-        const total = bulkPreview.matched.length;
-        let successCount = 0;
-        let failCount = 0;
-        setBulkProgress({ done: 0, total });
-
         try {
-            const CHUNK_SIZE = 5;
-            for (let i = 0; i < total; i += CHUNK_SIZE) {
-                const chunk = bulkPreview.matched.slice(i, i + CHUNK_SIZE);
-                const results = await Promise.allSettled(
-                    chunk.map((entry) =>
-                        api.addAdminFlashSaleItem(selectedSession.id, {
-                            productId: entry.product.id,
-                            variantId: entry.variant.id,
-                            variantDbId: entry.variant.db_id,
-                            markup: entry.markup,
-                            quota: promoQuota,
-                        })
-                    )
-                );
-                for (const r of results) {
-                    if (r.status === 'fulfilled') successCount++;
-                    else failCount++;
-                }
-                setBulkProgress({ done: Math.min(total, i + chunk.length), total });
-            }
-
+            const res = await api.addAdminFlashSaleRange(selectedSession.id, {
+                productIds: bulkSelectedProductIds,
+                tiers: parsedBulkTiers,
+                quota: promoQuota,
+            });
+            const data = res.data?.data || {};
+            const skippedText = (data.skippedCount || 0) > 0
+                ? ` (${data.skippedCount} dilewati: ${formatSkippedReasons(data.skippedByReason)})`
+                : '';
+            notifySuccess(`${data.insertedCount || 0} varian berhasil ditambahkan ke ${selectedSession.title}${skippedText}`);
+            setBulkPreviewData(null);
             await fetchSessions();
-            if (failCount === 0) {
-                notifySuccess(`${successCount} varian berhasil ditambahkan ke ${selectedSession.title}`);
-            } else {
-                notifySuccess(`${successCount} varian ditambahkan (${failCount} gagal/duplikat)`);
-            }
         } catch (err) {
             notifyError(err.response?.data?.error || 'Gagal menambahkan produk massal ke Flash Sale');
         } finally {
-            setBulkProgress(null);
             setIsSaving(false);
         }
     };
@@ -1123,28 +1131,34 @@ const FlashSaleTab = () => {
                                             </div>
                                         </div>
 
-                                        {/* 3. Ringkasan Preview Massal */}
+                                        {/* 3. Ringkasan Preview Massal (dihitung backend) */}
                                         <div className="bg-purple-50/70 border border-purple-200/80 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
                                             <span className="text-purple-900">
-                                                Siap masuk: <strong>{bulkPreview.matched.length} varian</strong> dari{' '}
-                                                <strong>{bulkPreview.selectedProductCount} produk</strong>
+                                                {bulkPreviewLoading ? (
+                                                    'Menghitung preview di server…'
+                                                ) : (
+                                                    <>
+                                                        Siap masuk: <strong>{bulkPreviewData?.matchedCount || 0} varian</strong> dari{' '}
+                                                        <strong>{bulkPreviewData?.productCount || 0} produk</strong>
+                                                    </>
+                                                )}
                                             </span>
-                                            {bulkPreview.skippedCount > 0 && (
+                                            {bulkPreviewData?.skippedCount > 0 && (
                                                 <span className="text-[11px] text-amber-700 font-semibold">
-                                                    ({bulkPreview.skippedCount} varian dilewati karena di luar range / tidak lebih murah)
+                                                    ({bulkPreviewData.skippedCount} dilewati: {formatSkippedReasons(bulkPreviewData.skippedByReason)})
                                                 </span>
                                             )}
                                         </div>
 
                                         <button
                                             type="submit"
-                                            disabled={isSaving || bulkPreview.matched.length === 0}
+                                            disabled={isSaving || bulkPreviewLoading || !(bulkPreviewData?.matchedCount > 0)}
                                             className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                                         >
                                             <Plus size={16} />
-                                            {bulkProgress
-                                                ? `Menyimpan ${bulkProgress.done}/${bulkProgress.total} varian...`
-                                                : `Tambahkan Massal (${bulkPreview.matched.length} Varian)`}
+                                            {isSaving
+                                                ? 'Menyimpan…'
+                                                : `Tambahkan Massal (${bulkPreviewData?.matchedCount || 0} Varian)`}
                                         </button>
                                     </div>
                                 ) : (

@@ -9,6 +9,7 @@ import {
     Package,
     Zap,
     ShoppingBag,
+    Layers,
     Receipt,
     LifeBuoy,
     Bell,
@@ -34,6 +35,7 @@ const menuGroups = [
         items: [
             { id: 'sekalipay', label: 'Sekalipay', icon: Wallet },
             { id: 'okeconnect', label: 'OkeConnect', icon: Server },
+            { id: 'melo', label: 'Melo', icon: Layers },
             { id: 'featured', label: 'Best Seller', icon: Star },
             { id: 'flashsale', label: 'Flash Sale', icon: Zap },
             { id: 'products', label: 'Layanan Jasa', icon: Package },

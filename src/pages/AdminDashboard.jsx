@@ -19,6 +19,7 @@ import SettingsTab from '../components/admin/SettingsTab';
 import FeaturedTab from '../components/admin/FeaturedTab';
 import FlashSaleTab from '../components/admin/FlashSaleTab';
 import OkeconnectTab from '../components/admin/OkeconnectTab';
+import MeloTab from '../components/admin/MeloTab';
 import UsersTab from '../components/admin/UsersTab';
 import TransactionsTab from '../components/admin/TransactionsTab';
 import TicketsTab from '../components/admin/TicketsTab';
@@ -28,7 +29,7 @@ import DailyReportTab from '../components/admin/DailyReportTab';
 const ACTIVE_TAB_STORAGE_KEY = 'adminActiveTab';
 const VALID_TABS = [
     'dashboard', 'revenue', 'laporan',
-    'sekalipay', 'okeconnect', 'featured', 'flashsale', 'products',
+    'sekalipay', 'okeconnect', 'melo', 'featured', 'flashsale', 'products',
     'orders', 'transactions', 'tickets', 'notifikasi',
     'users', 'settings',
 ];
@@ -52,7 +53,7 @@ const getCanonicalProductGroup = (name) => {
     if (!name) return '';
     return name
         .toLowerCase()
-        .replace(/\(okeconnect\)|\(sekalipay\)|\(fincloud\)/gi, '')
+        .replace(/\(okeconnect\)|\(sekalipay\)|\(melo\)|\(fincloud\)/gi, '')
         .replace(/^top\s*up\s*(saldo)?\s*/i, '')
         .replace(/^topup\s*(saldo)?\s*/i, '')
         .replace(/^saldo\s+/i, '')
@@ -86,9 +87,13 @@ const AdminDashboard = () => {
     const [okeconnectPostpaidSync, setOkeconnectPostpaidSync] = useState(null);
     const [okeconnectLoading, setOkeconnectLoading] = useState(false);
     const [okeconnectSearch, setOkeconnectSearch] = useState('');
+    const [meloProducts, setMeloProducts] = useState([]);
+    const [meloBalance, setMeloBalance] = useState(null);
+    const [meloSync, setMeloSync] = useState(null);
+    const [meloLoading, setMeloLoading] = useState(false);
+    const [meloSearch, setMeloSearch] = useState('');
     const [expandedProduct, setExpandedProduct] = useState(null);
     const [syncInProgress, setSyncInProgress] = useState(false);
-    const [globalMarkupValue, setGlobalMarkupValue] = useState('');
     const [featuredProducts, setFeaturedProducts] = useState([]);
     const [featuredLoading, setFeaturedLoading] = useState(false);
     const [error] = useState(null);
@@ -159,12 +164,28 @@ const AdminDashboard = () => {
         setOkeconnectLoading(false);
     }, []);
 
+    const fetchMelo = useCallback(async () => {
+        setMeloLoading(true);
+        try {
+            const [prodRes, balRes, syncRes] = await Promise.all([
+                api.getAdminProducts({ vendor: 'melo' }).catch(() => ({ data: [] })),
+                api.getAdminBalance('melo').catch(() => ({ data: null })),
+                api.getAdminSyncStatus('melo').catch(() => ({ data: null }))
+            ]);
+            setMeloProducts(prodRes.data || []);
+            setMeloBalance(balRes.data?.data || balRes.data);
+            setMeloSync(syncRes.data?.lastSync || syncRes.data);
+        } catch (e) { console.error('Gagal fetch melo:', e); }
+        setMeloLoading(false);
+    }, []);
+
     const fetchData = async () => {
         setLoading(true);
         try {
             await Promise.all([fetchOrders(), fetchServices(), fetchSettings()]);
             if (activeTab === 'sekalipay') await fetchSekalipay();
             if (activeTab === 'okeconnect') await fetchOkeconnect();
+            if (activeTab === 'melo') await fetchMelo();
             if (activeTab === 'featured') await fetchFeaturedProducts();
         } catch (err) {
             console.error('fetchData error:', err);
@@ -276,6 +297,13 @@ const AdminDashboard = () => {
         }
     }, [activeTab, isLogin, fetchOkeconnect]);
 
+    useEffect(() => {
+        if (isLogin && activeTab === 'melo') {
+            const timer = setTimeout(() => fetchMelo(), 0);
+            return () => clearTimeout(timer);
+        }
+    }, [activeTab, isLogin, fetchMelo]);
+
 
     // ---- Auth ----
     const handleLogin = async (e) => {
@@ -338,19 +366,6 @@ const AdminDashboard = () => {
             notifyError(err.response?.data?.error || 'Sync gagal');
         }
         setSyncInProgress(false);
-    };
-
-    const handleGlobalMarkup = async () => {
-        const val = parseInt(globalMarkupValue);
-        if (isNaN(val) || val < 0) { notifyWarning('Masukkan nilai markup yang valid'); return; }
-        try {
-            const res = await api.applyGlobalMarkup('sekalipay', val);
-            notifySuccess(res.data.message);
-            setGlobalMarkupValue('');
-            await fetchSekalipay();
-        } catch (err) {
-            notifyError(err.response?.data?.error || 'Gagal menerapkan markup');
-        }
     };
 
     const handleMarkupUpdate = async (productId, variantId, markup) => {
@@ -445,19 +460,6 @@ const AdminDashboard = () => {
         }
     };
 
-    const handleOkeconnectGlobalMarkup = async () => {
-        const val = parseInt(globalMarkupValue);
-        if (isNaN(val) || val < 0) { notifyWarning('Masukkan nilai markup yang valid'); return; }
-        try {
-            const res = await api.applyGlobalMarkup('okeconnect', val);
-            notifySuccess(res.data.message);
-            setGlobalMarkupValue('');
-            await fetchOkeconnect();
-        } catch (err) {
-            notifyError(err.response?.data?.error || 'Gagal menerapkan markup OkeConnect');
-        }
-    };
-
     const handleOkeconnectMarkupUpdate = async (productId, variantId, markup) => {
         try {
             await api.updateAdminMarkup(productId, { variantId, markup });
@@ -482,6 +484,58 @@ const AdminDashboard = () => {
             await api.toggleVariantHidden(variantId);
             await fetchOkeconnect();
             notifySuccess('Status tampilan varian berhasil diubah!');
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal mengubah visibilitas varian');
+        }
+    };
+
+    // ---- Melo handlers ----
+    const handleMeloSync = async (type = 'full') => {
+        setSyncInProgress(true);
+        try {
+            const res = await api.triggerSync('melo', type);
+            notifySuccess(`Sync Melo berhasil: ${res.data.productCount || res.data.productsUpserted || 0} produk disinkronkan`);
+            await fetchMelo();
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Sync Melo gagal');
+        }
+        setSyncInProgress(false);
+    };
+
+    const handleMeloSetChannels = async (productId, channels) => {
+        try {
+            await api.updateAdminChannels(productId, channels);
+            await fetchMelo();
+            notifySuccess('Channel produk berhasil diperbarui.');
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal memperbarui channel produk');
+        }
+    };
+
+    const handleMeloMarkupUpdate = async (productId, variantId, markup) => {
+        try {
+            await api.updateAdminMarkup(productId, { variantId, markup });
+            await fetchMelo();
+            notifySuccess('Markup Melo berhasil diupdate!');
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal update markup Melo');
+        }
+    };
+
+    const handleMeloToggleProduct = async (productId) => {
+        try {
+            await api.toggleAdminProduct(productId);
+            await fetchMelo();
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal mengubah status produk Melo');
+        }
+    };
+
+    const handleMeloToggleVariantHidden = async (productId, variantId) => {
+        try {
+            const res = await api.patch(`/admin/products/products/${productId}/variant/${variantId}/toggle-hidden`);
+            await fetchMelo();
+            notifySuccess(res.data.is_hidden ? 'Varian disembunyikan!' : 'Varian ditampilkan!');
         } catch (err) {
             notifyError(err.response?.data?.error || 'Gagal mengubah visibilitas varian');
         }
@@ -531,6 +585,7 @@ const AdminDashboard = () => {
         try {
             await api.updateVariantNote(noteTarget.productId, noteTarget.variantId, note);
             if (noteTarget.vendor === 'okeconnect') await fetchOkeconnect();
+            else if (noteTarget.vendor === 'melo') await fetchMelo();
             else await fetchSekalipay();
             notifySuccess('Catatan varian berhasil disimpan!');
             setNoteTarget(null);
@@ -639,6 +694,13 @@ const AdminDashboard = () => {
                                     <span className="font-bold">{okeconnectBalance.balance ? `Rp ${Number(okeconnectBalance.balance).toLocaleString('id-ID')}` : 'Rp 0'}</span>
                                 </div>
                             )}
+                            {meloBalance !== null && (
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>Melo{meloBalance.is_sandbox_mode ? ' (Sandbox)' : ''}:</span>
+                                    <span className="font-bold">{meloBalance.balance ? `Rp ${Number(meloBalance.balance).toLocaleString('id-ID')}` : 'Rp 0'}</span>
+                                </div>
+                            )}
                         </div>
                         {/* Status Toko Pill */}
                         {(() => {
@@ -679,11 +741,11 @@ const AdminDashboard = () => {
                             sekalipayProducts={sekalipayProducts} sekalipayBalance={sekalipayBalance}
                             sekalipaySync={sekalipaySync} sekalipayLoading={sekalipayLoading}
                             sekalipaySearch={sekalipaySearch} setSekalipaySearch={setSekalipaySearch}
-                            handleSync={handleSync} handleGlobalMarkup={handleGlobalMarkup}
+                            handleSync={handleSync}
                             handleMarkupUpdate={handleMarkupUpdate} handleToggleProduct={handleToggleProduct}
                             handleSetChannels={handleSekalipaySetChannels}
                             syncInProgress={syncInProgress}
-                            globalMarkupValue={globalMarkupValue} setGlobalMarkupValue={setGlobalMarkupValue}
+                            onReloadProducts={fetchSekalipay}
                             expandedProduct={expandedProduct} setExpandedProduct={setExpandedProduct}
                             handleToggleVariantHidden={handleToggleVariantHidden}
                             onEditVariantNote={(product, variant) => openVariantNoteModal(product, variant, 'sekalipay')}
@@ -698,14 +760,31 @@ const AdminDashboard = () => {
                             okeconnectPostpaidSync={okeconnectPostpaidSync}
                             okeconnectLoading={okeconnectLoading}
                             okeconnectSearch={okeconnectSearch} setOkeconnectSearch={setOkeconnectSearch}
-                            handleSync={handleOkeconnectSync} handleGlobalMarkup={handleOkeconnectGlobalMarkup}
+                            handleSync={handleOkeconnectSync}
                             handleMarkupUpdate={handleOkeconnectMarkupUpdate} handleToggleProduct={handleOkeconnectToggleProduct}
                             handleSetChannels={handleOkeconnectSetChannels}
                             syncInProgress={syncInProgress}
-                            globalMarkupValue={globalMarkupValue} setGlobalMarkupValue={setGlobalMarkupValue}
+                            onReloadProducts={fetchOkeconnect}
                             expandedProduct={expandedProduct} setExpandedProduct={setExpandedProduct}
                             handleToggleVariantHidden={handleOkeconnectToggleVariantHidden}
                             onEditVariantNote={(product, variant) => openVariantNoteModal(product, variant, 'okeconnect')}
+                        />
+                    )}
+                    {activeTab === 'melo' && (
+                        <MeloTab
+                            meloProducts={meloProducts}
+                            meloBalance={meloBalance}
+                            meloSync={meloSync}
+                            meloLoading={meloLoading}
+                            meloSearch={meloSearch} setMeloSearch={setMeloSearch}
+                            handleSync={handleMeloSync}
+                            handleMarkupUpdate={handleMeloMarkupUpdate} handleToggleProduct={handleMeloToggleProduct}
+                            handleSetChannels={handleMeloSetChannels}
+                            syncInProgress={syncInProgress}
+                            onReloadProducts={fetchMelo}
+                            expandedProduct={expandedProduct} setExpandedProduct={setExpandedProduct}
+                            handleToggleVariantHidden={handleMeloToggleVariantHidden}
+                            onEditVariantNote={(product, variant) => openVariantNoteModal(product, variant, 'melo')}
                         />
                     )}
                     {activeTab === 'revenue' && <RevenueTab orders={orders} settings={settings} updateSetting={updateSetting} />}

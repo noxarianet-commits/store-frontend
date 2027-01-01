@@ -29,7 +29,9 @@ const ServerSelector = ({ servers = [], activeVendor, onSelectServer }) => {
                         ? 'Sekalipay'
                         : server.vendor === 'okeconnect'
                             ? 'OkeConnect'
-                            : server.vendor;
+                            : server.vendor === 'melo'
+                                ? 'Melo'
+                                : server.vendor;
 
                     return (
                         <button

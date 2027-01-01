@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Search, Loader2, Package, CheckCircle2, DollarSign, Zap,
     ChevronDown, Eye, EyeOff, StickyNote, Smartphone, Globe } from 'lucide-react';
 import ChannelToggle from './ChannelToggle';
+import MarkupTiersCard from './MarkupTiersCard';
 
 const OkeconnectTab = ({
     okeconnectProducts, okeconnectPostpaidProducts = [],
     okeconnectBalance, okeconnectSync, okeconnectPostpaidSync, okeconnectLoading,
     okeconnectSearch, setOkeconnectSearch,
-    handleSync, handleGlobalMarkup, handleMarkupUpdate, handleToggleProduct,
+    handleSync, handleMarkupUpdate, handleToggleProduct,
     handleSetChannels,
-    syncInProgress, globalMarkupValue, setGlobalMarkupValue,
+    syncInProgress, onReloadProducts,
     expandedProduct, setExpandedProduct,
     handleToggleVariantHidden, onEditVariantNote
 }) => {
@@ -132,36 +133,13 @@ const OkeconnectTab = ({
                 </div>
             </div>
 
-            {/* Global Markup */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
-                <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                    <DollarSign size={16} className="text-emerald-600" /> Markup Global OkeConnect
-                </h3>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <div className="flex items-center gap-2 flex-1 sm:max-w-[240px]">
-                        <span className="text-xs font-bold text-slate-400">Rp</span>
-                        <input
-                            type="number"
-                            value={globalMarkupValue}
-                            onChange={(e) => setGlobalMarkupValue(e.target.value)}
-                            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-purple-500"
-                            placeholder="1000"
-                        />
-                    </div>
-                    <button
-                        onClick={handleGlobalMarkup}
-                        className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2"
-                    >
-                        Terapkan ke Semua
-                    </button>
-                </div>
-                <p className="text-[11px] text-slate-500 mt-2">
-                    Terapkan markup nominal tetap ke semua varian OkeConnect.
-                    {isPostpaidView
-                        ? ' Untuk tagihan, markup adalah biaya layanan yang ditambahkan ke nominal tagihan.'
-                        : ' Harga jual = Harga dasar + Markup.'}
-                </p>
-            </div>
+            {/* Markup by range (prepaid only; postpaid service fees stay per-variant) */}
+            <MarkupTiersCard
+                vendor="okeconnect"
+                title="Markup per Range Harga Dasar — OkeConnect"
+                description="Range dibandingkan ke harga dasar. Hanya berlaku untuk produk prepaid — produk tagihan/postpaid tidak termasuk. Varian di luar semua range tidak diubah."
+                onApplied={onReloadProducts}
+            />
 
             {/* Search */}
             <div className="relative">
@@ -256,6 +234,16 @@ const OkeconnectTab = ({
                                             {/* Expanded Variants */}
                                             {isExpanded && (
                                                 <div className="border-t border-slate-100 p-4 bg-slate-50/40 rounded-b-2xl">
+                                                    {product.product_type !== 'postpaid' && (
+                                                        <div className="mb-3">
+                                                            <MarkupTiersCard
+                                                                productId={product.id}
+                                                                title={`Range Markup Produk — ${product.name}`}
+                                                                description="Range dibandingkan ke harga dasar. Hanya varian produk ini yang berubah; varian di luar semua range tidak diubah."
+                                                                onApplied={onReloadProducts}
+                                                            />
+                                                        </div>
+                                                    )}
                                                     <div className="overflow-x-auto no-scrollbar pb-1">
                                                         <div className="min-w-[620px]">
                                                             <div className="grid grid-cols-12 gap-2 mb-2 px-2">
