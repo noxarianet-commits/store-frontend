@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Search, Loader2, Package, CheckCircle2, DollarSign, Zap,
-    ChevronDown, Eye, EyeOff, StickyNote } from 'lucide-react';
+    ChevronDown, Eye, EyeOff, StickyNote, SlidersHorizontal } from 'lucide-react';
 import ChannelToggle from './ChannelToggle';
 import MarkupTiersCard from './MarkupTiersCard';
+import api from '../../api';
+import { notifyError, notifySuccess, notifyWarning, confirmAction } from '../../utils/notify';
 
 function nominalOf(variant) {
     const fromMeta = Number(variant?.provider_meta?.nominal_value) || 0;
@@ -51,6 +53,105 @@ const MeloTab = ({
     handleToggleVariantHidden, onEditVariantNote
 }) => {
     const [expandedNominals, setExpandedNominals] = useState({});
+    const [rangeTargetProductId, setRangeTargetProductId] = useState('all');
+    const [rangeMin, setRangeMin] = useState('1000');
+    const [rangeMax, setRangeMax] = useState('300000');
+    const [rangeProgress, setRangeProgress] = useState(null);
+
+    const rangeStats = useMemo(() => {
+        const minVal = Math.max(0, Number(rangeMin) || 0);
+        const maxRaw = String(rangeMax || '').trim();
+        const maxVal = maxRaw === '' ? Infinity : Number(maxRaw);
+        const validRange = Number.isFinite(minVal) && (maxVal === Infinity || (Number.isFinite(maxVal) && maxVal >= minVal));
+
+        const targetProducts = rangeTargetProductId === 'all'
+            ? (meloProducts || [])
+            : (meloProducts || []).filter((p) => String(p.id) === String(rangeTargetProductId));
+
+        const toHideOutside = [];
+        const toShowInside = [];
+        let insideCount = 0;
+        let outsideCount = 0;
+
+        if (validRange) {
+            for (const prod of targetProducts) {
+                for (const v of prod.variants || []) {
+                    const nom = nominalOf(v) || Number(v.base_price || 0);
+                    const isInside = nom >= minVal && nom <= maxVal;
+                    if (isInside) {
+                        insideCount++;
+                        if (v.is_hidden) toShowInside.push(v);
+                    } else {
+                        outsideCount++;
+                        if (!v.is_hidden) toHideOutside.push(v);
+                    }
+                }
+            }
+        }
+
+        return {
+            validRange,
+            minVal,
+            maxVal,
+            insideCount,
+            outsideCount,
+            toHideOutside,
+            toShowInside,
+        };
+    }, [meloProducts, rangeTargetProductId, rangeMin, rangeMax]);
+
+    const applyBulkVisibilityRange = async (mode) => {
+        if (!rangeStats.validRange) {
+            return notifyWarning('Range nominal tidak valid. Pastikan "Sampai Maksimal" >= "Dari Nominal".');
+        }
+
+        const targets = mode === 'hide_outside'
+            ? rangeStats.toHideOutside
+            : [...rangeStats.toHideOutside, ...rangeStats.toShowInside];
+
+        if (targets.length === 0) {
+            return notifySuccess('Semua SKU sudah sesuai batas nominal tersebut.');
+        }
+
+        const maxLabel = rangeStats.maxVal === Infinity ? '∞' : `Rp ${rangeStats.maxVal.toLocaleString('id-ID')}`;
+        const confirmed = await confirmAction({
+            title: mode === 'hide_outside' ? 'Sembunyikan SKU di luar batas?' : 'Terapkan batas tampil nominal?',
+            text: mode === 'hide_outside'
+                ? `${targets.length} SKU di luar range Rp ${rangeStats.minVal.toLocaleString('id-ID')} – ${maxLabel} akan disembunyikan.`
+                : `${rangeStats.toHideOutside.length} SKU di luar batas akan disembunyikan dan ${rangeStats.toShowInside.length} SKU di dalam batas akan ditampilkan.`,
+            confirmText: 'Ya, Proses',
+        });
+        if (!confirmed) return;
+
+        setRangeProgress({ done: 0, total: targets.length });
+        let successCount = 0;
+        let failCount = 0;
+
+        try {
+            const CHUNK_SIZE = 5;
+            for (let i = 0; i < targets.length; i += CHUNK_SIZE) {
+                const chunk = targets.slice(i, i + CHUNK_SIZE);
+                const results = await Promise.allSettled(
+                    chunk.map((v) => api.toggleVariantHidden(v.id || v.db_id))
+                );
+                for (const r of results) {
+                    if (r.status === 'fulfilled') successCount++;
+                    else failCount++;
+                }
+                setRangeProgress({ done: Math.min(targets.length, i + chunk.length), total: targets.length });
+            }
+            await onReloadProducts?.();
+            if (failCount === 0) {
+                notifySuccess(`Berhasil memperbarui ${successCount} SKU sesuai batas nominal.`);
+            } else {
+                notifySuccess(`${successCount} SKU diperbarui (${failCount} gagal).`);
+            }
+        } catch (err) {
+            notifyError(err.response?.data?.error || 'Gagal menerapkan batas nominal');
+        } finally {
+            setRangeProgress(null);
+        }
+    };
 
     const filtered = (meloProducts || []).filter(p =>
         p.name?.toLowerCase().includes((meloSearch || '').toLowerCase()) ||
@@ -151,6 +252,99 @@ const MeloTab = ({
                 description="Range dibandingkan ke harga dasar. Berlaku ke semua SKU route (termasuk yang hidden). Varian di luar semua range tidak diubah."
                 onApplied={onReloadProducts}
             />
+
+            {/* Batas Nominal Tampil Massal (Contoh: Max 300rb agar tidak klik 1 per 1 sampai 5jt) */}
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <SlidersHorizontal size={16} className="text-purple-600" />
+                            Batas Nominal Tampil (Massal)
+                        </h3>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                            Sembunyikan semua nominal di luar batas (misal di atas Rp 300.000) sekaligus tanpa perlu klik satu per satu.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            Target Produk
+                        </label>
+                        <select
+                            value={rangeTargetProductId}
+                            onChange={(e) => setRangeTargetProductId(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-purple-500"
+                        >
+                            <option value="all">Semua Produk Melo ({(meloProducts || []).length})</option>
+                            {(meloProducts || []).map((p) => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            Tampilkan Dari (Rp)
+                        </label>
+                        <input
+                            type="number"
+                            min="0"
+                            value={rangeMin}
+                            onChange={(e) => setRangeMin(e.target.value)}
+                            placeholder="1000"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            Sampai Maksimal (Rp)
+                        </label>
+                        <input
+                            type="number"
+                            min="0"
+                            value={rangeMax}
+                            onChange={(e) => setRangeMax(e.target.value)}
+                            placeholder="300000"
+                            className="w-full bg-slate-50 border border-purple-200 rounded-xl px-3 py-2 text-xs font-bold text-purple-700 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                        Dalam batas: <strong className="text-emerald-700">{rangeStats.insideCount} SKU</strong> · Di luar batas: <strong className="text-rose-600">{rangeStats.outsideCount} SKU</strong>
+                    </span>
+                    <span className="text-slate-500">
+                        Perlu disembunyikan: <strong>{rangeStats.toHideOutside.length}</strong> · Perlu ditampilkan: <strong>{rangeStats.toShowInside.length}</strong>
+                    </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                    <button
+                        type="button"
+                        disabled={Boolean(rangeProgress) || rangeStats.toHideOutside.length === 0}
+                        onClick={() => applyBulkVisibilityRange('hide_outside')}
+                        className="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                        {rangeProgress ? <Loader2 size={14} className="animate-spin" /> : <EyeOff size={14} />}
+                        <span>
+                            {rangeProgress
+                                ? `Memproses ${rangeProgress.done}/${rangeProgress.total} SKU...`
+                                : `Sembunyikan di Luar Batas (${rangeStats.toHideOutside.length} SKU)`}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        disabled={Boolean(rangeProgress) || (rangeStats.toHideOutside.length + rangeStats.toShowInside.length === 0)}
+                        onClick={() => applyBulkVisibilityRange('sync_both')}
+                        className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                        {rangeProgress ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
+                        <span>Terapkan Penuh (Tampil &amp; Sembunyikan)</span>
+                    </button>
+                </div>
+            </div>
 
             {/* Search */}
             <div className="relative">
