@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Megaphone, X, ChevronDown, ChevronUp, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost, HelpCircle } from 'lucide-react';
 import api from '../api';
@@ -11,6 +11,13 @@ import CategoryTabs from '../components/home/CategoryTabs';
 import StructuredProductList from '../components/home/StructuredProductList';
 import TestimonialCarousel from '../components/home/TestimonialCarousel';
 import { getWaNumber, getWaUrl, formatWaDisplay, getWaGroupLink } from '../utils/waUtils';
+import {
+    getLandingTabFromSearch,
+    normalizeLandingTab,
+    rememberLandingTab,
+    saveLandingScroll,
+    readLandingScroll,
+} from '../utils/landingTab';
 import { useAuth } from '../contexts/AuthContext';
 import UserMenu from '../components/auth/UserMenu';
 
@@ -89,7 +96,11 @@ const LandingPage = () => {
     const [testimonials, setTestimonials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
-    const [activeTab, setActiveTab] = useState('all');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const activeTab = getLandingTabFromSearch(searchParams.toString());
+    const initialTabRef = useRef(activeTab);
+    const scrollRestoredRef = useRef(false);
+    const scrollReadyRef = useRef(false);
     
     const { user, isLoading: authLoading } = useAuth();
     const { theme } = useTheme();
@@ -267,6 +278,61 @@ const LandingPage = () => {
 
         return () => clearTimeout(timer);
     }, [loading, settings.info_modal_active]);
+
+    // Simpan tab aktif sebagai fallback saat user kembali dari halaman produk.
+    useEffect(() => {
+        rememberLandingTab(activeTab);
+    }, [activeTab]);
+
+    // Restore posisi scroll tab saat refresh atau kembali dari halaman produk.
+    // Dijalankan setelah data selesai dimuat supaya tinggi konten sudah tersedia.
+    useEffect(() => {
+        if (loading || scrollRestoredRef.current) return undefined;
+        scrollRestoredRef.current = true;
+
+        const saved = activeTab === initialTabRef.current ? readLandingScroll(activeTab) : null;
+        if (saved === null) {
+            scrollReadyRef.current = true;
+            return undefined;
+        }
+
+        const frame = requestAnimationFrame(() => {
+            window.scrollTo({ top: saved, left: 0, behavior: 'auto' });
+            scrollReadyRef.current = true;
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [loading, activeTab]);
+
+    useEffect(() => {
+        if (loading) return undefined;
+        let frame = null;
+        const handleScroll = () => {
+            if (!scrollReadyRef.current || frame !== null) return;
+            frame = requestAnimationFrame(() => {
+                frame = null;
+                if (scrollReadyRef.current) saveLandingScroll(activeTab, window.scrollY);
+            });
+        };
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            if (frame !== null) cancelAnimationFrame(frame);
+        };
+    }, [loading, activeTab]);
+
+    const handleTabChange = (nextTab) => {
+        const normalized = normalizeLandingTab(nextTab);
+        if (normalized === activeTab) return;
+
+        // Posisi scroll saat ini dipakai untuk tab lama maupun tab tujuan.
+        saveLandingScroll(activeTab, window.scrollY);
+        saveLandingScroll(normalized, window.scrollY);
+
+        const nextParams = new URLSearchParams(searchParams);
+        if (normalized === 'all') nextParams.delete('tab');
+        else nextParams.set('tab', normalized);
+        setSearchParams(nextParams, { replace: true, preventScrollReset: true });
+    };
 
     // Terapkan filter visibilitas Server 1 / 2 / 3 ke produk beranda agar status Tersedia/Habis akurat
     const serverVis = (homeData?.settings?.server_visibility && typeof homeData.settings.server_visibility === 'object')
@@ -464,7 +530,7 @@ const LandingPage = () => {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <CategoryTabs
                         activeTab={activeTab}
-                        onTabChange={setActiveTab}
+                        onTabChange={handleTabChange}
                     />
 
                 {/* ═══ PRODUCT GRID ═══ */}

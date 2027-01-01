@@ -26,6 +26,7 @@ import { getTargetIdentifier, getSafeAccountName } from '../utils/accountValidat
 import { isMandatoryValidationForChannel } from '../utils/validationFlags';
 import PaymentStep from '../components/product/PaymentStep';
 import { getSessionStatus } from '../utils/flashSaleStorage';
+import { buildLandingPath, readStoredLandingTab } from '../utils/landingTab';
 import ProductNote from '../components/ui/ProductNote';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -286,6 +287,10 @@ const ProductPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
+    const stateFrom = location.state?.from;
+    const returnTo = (typeof stateFrom === 'string' && stateFrom.startsWith('/') && !stateFrom.startsWith('//'))
+        ? stateFrom
+        : buildLandingPath(readStoredLandingTab());
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -1204,7 +1209,7 @@ const ProductPage = () => {
         <div className="min-h-screen flex items-center justify-center">
             <div className="text-center">
                 <p className="text-slate-800 text-lg font-bold mb-2">Produk tidak ditemukan.</p>
-                <Link to="/" className="text-purple-600 text-sm hover:underline">Kembali ke beranda</Link>
+                <Link to={returnTo} className="text-purple-600 text-sm hover:underline">Kembali ke beranda</Link>
             </div>
         </div>
     );
@@ -1274,6 +1279,18 @@ const ProductPage = () => {
     // Samakan dengan step 1 supaya tombol tidak terlihat aktif tapi gagal.
     const isVariantSoldOut = !selectedVariant || selectedVariant.stock === 0 || product?.status === 'sold_out';
     const isCheckoutDisabled = isSubmitting || isValidating || isShopClosed || isVariantSoldOut;
+    const isStepOneDisabled = isVariantSoldOut || isShopClosed;
+
+    const handleStepOneNext = () => {
+        if (isStepOneDisabled) return;
+        if (isServiceProduct) {
+            const waText = `Halo Noxarianet, saya ingin memesan ${product.name} - Varian: ${selectedVariant?.name || '-'}${(selectedVariant?.sell_price || selectedVariant?.price) ? ` dengan harga ${formatRp(selectedVariant.sell_price || selectedVariant.price)}` : ''}.`;
+            window.open(getWaUrl(settings, waText), '_blank');
+            return;
+        }
+        setStep(2);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     // ── Satu pintu masuk checkout: validasi otomatis lalu buat pembayaran ──
     const handleProceedToPayment = async () => {
@@ -1342,12 +1359,12 @@ const ProductPage = () => {
             {/* HEADER (Non-sticky agar tidak pernah menutupi kartu produk) */}
             <nav className="relative z-40 bg-white border-b border-purple-100/80 shadow-2xs">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center">
-                    <Link to="/" className="flex items-center gap-2.5">
+                    <Link to={returnTo} className="flex items-center gap-2.5">
                         <img src="/logo.png" alt="Noxarianet" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain" />
                         <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Noxaria<span className="text-purple-600">net</span></span>
                     </Link>
                     <Link
-                        to="/"
+                        to={returnTo}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-purple-700 bg-white border border-slate-200 hover:border-purple-200 px-3 py-1.5 rounded-xl transition-colors shadow-2xs"
                     >
                         <ArrowLeft size={14} />
@@ -1634,29 +1651,40 @@ const ProductPage = () => {
                                         </div>
                                     </div>
                                 )}
-                                <div className="flex gap-3 mt-5">
-                                    <button
-                                        onClick={() => { window.scrollTo(0, 0); navigate('/'); }}
-                                        className="w-1/3 bg-white hover:bg-slate-50 py-3.5 rounded-xl font-semibold text-slate-700 transition-colors border border-slate-200 text-sm"
-                                    >Kembali</button>
-                                    <button
-                                        onClick={() => {
-                                            if (isServiceProduct) {
-                                                const waText = `Halo Noxarianet, saya ingin memesan ${product.name} - Varian: ${selectedVariant?.name || '-'}${(selectedVariant?.sell_price || selectedVariant?.price) ? ` dengan harga ${formatRp(selectedVariant.sell_price || selectedVariant.price)}` : ''}.`;
-                                                window.open(getWaUrl(settings, waText), '_blank');
-                                            } else {
-                                                setStep(2);
-                                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                                            }
-                                        }}
-                                        disabled={product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0) || settings.shop_status?.isOpen === false}
-                                        className={`w-2/3 font-semibold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm ${(product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0) || settings.shop_status?.isOpen === false)
-                                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
-                                            : 'bg-purple-600 hover:bg-purple-700 text-white'
-                                            }`}
-                                    >
-                                        {(product.status === 'sold_out' || !selectedVariant || (selectedVariant.stock === 0)) ? 'Stok Habis' : settings.shop_status?.isOpen === false ? 'Toko Tutup' : isServiceProduct ? <>Hubungi WhatsApp <ChevronRight size={16} /></> : <>Lanjutkan {stepOnePrice > 0 ? `• ${formatRp(stepOnePrice)}` : ''} <ChevronRight size={16} /></>}
-                                    </button>
+                                {/* Action bar sticky: tetap mudah dijangkau meski daftar varian panjang */}
+                                <div className="sticky bottom-0 z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-5 rounded-b-2xl border-t border-purple-100 bg-white/95 backdrop-blur-md px-4 sm:px-6 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-10px_24px_-16px_rgba(124,58,237,0.3)]">
+                                    {selectedVariant && (
+                                        <div className="mb-2 flex min-w-0 items-center justify-between gap-2 text-[11px] text-slate-500">
+                                            <span className="truncate">
+                                                Dipilih: <span className="font-bold text-slate-700">{selectedVariant.name}</span>
+                                            </span>
+                                            {!isServiceProduct && stepOnePrice > 0 && (
+                                                <span className="shrink-0 font-mono font-bold text-purple-700">
+                                                    {formatRp(stepOnePrice)}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={() => navigate(returnTo)}
+                                            className="w-1/3 bg-white hover:bg-slate-50 py-3.5 rounded-xl font-semibold text-slate-700 transition-colors border border-slate-200 text-sm"
+                                        >Kembali</button>
+                                        <button
+                                            onClick={handleStepOneNext}
+                                            disabled={isStepOneDisabled}
+                                            className={`w-2/3 font-semibold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm ${isStepOneDisabled
+                                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
+                                                : 'bg-purple-600 hover:bg-purple-700 text-white'
+                                                }`}
+                                        >
+                                            {isStepOneDisabled
+                                                ? (isVariantSoldOut ? 'Stok Habis' : 'Toko Tutup')
+                                                : isServiceProduct
+                                                    ? <>Hubungi WhatsApp <ChevronRight size={16} /></>
+                                                    : <>Lanjutkan {stepOnePrice > 0 ? `• ${formatRp(stepOnePrice)}` : ''} <ChevronRight size={16} /></>}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         )}

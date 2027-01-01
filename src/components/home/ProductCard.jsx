@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Smartphone } from 'lucide-react';
 import { iconMap, iconColorMap, badgeColorMap } from '../../utils/iconConfig';
 import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
@@ -55,6 +55,7 @@ const ProductIcon = ({ product, fallbackIcon: FallbackIcon, className = '' }) =>
  * dan pembungkus putih bersih untuk nama aplikasi di bagian bawah.
  */
 const ProductCard = ({ product, showPrice = false }) => {
+    const location = useLocation();
     const [imageError, setImageError] = useState(false);
     const IconComp = iconMap[product.icon] || Smartphone;
     const iconColor = iconColorMap[product.icon] || 'bg-purple-50 text-purple-600';
@@ -83,6 +84,7 @@ const ProductCard = ({ product, showPrice = false }) => {
     return (
         <Link
             to={productLink}
+            state={{ from: `${location.pathname}${location.search}` }}
             title={product.name}
             className="group relative bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-purple-300 transition-all duration-200 flex flex-col shadow-[0_2px_10px_rgba(124,58,237,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(124,58,237,0.14)] hover:-translate-y-1 active:scale-[0.98]"
         >
