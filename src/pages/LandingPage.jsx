@@ -268,8 +268,27 @@ const LandingPage = () => {
         return () => clearTimeout(timer);
     }, [loading, settings.info_modal_active]);
 
+    // Terapkan filter visibilitas Server 1 / 2 / 3 ke produk beranda agar status Tersedia/Habis akurat
+    const serverVis = (homeData?.settings?.server_visibility && typeof homeData.settings.server_visibility === 'object')
+        ? homeData.settings.server_visibility
+        : {};
+
+    const applyServerVisibility = (p) => {
+        if (!p || !Array.isArray(p.servers) || p.servers.length === 0) return p;
+        const enabledServers = p.servers.filter((_, idx) => serverVis[`server${idx + 1}`] !== false);
+        const activeServers = enabledServers.length > 0 ? enabledServers : p.servers;
+        const activeVariants = activeServers.flatMap(s => (s.variants || []).filter(v => !v.is_hidden));
+        const hasStock = activeVariants.some(v => v.stock !== 0 && v.stock !== null && v.stock !== undefined);
+        return {
+            ...p,
+            servers: activeServers,
+            variants: activeVariants.length > 0 ? activeVariants : p.variants,
+            status: hasStock ? 'available' : p.status,
+        };
+    };
+
     // All products from home data + active Layanan Jasa from /services (deduplicated)
-    const baseProducts = homeData?.all_products || [];
+    const baseProducts = (homeData?.all_products || []).map(applyServerVisibility);
     const existingServiceKeys = new Set(
         baseProducts
             .filter(p => p?.is_service_table)
@@ -282,7 +301,7 @@ const LandingPage = () => {
 
     // Tampilkan HANYA produk yang diberi tanda bintang (Best Seller) dari dashboard admin
     const featuredMap = new Map();
-    (homeData?.featured_products || []).forEach(p => {
+    (homeData?.featured_products || []).map(applyServerVisibility).forEach(p => {
         if (p && p.id) featuredMap.set(p.id, p);
     });
     allProducts.filter(p => Boolean(p.is_featured)).forEach(p => {

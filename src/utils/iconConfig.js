@@ -109,6 +109,12 @@ export const categoryIconMap = {
  */
 export const isProductSoldOut = (product) => {
     if (product.is_service_table || (product.category && product.category.toLowerCase().includes('jasa'))) return false;
+    if (Array.isArray(product.servers) && product.servers.length > 0) {
+        const serverVariants = product.servers.flatMap(s => (s.variants || []).filter(v => !v.is_hidden));
+        if (serverVariants.length > 0) {
+            return serverVariants.every(v => v.stock === 0 || v.stock === null || v.stock === undefined);
+        }
+    }
     if (product.status === 'sold_out') return true;
     if (product.variants && Array.isArray(product.variants)) {
         if (product.variants.length === 0) return true;
