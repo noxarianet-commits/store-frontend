@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Smartphone } from 'lucide-react';
-import { iconMap, iconColorMap, badgeColorMap, isProductSoldOut } from '../../utils/iconConfig';
+import { iconMap, iconColorMap, badgeColorMap } from '../../utils/iconConfig';
 import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
 
 /**
@@ -59,7 +59,6 @@ const ProductCard = ({ product, showPrice = false }) => {
     const IconComp = iconMap[product.icon] || Smartphone;
     const iconColor = iconColorMap[product.icon] || 'bg-purple-50 text-purple-600';
     const badgeStyle = badgeColorMap[product.badgeColor] || { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-100' };
-    const isSoldOut = isProductSoldOut(product);
 
     const imageUrl = (product.image || product.icon || '').trim();
     const isUrl = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('/'));
@@ -85,7 +84,7 @@ const ProductCard = ({ product, showPrice = false }) => {
         <Link
             to={productLink}
             title={product.name}
-            className={`group relative bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-purple-300 transition-all duration-200 flex flex-col shadow-[0_2px_10px_rgba(124,58,237,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(124,58,237,0.14)] hover:-translate-y-1 active:scale-[0.98] ${isSoldOut ? 'opacity-80' : ''}`}
+            className="group relative bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-purple-300 transition-all duration-200 flex flex-col shadow-[0_2px_10px_rgba(124,58,237,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(124,58,237,0.14)] hover:-translate-y-1 active:scale-[0.98]"
         >
             {/* Area Gambar / Ikon Full-Bleed */}
             <div
@@ -117,21 +116,15 @@ const ProductCard = ({ product, showPrice = false }) => {
                 )}
 
                 {/* Badge Opsional di Pojok Kanan Atas */}
-                {product.badge && !isSoldOut && (
+                {product.badge && (
                     <span className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 text-[8.5px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider border shadow-2xs ${badgeStyle.bg} ${badgeStyle.text} ${badgeStyle.border}`}>
                         {product.badge}
                     </span>
                 )}
 
-                {/* Pill Status di Pojok Kiri Bawah Gambar */}
-                <span
-                    className={`absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-md text-[8.5px] sm:text-[9.5px] font-extrabold tracking-wide shadow-sm ${
-                        isSoldOut
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-emerald-500 text-white'
-                    }`}
-                >
-                    {isSoldOut ? 'Habis' : 'Tersedia'}
+                {/* Pill Status Tersedia di Pojok Kiri Bawah Gambar */}
+                <span className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-md text-[8.5px] sm:text-[9.5px] font-extrabold tracking-wide shadow-sm bg-emerald-500 text-white">
+                    Tersedia
                 </span>
             </div>
 

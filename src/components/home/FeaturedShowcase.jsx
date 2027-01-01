@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Crown, ChevronLeft, ChevronRight, Smartphone, Wallet } from 'lucide-react';
-import { iconMap, iconColorMap, isProductSoldOut } from '../../utils/iconConfig';
+import { iconMap, iconColorMap } from '../../utils/iconConfig';
 import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
 
 /**
@@ -10,7 +10,6 @@ import BrandVisualIcon, { resolveBrandVisual } from '../ui/BrandVisualIcon';
  */
 function FeaturedProductItem({ product }) {
     const [imageError, setImageError] = useState(false);
-    const isSoldOut = isProductSoldOut(product);
     const imageUrl = (product.image || product.icon || '').trim();
     const isUrl = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('/'));
 
@@ -70,15 +69,10 @@ function FeaturedProductItem({ product }) {
                     </div>
                 )}
 
-                {/* Status Pill Badge (Tersedia / Habis) */}
-                <div
-                    className={`absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded text-[7.5px] sm:text-[8px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-sm backdrop-blur-md z-10 ${isSoldOut
-                        ? 'bg-rose-500/90 text-white border border-rose-300/40'
-                        : 'bg-emerald-500/90 text-white border border-emerald-300/40'
-                        }`}
-                >
-                    <span className={`w-1 h-1 rounded-full ${isSoldOut ? 'bg-rose-200' : 'bg-emerald-200 animate-pulse'}`} />
-                    <span>{isSoldOut ? 'Habis' : 'Tersedia'}</span>
+                {/* Status Pill Badge (Tersedia) */}
+                <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded text-[7.5px] sm:text-[8px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-sm backdrop-blur-md z-10 bg-emerald-500/90 text-white border border-emerald-300/40">
+                    <span className="w-1 h-1 rounded-full bg-emerald-200 animate-pulse" />
+                    <span>Tersedia</span>
                 </div>
             </div>
 
