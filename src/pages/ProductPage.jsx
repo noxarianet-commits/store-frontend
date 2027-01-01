@@ -812,10 +812,14 @@ const ProductPage = () => {
                     if (foundProduct.is_active === false) foundProduct.status = 'sold_out';
                     else if (foundProduct.is_active === true) foundProduct.status = 'available';
 
-                    // If servers array is present, format server variants
+                    // If servers array is present, format & filter by admin server_visibility setting
                     if (foundProduct.servers && foundProduct.servers.length > 0) {
-                        foundProduct.servers = foundProduct.servers.map(s => ({
+                        const rawServerVis = settingsRes?.data?.server_visibility;
+                        const serverVis = (rawServerVis && typeof rawServerVis === 'object') ? rawServerVis : {};
+                        const formattedServers = foundProduct.servers.map((s, idx) => ({
                             ...s,
+                            _serverSlotKey: `server${idx + 1}`,
+                            _serverLabel: `Server ${idx + 1}`,
                             variants: (s.variants || [])
                                 .filter(v => !v.is_hidden)
                                 .map(v => ({
@@ -825,6 +829,8 @@ const ProductPage = () => {
                                 }))
                                 .sort((a, b) => (a.price || 0) - (b.price || 0))
                         }));
+                        const enabledServers = formattedServers.filter(s => serverVis[s._serverSlotKey] !== false);
+                        foundProduct.servers = enabledServers.length > 0 ? enabledServers : formattedServers;
                     }
 
                     // Normalize root variant prices if any

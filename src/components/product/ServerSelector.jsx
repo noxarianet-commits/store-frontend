@@ -24,7 +24,7 @@ const ServerSelector = ({ servers = [], activeVendor, onSelectServer }) => {
             <div className={`grid gap-3 ${servers.length === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
                 {servers.map((server, idx) => {
                     const isSelected = activeVendor === server.vendor;
-                    const serverLabel = `Server ${idx + 1}`;
+                    const serverLabel = server._serverLabel || `Server ${idx + 1}`;
                     const vendorLabel = server.vendor === 'sekalipay'
                         ? 'Sekalipay'
                         : server.vendor === 'okeconnect'

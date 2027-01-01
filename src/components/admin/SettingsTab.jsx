@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Save, Eye, EyeOff, MessageSquare, LogOut, Phone, Users, ShieldCheck, Globe, Smartphone, Download, AlertTriangle, Palette, Check, Sparkles, Snowflake, PartyPopper, MoonStar, Flag, Lamp, Cpu, Ghost, RotateCcw } from 'lucide-react';
+import { Save, Eye, EyeOff, MessageSquare, LogOut, Phone, Users, ShieldCheck, Globe, Smartphone, Download, AlertTriangle, Palette, Check, Sparkles, Snowflake, PartyPopper, MoonStar, Flag, Lamp, Cpu, Ghost, RotateCcw, Server } from 'lucide-react';
 import { getWaNumber, formatWaDisplay, getWaGroupLink } from '../../utils/waUtils';
 import { parseBoolSetting, isMandatoryValidationForChannel, CHANNEL_VALIDATION_KEYS } from '../../utils/validationFlags';
 import { confirmAction, notifyWarning } from '../../utils/notify';
@@ -397,6 +397,71 @@ const SettingsTab = ({
                         <Save size={16} /> Simpan Status Toko
                     </button>
                 </div>
+            </div>
+
+            {/* Kontrol Aktif / Nonaktif Server 1, 2, 3 */}
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
+                <div className="mb-4">
+                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <Server size={20} className="text-purple-600" />
+                        Pengaturan Server Produk (Server 1 / 2 / 3)
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                        Aktifkan atau nonaktifkan pilihan Server 1, Server 2, dan Server 3 di halaman checkout produk.
+                    </p>
+                </div>
+                {(() => {
+                    const rawVis = typeof settings?.server_visibility === 'object' && settings?.server_visibility !== null
+                        ? settings.server_visibility
+                        : {};
+                    const currentVis = {
+                        server1: rawVis.server1 !== false,
+                        server2: rawVis.server2 !== false,
+                        server3: rawVis.server3 !== false,
+                    };
+                    const serverItems = [
+                        { key: 'server1', label: 'Server 1', desc: 'Server utama (urutan ke-1 di produk)' },
+                        { key: 'server2', label: 'Server 2', desc: 'Server cadangan (urutan ke-2 di produk)' },
+                        { key: 'server3', label: 'Server 3', desc: 'Server tambahan (urutan ke-3 di produk)' },
+                    ];
+
+                    return (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            {serverItems.map((srv) => {
+                                const isOn = currentVis[srv.key];
+                                return (
+                                    <div
+                                        key={srv.key}
+                                        className={`p-4 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
+                                            isOn
+                                                ? 'bg-emerald-50/40 border-emerald-200/80'
+                                                : 'bg-slate-50 border-slate-200/80 opacity-80'
+                                        }`}
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-slate-900">{srv.label}</p>
+                                            <p className="text-[11px] text-slate-500 leading-snug mt-0.5">{srv.desc}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const nextVis = { ...currentVis, [srv.key]: !isOn };
+                                                setSettings({ ...settings, server_visibility: nextVis });
+                                                updateSetting('server_visibility', nextVis);
+                                            }}
+                                            className={`relative w-12 h-6 rounded-full transition-colors flex items-center px-1 shrink-0 cursor-pointer ${
+                                                isOn ? 'bg-emerald-600' : 'bg-slate-300'
+                                            }`}
+                                            aria-label={`Toggle ${srv.label}`}
+                                        >
+                                            <div className={`w-4 h-4 bg-white rounded-full transition-transform shadow-xs ${isOn ? 'translate-x-6' : 'translate-x-0'}`} />
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    );
+                })()}
             </div>
 
             {/* Theme Presets */}
