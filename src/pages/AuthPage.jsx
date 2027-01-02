@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import LoginForm from '../components/auth/LoginForm';
 import RegisterForm from '../components/auth/RegisterForm';
-import { ArrowLeft, LogIn, UserPlus, Sparkles, Snowflake, MoonStar, Flag, Cpu, Ghost } from 'lucide-react';
+import { ArrowLeft, LogIn, UserPlus, Sparkles, Snowflake, MoonStar, Flag, Cpu, Ghost, Waves, Gem, Sun, Crown } from 'lucide-react';
 import AnimatedBackground from '../components/AnimatedBackground';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -15,6 +15,10 @@ const AUTH_BADGE_ICONS = {
     flag: Flag,
     cpu: Cpu,
     ghost: Ghost,
+    waves: Waves,
+    gem: Gem,
+    sun: Sun,
+    crown: Crown,
 };
 
 function LoginIllustration() {
@@ -204,7 +208,7 @@ export default function AuthPage() {
                     </AnimatePresence>
 
                     <p className="mt-5 text-[11px] text-slate-400">
-                        © {new Date().getFullYear()} Noxarianet
+                        © 2027 Noxarianet
                     </p>
                 </div>
             </aside>

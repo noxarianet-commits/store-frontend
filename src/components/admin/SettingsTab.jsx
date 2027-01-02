@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Save, Eye, EyeOff, MessageSquare, LogOut, Phone, Users, ShieldCheck, Globe, Smartphone, Download, AlertTriangle, Palette, Check, Sparkles, Snowflake, PartyPopper, MoonStar, Flag, Lamp, Cpu, Ghost, RotateCcw, Server } from 'lucide-react';
+import { Save, Eye, EyeOff, MessageSquare, LogOut, Phone, Users, ShieldCheck, Globe, Smartphone, Download, AlertTriangle, Palette, Check, Sparkles, Snowflake, PartyPopper, MoonStar, Flag, Lamp, Cpu, Ghost, RotateCcw, Server, Waves, Gem, Sun, Crown } from 'lucide-react';
 import { getWaNumber, formatWaDisplay, getWaGroupLink } from '../../utils/waUtils';
 import { parseBoolSetting, isMandatoryValidationForChannel, CHANNEL_VALIDATION_KEYS } from '../../utils/validationFlags';
 import { confirmAction, notifyWarning } from '../../utils/notify';
@@ -22,6 +22,10 @@ const THEME_SELECTOR_ICONS = {
     lamp: Lamp,
     cpu: Cpu,
     ghost: Ghost,
+    waves: Waves,
+    gem: Gem,
+    sun: Sun,
+    crown: Crown,
 };
 
 const APP_VERSION_PATTERN = /^\d{1,4}(?:\.\d{1,4}){0,3}$/;

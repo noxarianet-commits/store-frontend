@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Megaphone, X, ChevronDown, ChevronUp, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost, HelpCircle } from 'lucide-react';
+import { Megaphone, X, ChevronDown, ChevronUp, Clock, Smartphone, Zap, ShieldCheck, Star, Headphones, ExternalLink, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost, HelpCircle, Waves, Gem, Sun, Crown } from 'lucide-react';
 import api from '../api';
 import { useTheme } from '../contexts/ThemeContext';
 import HeroSection from '../components/home/HeroSection';
@@ -28,6 +28,10 @@ const TOP_STRIP_ICONS = {
     flag: Flag,
     cpu: Cpu,
     ghost: Ghost,
+    waves: Waves,
+    gem: Gem,
+    sun: Sun,
+    crown: Crown,
 };
 
 /**
@@ -781,7 +785,7 @@ const LandingPage = () => {
                         </div>
                     </div>
                     <div className="text-center text-[11px] text-slate-400 border-t border-slate-100 pt-6">
-                        © {new Date().getFullYear()} Noxarianet. Seluruh hak cipta dilindungi undang-undang.
+                        © 2027 Noxarianet. Seluruh hak cipta dilindungi undang-undang.
                     </div>
                 </div>
             </footer>

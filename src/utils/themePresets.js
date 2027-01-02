@@ -6,7 +6,7 @@
  * Tailwind saat build (jangan menyusun nama class secara dinamis).
  */
 
-export const DEFAULT_THEME_ID = 'newyear';
+export const DEFAULT_THEME_ID = 'default';
 export const THEME_GREETING_MAX_LENGTH = 200;
 
 // Pola geometris islami (bintang delapan sudut) sebagai SVG data URI.
@@ -386,6 +386,198 @@ export const THEME_PRESETS = [
                 icon: 'ghost',
                 className: 'bg-white/90 border-orange-200/80 text-purple-700',
                 iconClassName: 'text-orange-500',
+            },
+        },
+    },
+    {
+        id: 'ocean',
+        label: 'Ocean Breeze',
+        description: 'Biru laut segar dan bersih dengan aksen cyan yang sejuk.',
+        icon: 'waves',
+        effects: [],
+        background: {
+            backgroundColor: '#F3F9FF',
+            backgroundImage: `
+                linear-gradient(to right, rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+                radial-gradient(circle at 12% 14%, rgba(186, 230, 253, 0.65) 0%, transparent 45%),
+                radial-gradient(circle at 88% 84%, rgba(165, 243, 252, 0.55) 0%, transparent 48%),
+                linear-gradient(180deg, #E0F2FE 0%, #F3F9FF 55%, #FFFFFF 100%)
+            `,
+            backgroundSize: '45px 45px, 45px 45px, 100% 100%, 100% 100%, 100% 100%',
+        },
+        topStrip: {
+            text: 'Noxarianet — Transaksi Digital Cepat, Sejuk & Terpercaya 24 Jam.',
+            icon: 'waves',
+            className: 'bg-gradient-to-r from-sky-700 via-blue-600 to-cyan-600 text-white',
+            iconClassName: 'text-cyan-200',
+        },
+        hero: {
+            badgeBorderClass: 'border-sky-200/90 hover:border-cyan-300 shadow-[0_4px_20px_-4px_rgba(14,165,233,0.18)]',
+            badgePillClass: 'bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600',
+            badgeIcon: 'waves',
+            badgeIconClassName: 'text-cyan-200',
+            badgeText: 'Order Kilat 24/7',
+            titleGradientClass: 'bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-500 drop-shadow-[0_10px_20px_rgba(14,165,233,0.16)]',
+            searchIconFocusClass: 'text-sky-600',
+            searchInputFocusClass: 'focus:border-sky-600 focus:ring-sky-600/15',
+        },
+        landing: {
+            loginButtonClass: 'bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-700 hover:to-cyan-700 shadow-sky-500/20',
+            christmasLights: false,
+            santaHat: false,
+        },
+        auth: {
+            panelClass: 'bg-gradient-to-br from-[#E0F2FE] via-[#F3F9FF] to-[#ECFEFF]',
+            badge: {
+                text: 'Otomatis 24 Jam',
+                icon: 'waves',
+                className: 'bg-white/90 border-sky-200/80 text-sky-700',
+                iconClassName: 'text-cyan-500',
+            },
+        },
+    },
+    {
+        id: 'emerald',
+        label: 'Emerald Mint',
+        description: 'Hijau zamrud modern yang elegan, segar, dan nyaman di mata.',
+        icon: 'gem',
+        effects: [],
+        background: {
+            backgroundColor: '#F4FBF8',
+            backgroundImage: `
+                linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+                radial-gradient(circle at 12% 14%, rgba(167, 243, 208, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 88% 84%, rgba(153, 246, 228, 0.45) 0%, transparent 48%),
+                linear-gradient(180deg, #ECFDF5 0%, #F4FBF8 55%, #FFFFFF 100%)
+            `,
+            backgroundSize: '45px 45px, 45px 45px, 100% 100%, 100% 100%, 100% 100%',
+        },
+        topStrip: {
+            text: 'Noxarianet — Layanan Digital Aman, Hemat & Bergaransi.',
+            icon: 'gem',
+            className: 'bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600 text-white',
+            iconClassName: 'text-emerald-200',
+        },
+        hero: {
+            badgeBorderClass: 'border-emerald-200/90 hover:border-teal-300 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.18)]',
+            badgePillClass: 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700',
+            badgeIcon: 'gem',
+            badgeIconClassName: 'text-emerald-200',
+            badgeText: 'Order Kilat 24/7',
+            titleGradientClass: 'bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-700 drop-shadow-[0_10px_20px_rgba(16,185,129,0.16)]',
+            searchIconFocusClass: 'text-emerald-600',
+            searchInputFocusClass: 'focus:border-emerald-600 focus:ring-emerald-600/15',
+        },
+        landing: {
+            loginButtonClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-500/20',
+            christmasLights: false,
+            santaHat: false,
+        },
+        auth: {
+            panelClass: 'bg-gradient-to-br from-[#ECFDF5] via-[#F4FBF8] to-[#F0FDFA]',
+            badge: {
+                text: 'Aman & Bergaransi',
+                icon: 'gem',
+                className: 'bg-white/90 border-emerald-200/80 text-emerald-700',
+                iconClassName: 'text-teal-500',
+            },
+        },
+    },
+    {
+        id: 'sunset',
+        label: 'Sunset Coral',
+        description: 'Hangat senja rose–amber yang cerah, energik, dan kekinian.',
+        icon: 'sun',
+        effects: [],
+        background: {
+            backgroundColor: '#FFF9F7',
+            backgroundImage: `
+                linear-gradient(to right, rgba(244, 63, 94, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(244, 63, 94, 0.035) 1px, transparent 1px),
+                radial-gradient(circle at 12% 14%, rgba(254, 215, 170, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 88% 84%, rgba(254, 205, 211, 0.55) 0%, transparent 48%),
+                linear-gradient(180deg, #FFF1F2 0%, #FFF9F7 55%, #FFFBEB 100%)
+            `,
+            backgroundSize: '45px 45px, 45px 45px, 100% 100%, 100% 100%, 100% 100%',
+        },
+        topStrip: {
+            text: 'Noxarianet — Top Up Kilat & Aplikasi Premium Harga Bersahabat.',
+            icon: 'sun',
+            className: 'bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 text-white',
+            iconClassName: 'text-amber-100',
+        },
+        hero: {
+            badgeBorderClass: 'border-rose-200/90 hover:border-amber-300 shadow-[0_4px_20px_-4px_rgba(244,63,94,0.18)]',
+            badgePillClass: 'bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500',
+            badgeIcon: 'sun',
+            badgeIconClassName: 'text-amber-100',
+            badgeText: 'Order Kilat 24/7',
+            titleGradientClass: 'bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 drop-shadow-[0_10px_20px_rgba(244,63,94,0.16)]',
+            searchIconFocusClass: 'text-rose-600',
+            searchInputFocusClass: 'focus:border-rose-500 focus:ring-rose-500/15',
+        },
+        landing: {
+            loginButtonClass: 'bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-700 hover:to-amber-600 shadow-rose-500/20',
+            christmasLights: false,
+            santaHat: false,
+        },
+        auth: {
+            panelClass: 'bg-gradient-to-br from-[#FFF1F2] via-[#FFF7ED] to-[#FFFBEB]',
+            badge: {
+                text: 'Cepat & Praktis',
+                icon: 'sun',
+                className: 'bg-white/90 border-rose-200/80 text-rose-700',
+                iconClassName: 'text-amber-500',
+            },
+        },
+    },
+    {
+        id: 'royal',
+        label: 'Royal Gold',
+        description: 'Ungu gelap mewah berpadu aksen emas premium yang berkelas.',
+        icon: 'crown',
+        effects: [],
+        background: {
+            backgroundColor: '#FAF8FF',
+            backgroundImage: `
+                linear-gradient(to right, rgba(91, 33, 182, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(91, 33, 182, 0.04) 1px, transparent 1px),
+                radial-gradient(circle at 12% 14%, rgba(253, 230, 138, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 88% 84%, rgba(221, 214, 254, 0.65) 0%, transparent 48%),
+                linear-gradient(180deg, #F5F3FF 0%, #FAF8FF 55%, #FFFDF7 100%)
+            `,
+            backgroundSize: '45px 45px, 45px 45px, 100% 100%, 100% 100%, 100% 100%',
+        },
+        topStrip: {
+            text: 'Noxarianet — Layanan Digital Premium Berkualitas & Proses Otomatis.',
+            icon: 'crown',
+            className: 'bg-gradient-to-r from-slate-900 via-purple-900 to-amber-600 text-white',
+            iconClassName: 'text-amber-300',
+        },
+        hero: {
+            badgeBorderClass: 'border-amber-300/80 hover:border-purple-400 shadow-[0_4px_20px_-4px_rgba(91,33,182,0.18)]',
+            badgePillClass: 'bg-gradient-to-r from-slate-900 via-purple-700 to-amber-600',
+            badgeIcon: 'crown',
+            badgeIconClassName: 'text-amber-300',
+            badgeText: 'Layanan Premium 24/7',
+            titleGradientClass: 'bg-gradient-to-r from-slate-900 via-purple-700 to-amber-600 drop-shadow-[0_10px_20px_rgba(91,33,182,0.14)]',
+            searchIconFocusClass: 'text-purple-700',
+            searchInputFocusClass: 'focus:border-purple-700 focus:ring-purple-700/15',
+        },
+        landing: {
+            loginButtonClass: 'bg-gradient-to-r from-slate-900 via-purple-700 to-amber-600 hover:from-slate-800 hover:to-amber-700 shadow-purple-500/20',
+            christmasLights: false,
+            santaHat: false,
+        },
+        auth: {
+            panelClass: 'bg-gradient-to-br from-[#F5F3FF] via-[#FAF8FF] to-[#FFFBEB]',
+            badge: {
+                text: 'Layanan Premium',
+                icon: 'crown',
+                className: 'bg-white/90 border-amber-300/80 text-purple-800',
+                iconClassName: 'text-amber-500',
             },
         },
     },

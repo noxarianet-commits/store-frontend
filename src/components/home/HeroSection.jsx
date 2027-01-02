@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, X, Zap, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost } from 'lucide-react';
+import { Search, X, Zap, Snowflake, Sparkles, MoonStar, Flag, Cpu, Ghost, Waves, Gem, Sun, Crown } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const BADGE_ICONS = {
@@ -10,6 +10,10 @@ const BADGE_ICONS = {
     flag: Flag,
     cpu: Cpu,
     ghost: Ghost,
+    waves: Waves,
+    gem: Gem,
+    sun: Sun,
+    crown: Crown,
 };
 
 /**
